@@ -1,0 +1,190 @@
+"""Provider-agnostic LLM client.
+
+One interface for Anthropic, OpenAI and Gemini, plus:
+- an on-disk cache, so re-running an experiment costs nothing for calls already made;
+- `call_json`, which parses JSON output and retries with the parse error if the model
+  returns something malformed;
+- a `sample` index so the same prompt can be sampled several times (for voting) while
+  still being cached per sample.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import threading
+import time
+from pathlib import Path
+from typing import Callable, Optional
+
+import requests
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+class LLM:
+    def __init__(
+        self,
+        provider: str,
+        model: str,
+        api_key: Optional[str] = None,
+        cache_dir: str | Path = ".cache",
+        max_tokens: int = 4000,
+        timeout: int = 180,
+        fake: Optional[Callable[[str, str, int], str]] = None,
+    ):
+        """
+        provider: "anthropic" | "openai" | "gemini" | "fake"
+        fake:     for tests only, a function (system, prompt, sample) -> text
+        """
+        self.provider = provider
+        self.model = model
+        self.max_tokens = max_tokens
+        self.timeout = timeout
+        self.fake = fake
+        self.cache_dir = Path(cache_dir)
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
+        self.stats = {"calls": 0, "cache_hits": 0, "json_retries": 0}
+
+        if provider != "fake":
+            env = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY"}[provider]
+            self.api_key = api_key or os.environ.get(env)
+            if not self.api_key:
+                raise LLMError(f"No API key: set {env} or pass api_key.")
+
+    # ------------------------------------------------------------------ public
+
+    def call(self, system: str, prompt: str, temperature: float = 0.0, sample: int = 0) -> str:
+        key = self._cache_key(system, prompt, temperature, sample)
+        path = self.cache_dir / f"{key}.json"
+        if path.exists():
+            with self._lock:
+                self.stats["cache_hits"] += 1
+            return json.loads(path.read_text())["text"]
+
+        text = self._call_with_backoff(system, prompt, temperature, sample)
+        path.write_text(json.dumps({"model": self.model, "system": system, "prompt": prompt, "text": text}))
+        with self._lock:
+            self.stats["calls"] += 1
+        return text
+
+    def call_json(self, system: str, prompt: str, temperature: float = 0.0, sample: int = 0, retries: int = 2) -> dict:
+        """Call and parse a JSON object. On a parse failure, re-ask with the error appended."""
+        p = prompt
+        last_err = None
+        for attempt in range(retries + 1):
+            # attempt is folded into the sample index so a retry is not served from cache
+            text = self.call(system, p, temperature, sample=sample * 100 + attempt)
+            try:
+                return parse_json(text)
+            except ValueError as e:
+                last_err = e
+                with self._lock:
+                    self.stats["json_retries"] += 1
+                p = (
+                    prompt
+                    + f"\n\nYour previous reply could not be parsed as JSON ({e}). "
+                    "Reply with ONE valid JSON object only, no prose, no code fences."
+                )
+        raise LLMError(f"Model did not return valid JSON after {retries + 1} attempts: {last_err}")
+
+    # ----------------------------------------------------------------- private
+
+    def _cache_key(self, system, prompt, temperature, sample) -> str:
+        raw = json.dumps([self.provider, self.model, system, prompt, temperature, sample])
+        return hashlib.sha256(raw.encode()).hexdigest()[:32]
+
+    def _call_with_backoff(self, system, prompt, temperature, sample) -> str:
+        if self.provider == "fake":
+            return self.fake(system, prompt, sample)
+        delay = 2.0
+        for attempt in range(6):
+            try:
+                return {"anthropic": self._anthropic, "openai": self._openai, "gemini": self._gemini}[self.provider](
+                    system, prompt, temperature
+                )
+            except requests.HTTPError as e:
+                status = e.response.status_code if e.response is not None else 0
+                if status in (429, 500, 502, 503, 529) and attempt < 5:
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                body = e.response.text[:500] if e.response is not None else ""
+                raise LLMError(f"{self.provider} HTTP {status}: {body}") from e
+            except requests.RequestException as e:
+                if attempt < 5:
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                raise LLMError(str(e)) from e
+        raise LLMError("unreachable")
+
+    def _anthropic(self, system, prompt, temperature) -> str:
+        r = requests.post(
+            "https://api.anthropic.com/v1/messages",
+            headers={"x-api-key": self.api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+            json={
+                "model": self.model,
+                "max_tokens": self.max_tokens,
+                "temperature": temperature,
+                "system": system,
+                "messages": [{"role": "user", "content": prompt}],
+            },
+            timeout=self.timeout,
+        )
+        r.raise_for_status()
+        return "".join(b.get("text", "") for b in r.json()["content"] if b.get("type") == "text")
+
+    def _openai(self, system, prompt, temperature) -> str:
+        r = requests.post(
+            "https://api.openai.com/v1/chat/completions",
+            headers={"Authorization": f"Bearer {self.api_key}"},
+            json={
+                "model": self.model,
+                "temperature": temperature,
+                "max_tokens": self.max_tokens,
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+            },
+            timeout=self.timeout,
+        )
+        r.raise_for_status()
+        return r.json()["choices"][0]["message"]["content"]
+
+    def _gemini(self, system, prompt, temperature) -> str:
+        r = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent",
+            params={"key": self.api_key},
+            json={
+                "systemInstruction": {"parts": [{"text": system}]},
+                "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": temperature, "maxOutputTokens": self.max_tokens},
+            },
+            timeout=self.timeout,
+        )
+        r.raise_for_status()
+        parts = r.json()["candidates"][0]["content"]["parts"]
+        return "".join(p.get("text", "") for p in parts)
+
+
+def parse_json(text: str) -> dict:
+    """Extract the first JSON object from a model reply (tolerates code fences and stray prose)."""
+    t = text.strip()
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t)
+    try:
+        obj = json.loads(t)
+    except json.JSONDecodeError:
+        start, end = t.find("{"), t.rfind("}")
+        if start == -1 or end <= start:
+            raise ValueError("no JSON object found")
+        try:
+            obj = json.loads(t[start : end + 1])
+        except json.JSONDecodeError as e:
+            raise ValueError(str(e))
+    if not isinstance(obj, dict):
+        raise ValueError("top-level JSON is not an object")
+    return obj

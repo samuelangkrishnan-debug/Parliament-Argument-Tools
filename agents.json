@@ -1,0 +1,9 @@
+{
+  "_comment": "Which model each agent uses. 'default' applies to every agent unless that agent overrides it. --provider / --model on the command line replace the default.",
+  "default":    {"provider": "anthropic", "model": "claude-sonnet-5-5", "temperature": 0},
+  "conclusion": {},
+  "structure":  {},
+  "analyst":    {},
+  "writer":     {},
+  "baseline":   {}
+}

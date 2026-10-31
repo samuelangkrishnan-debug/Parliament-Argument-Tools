@@ -1,0 +1,115 @@
+"""Run the pipeline over a CQs-Gen split.
+
+  python run.py --data data/validation.json --limit 20                     # all 4 stages, models from agents.json
+  python run.py --data data/validation.json --limit 20 --mode baseline     # Prompt 16 only, for comparison
+  python run.py --data data/validation.json --ids MT_45 --provider gemini --model gemini-2.5-pro
+
+  # rerun from a stage, reusing the earlier files (e.g. after editing a prompt or a file by hand)
+  python run.py --data data/validation.json --run runs/0425-1530 --from-stage 3
+
+Each passage gets a folder: runs/<run>/<id>/ with 1_conclusion.json ... 4_questions.json and logs/.
+The run folder also gets submission.json (bare questions, for scoring) and framed.json (for the app).
+"""
+
+import argparse
+import json
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+from cqpipe.agents import load_agents, load_config
+from cqpipe.stages import read, run_baseline, stage1_conclusion, stage2_structure, stage3_analyst, stage4_writer
+
+
+def main(fake=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--data", required=True, help="CQs-Gen split (data/sample.json, validation.json, test.json)")
+    ap.add_argument("--config", default="agents.json", help="which model each agent uses")
+    ap.add_argument("--provider", help="override the default provider: anthropic | openai | gemini")
+    ap.add_argument("--model", help="override the default model")
+    ap.add_argument("--mode", default="pipeline", choices=["pipeline", "baseline"])
+    ap.add_argument("--run", help="run folder (default: runs/<mode>_<time>)")
+    ap.add_argument("--from-stage", type=int, default=1, choices=[1, 2, 3, 4],
+                    help="start here, reusing earlier stages' files in --run")
+    ap.add_argument("--ids", nargs="*", help="only these intervention ids")
+    ap.add_argument("--limit", type=int, help="only the first N interventions")
+    ap.add_argument("--dataset", help="only one source: US2016 | rrd | moral_maze_schemes | us2016reddit")
+    ap.add_argument("--analyst-votes", type=int, default=1, help="run the analyst N times and take the majority")
+    ap.add_argument("--max-depth", type=int, default=2, help="levels of breakdown before 'unclear' counts as contested")
+    ap.add_argument("--workers", type=int, default=4, help="passages processed in parallel")
+    ap.add_argument("--cache", default=".cache")
+    a = ap.parse_args()
+
+    if a.from_stage > 1 and not (a.run and Path(a.run).exists()):
+        sys.exit("--from-stage needs an existing --run folder")
+    run_dir = Path(a.run or f"runs/{a.mode}_{time.strftime('%m%d-%H%M')}")
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    data = json.loads(Path(a.data).read_text())
+    items = list(data.values())
+    if a.ids:
+        items = [i for i in items if i["intervention_id"] in set(a.ids)]
+    if a.dataset:
+        items = [i for i in items if i["dataset"] == a.dataset]
+    if a.limit:
+        items = items[: a.limit]
+    if not items:
+        sys.exit("No interventions selected.")
+
+    config = load_config(a.config if Path(a.config).exists() else None, a.provider, a.model)
+    agents = load_agents(config, a.cache, fake=fake)
+    (run_dir / "config.json").write_text(json.dumps({"agents": config, "settings": vars(a)}, indent=2))
+
+    def process(item):
+        pdir = run_dir / item["intervention_id"]
+        if a.mode == "baseline":
+            return run_baseline(item, pdir, agents)
+        try:
+            if a.from_stage <= 1:
+                stage1_conclusion(item, pdir, agents)
+            if a.from_stage <= 2:
+                stage2_structure(item, pdir, agents)
+            if a.from_stage <= 3:
+                stage3_analyst(item, pdir, agents, votes=a.analyst_votes)
+            return stage4_writer(item, pdir, agents, max_depth=a.max_depth)
+        except Exception as e:  # noqa: BLE001  a stage failed outright: never leave a passage without questions
+            r = run_baseline(item, pdir, agents)
+            r["meta"]["notes"].append(f"pipeline failed ({type(e).__name__}: {e}); used the baseline")
+            (pdir / "4_questions.json").write_text(json.dumps(r, indent=2, ensure_ascii=False))
+            return r
+
+    t0, failed = time.time(), []
+    with ThreadPoolExecutor(max_workers=a.workers) as ex:
+        futures = {ex.submit(process, it): it for it in items}
+        for k, f in enumerate(as_completed(futures), 1):
+            iid = futures[f]["intervention_id"]
+            try:
+                r = f.result()
+                fill = a.mode == "pipeline" and any("baseline" in n for n in r["meta"]["notes"])
+                print(f"[{k}/{len(items)}] {iid}: {len(r['questions'])} questions" + (" (some from baseline)" if fill else ""))
+            except Exception as e:  # noqa: BLE001  keep going; the passage is reported as missing
+                failed.append(iid)
+                print(f"[{k}/{len(items)}] {iid}: FAILED {type(e).__name__}: {e}")
+
+    submission, framed = {}, {}
+    for it in items:
+        iid = it["intervention_id"]
+        base = {k: it[k] for k in ("intervention_id", "intervention", "dataset", "schemes")}
+        try:
+            qs = read(run_dir / iid, 4)["questions"]
+        except FileNotFoundError:
+            qs = []
+        submission[iid] = {**base, "cqs": [{"id": i, "cq": q["question"]} for i, q in enumerate(qs)] or "Missing CQs"}
+        framed[iid] = {**base, "cqs": qs}
+    (run_dir / "submission.json").write_text(json.dumps(submission, indent=2, ensure_ascii=False))
+    (run_dir / "framed.json").write_text(json.dumps(framed, indent=2, ensure_ascii=False))
+
+    calls = sum(ag.llm.stats["calls"] for ag in {id(x.llm): x for x in agents.values()}.values())
+    print(f"\nDone in {time.time() - t0:.0f}s: {len(items) - len(failed)} passages, {len(failed)} failed, "
+          f"{calls} new model calls ({calls / max(1, len(items)):.1f} per passage).")
+    print(f"Run folder: {run_dir}/   Score: sh tools/evaluate.sh {run_dir}/submission.json {a.data}")
+
+
+if __name__ == "__main__":
+    main()
