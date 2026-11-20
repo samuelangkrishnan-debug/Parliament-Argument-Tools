@@ -26,6 +26,9 @@ class LLMError(RuntimeError):
     pass
 
 
+GEMINI_MAX_OUTPUT = 65536   # Gemini 3.1 Pro's maximum output, thinking included
+
+
 class LLM:
     def __init__(
         self,
@@ -34,7 +37,7 @@ class LLM:
         api_key: Optional[str] = None,
         cache_dir: str | Path = ".cache",
         max_tokens: int = 16000,
-        timeout: int = 180,
+        timeout: int = 600,
         fake: Optional[Callable[[str, str, int], str]] = None,
     ):
         """
@@ -155,7 +158,8 @@ class LLM:
         return r.json()["choices"][0]["message"]["content"]
 
     def _gemini(self, system, prompt, temperature) -> str:
-        config = {"maxOutputTokens": self.max_tokens}
+        # Gemini 3 counts its hidden thinking against this limit, so long passages need the full budget.
+        config = {"maxOutputTokens": max(self.max_tokens, GEMINI_MAX_OUTPUT)}
         if temperature is not None:
             config["temperature"] = temperature
         r = requests.post(
@@ -172,6 +176,9 @@ class LLM:
         cand = r.json()["candidates"][0]
         parts = cand.get("content", {}).get("parts", [])
         text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+        if cand.get("finishReason") == "MAX_TOKENS":
+            # cut off mid-answer: fail clearly (and don't cache it) rather than retry the same broken call
+            raise LLMError("gemini hit its output limit and cut the answer off (finishReason: MAX_TOKENS)")
         if not text:
             raise LLMError(f"gemini returned no text (finishReason: {cand.get('finishReason')})")
         return text
