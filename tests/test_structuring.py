@@ -39,7 +39,9 @@ def node(label, text, frm, kind=None, branches=None):
 def trees_reply(retry):
     pollution = node("L2", "Pollution in the centre is dangerous", [2], "claim",
                      [{"summary": "a study measured it",
-                       "premises": [node("L3", "A city study found pollution is twice the safe limit", [3], "claim")]}])
+                       "premises": [node("L3", "A city study found pollution is twice the safe limit", [3], "claim"),
+                                    node("L7", "A city study is a reliable measure of how dangerous the air is",
+                                         [], "link")]}])
     trees = [
         {"speaker": "MAYOR", "claim": node("L1", "Cars should be banned from the centre", [1]),
          "attacks": None, "relevance": None,
@@ -58,6 +60,7 @@ def trees_reply(retry):
         return json.dumps({"trees": trees, "set_aside": [
             {"n": 6, "why": "Background about the speaker, not offered as a reason for anything"}]})
     trees[0]["branches"][0]["premises"][0]["kind"] = "evidence"   # no longer a kind
+    trees[0]["branches"][0]["premises"][0]["branches"][0]["premises"].pop()   # branch with no link
     trees[0]["branches"].append({"summary": "empty", "premises": []})
     trees[0]["claim"]["from"] = [1, 7, 99]                  # reply-message point in MAYOR's tree + a bad number
     trees[1]["claim"]["from"] = [7]                         # leaves point 4 unused
@@ -85,7 +88,7 @@ def main():
     first = check_trees(json.loads(trees_reply(False)), points, "MAYOR")
     for expected in ("kind is 'evidence'", "has no premises", "message being replied to",
                      "not a point number", "no relevance", "not a label of any point", "used more than once",
-                     "not used in any tree", "set aside without a reason"):
+                     "not used in any tree", "set aside without a reason", "0 link premises"):
         assert any(expected in x for x in first), (expected, first)
 
     out = run_structuring(ITEM, tmp / "TEST_1", agents)

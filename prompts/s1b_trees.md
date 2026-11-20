@@ -39,7 +39,7 @@ numbered points.
   - "claim": a point offered as a reason, including statistics, studies, examples and facts.
     Ask "why is this true?" of it in turn, and put its branches beneath it.
   - "link": the premise that connects the other premises in its branch to the point above
-    (why they lead to it). Usually unstated: see 4.
+    (why they lead to it). Every branch has one: see 4.
 - Keep going until they give no further reason. Where they stop, leave "branches" empty. Do not
   add reasons they did not give.
 - Credentials and appeals to authority ("I am a doctor", "independent experts have looked at
@@ -48,9 +48,14 @@ numbered points.
   plausibly meant. Do not judge any of it; another agent does that.
 - Background that sets the scene but is not offered as a reason for anything is not a premise.
 
-4. IMPLIED LINKS
-- If an argument clearly relies on a premise nobody says (an unstated link), add it to the
-  branch as kind "link" with "from": []. Only add links the argument actually relies on.
+4. LINKS: EVERY BRANCH HAS ONE
+- Every branch, at every depth, includes exactly one premise of kind "link": the premise that
+  says why the other premises in that branch lead to the point above. This is the "does it
+  follow?" step, and every branch has one, even a branch with a single premise.
+- If someone states the link, use "from" as usual. If nobody states it (usually the case), write
+  the link the argument relies on, in plain words, with "from": [].
+- Write the link the argument actually relies on, as its maker would accept it. Do not judge
+  whether it holds; another agent does that.
 
 5. COUNTERS
 - Any point that argues against another point is a COUNTER: an objection, a rebuttal, or an

@@ -181,6 +181,13 @@ def check_trees(raw: dict, points: list[dict], speaker: str) -> list[str]:
     for path, b in _branches(trees):                                                           # decision 8
         if not isinstance(b, dict) or not b.get("premises"):
             problems.append(f"{path} has no premises")
+            continue
+        kinds = [p.get("kind") for p in b["premises"] if isinstance(p, dict)]                  # change 6
+        if kinds.count("link") != 1:
+            problems.append(f"{path} has {kinds.count('link')} link premises; every branch needs exactly one "
+                            '(kind "link": why its other premises lead to the point above)')
+        if all(k == "link" for k in kinds):
+            problems.append(f"{path} has only a link; it also needs the premises the link connects")
 
     for i, t in enumerate(trees, 1):                                                           # decision 15
         if not isinstance(t, dict):
@@ -293,6 +300,11 @@ def repair(raw: dict, points: list[dict], speaker: str) -> tuple[list[dict], lis
         elif not isinstance(t.get("relevance"), dict) or not (t["relevance"].get("text") or "").strip():
             t["relevance"] = None
             notes.append(f"tree {i}: counter with no relevance")
+
+    for path, b in _branches(trees):                                                           # change 6
+        n_links = sum(p.get("kind") == "link" for p in b.get("premises") or [])
+        if n_links != 1:
+            notes.append(f"{path}: {n_links} link premises (should be exactly one)")
 
     used = {n for _, item, _, _ in _items(trees) for n in item.get("from") or []}
     aside = {s["n"] for s in keep_set_aside(raw, points, trees)}
