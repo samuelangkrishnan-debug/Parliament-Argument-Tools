@@ -101,7 +101,7 @@ def check_question(q: str, passage: str, speaker_names: tuple[str, ...] = (), ma
     return problems
 
 
-def validate_structure(raw: dict, passage: str) -> tuple[dict, list[str]]:
+def validate_structure(raw: dict, passage: str, n1_inferred: bool = False) -> tuple[dict, list[str]]:
     """Check the structure agent's output. Returns (cleaned, problems).
 
     Shape: {"nodes": [{"id": "n1", "text": "...", "quote": "..."}],
@@ -114,6 +114,8 @@ def validate_structure(raw: dict, passage: str) -> tuple[dict, list[str]]:
     if "n1" not in nodes:
         problems.append("there is no node n1 (the conclusion)")
     for nid, n in nodes.items():
+        if nid == "n1" and n1_inferred:
+            continue  # an unstated conclusion has no quote; stage 1 checked what it is based on
         if not n.get("quote"):
             problems.append(f"node {nid} has no quote; every node must quote the passage")
         elif not quote_in_passage(n["quote"], passage):
@@ -160,10 +162,11 @@ def validate_structure(raw: dict, passage: str) -> tuple[dict, list[str]]:
     return {"nodes": list(nodes.values()), "steps": steps}, problems
 
 
-def prune_structure(raw: dict, passage: str) -> dict:
+def prune_structure(raw: dict, passage: str, n1_inferred: bool = False) -> dict:
     """Last resort after a retry: drop bad nodes and broken steps, keep what is valid and connected."""
     nodes = {n["id"]: n for n in raw.get("nodes", [])
-             if n.get("id") and n.get("quote") and quote_in_passage(n["quote"], passage)}
+             if n.get("id") and ((n["id"] == "n1" and n1_inferred)
+                                 or (n.get("quote") and quote_in_passage(n["quote"], passage)))}
     if "n1" not in nodes:
         return {"nodes": [], "steps": []}
     steps, claimed = [], set()

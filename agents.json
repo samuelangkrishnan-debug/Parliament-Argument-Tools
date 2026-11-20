@@ -1,6 +1,8 @@
 {
-  "_comment": "Which model each agent uses. 'default' applies to every agent unless that agent overrides it. --provider / --model on the command line replace the default.",
-  "default":    {"provider": "anthropic", "model": "claude-sonnet-5-5", "temperature": 0},
+  "_comment": "Which model each agent uses. 'default' applies to every agent unless that agent overrides it. temperature null = the model's own default (recommended for Gemini 3). --provider / --model on the command line replace the default. Providers: gemini, anthropic, openai, deepseek.",
+  "default":    {"provider": "gemini", "model": "gemini-3.1-pro-preview", "temperature": null},
+  "points": {},
+  "trees": {},
   "conclusion": {},
   "structure":  {},
   "analyst":    {},

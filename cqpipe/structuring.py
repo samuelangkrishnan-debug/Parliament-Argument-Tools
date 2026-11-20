@@ -1,0 +1,447 @@
+"""Stage 1 of Sam's pipeline: structuring, in two passes (design doc, decisions 1-18).
+
+Pass 1 (points agent): list every argumentative statement in the passage as an exact quote.
+    Code checks each quote is really in the passage; one retry; quotes still not found are dropped.
+    Code numbers the points 1, 2, 3 and records whose message each comes from.
+Pass 2 (trees agent): build "why is this true?" trees from the numbered points.
+    Said items point at point numbers ("from"), so code copies the exact quotes; "from": [] = inferred.
+    Counters are their own trees, with "attacks" pointing at the label of any point in another tree.
+    Code checks everything decided (check_trees); one retry with the problems listed, including any
+    points not used anywhere; then keeps what is valid (repair).
+Code then numbers everything: trees 1, 2 / branches 1.1 / premises 1.1a / deeper 1.1a.1, 1.1a.1a,
+and turns each "attacks" label into the ID of the point attacked.
+
+Writes, per passage:
+  s1_points.json  the numbered points
+  s1_trees.json   the trees, with IDs, plus notes on anything code had to fix
+  s1_trees.txt    the points and trees as an indented outline, for reading
+  logs/           the exact prompt and raw reply of every call
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import string
+import time
+from pathlib import Path
+
+from .agents import Agent
+from .checks import normalize, quote_in_passage
+
+REPLY_MARKER = "< this message is answering to >"
+KINDS = ("claim", "evidence", "link")
+
+
+# ------------------------------------------------------------------ passage helpers
+
+
+def split_passage(passage: str) -> tuple[str, str]:
+    """(the speaker's own message, the message they reply to or "")."""
+    i = passage.find(REPLY_MARKER)
+    return (passage, "") if i < 0 else (passage[:i], passage[i + len(REPLY_MARKER):])
+
+
+def name_of(text: str) -> str:
+    m = re.match(r"\s*([^:\n]{1,40}):", text)
+    return m.group(1).strip() if m else ""
+
+
+def same_name(a: str, b: str) -> bool:
+    return bool(a) and bool(b) and normalize(a) == normalize(b)
+
+
+# ------------------------------------------------------------------ pass 1: points
+
+
+def check_points(raw: dict, passage: str) -> list[str]:
+    pts = raw.get("points")
+    if not isinstance(pts, list) or not pts:
+        return ['there is no "points" list, or it is empty']
+    problems = []
+    for k, p in enumerate(pts, 1):
+        q = p.get("quote") if isinstance(p, dict) else None
+        if not isinstance(q, str) or not q.strip():
+            problems.append(f"point {k} has no quote")
+        elif not quote_in_passage(q, passage):
+            problems.append(f'point {k}: not found in the passage, copy it EXACTLY: "{q[:80]}"')
+    return problems
+
+
+def keep_points(raw: dict, passage: str) -> tuple[list[dict], list[str]]:
+    """Number the valid points and record whose message each comes from."""
+    own, reply = split_passage(passage)
+    speaker, replied = name_of(own), name_of(reply)
+    points, notes = [], []
+    for p in raw.get("points") or []:
+        q = p.get("quote") if isinstance(p, dict) else None
+        if not isinstance(q, str) or not q.strip():
+            continue
+        if not quote_in_passage(q, passage):
+            notes.append(f'point dropped, not found in the passage: "{q[:80]}"')
+            continue
+        in_reply = bool(reply) and not quote_in_passage(q, own) and quote_in_passage(q, reply)
+        points.append({"n": len(points) + 1, "quote": q.strip(),
+                       "message": "replied_to" if in_reply else "speaker",
+                       "by": (replied if in_reply else speaker) or "?"})
+    return points, notes
+
+
+def points_list(points: list[dict]) -> str:
+    return "\n".join(f'{p["n"]}. [{p["by"]}] "{p["quote"]}"' for p in points)
+
+
+# ------------------------------------------------------------------ pass 2: walking the trees
+
+
+def _items(trees: list[dict]):
+    """Yield (path, item, role, tree_index) for every claim, relevance and premise at any depth."""
+    def premises(branches, path, ti):
+        for j, b in enumerate(branches or [], 1):
+            if not isinstance(b, dict):
+                continue
+            for k, p in enumerate(b.get("premises") or [], 1):
+                if isinstance(p, dict):
+                    here = f"{path} > branch {j} > premise {k}"
+                    yield here, p, "premise", ti
+                    yield from premises(p.get("branches"), here, ti)
+
+    for i, t in enumerate(trees, 1):
+        if not isinstance(t, dict):
+            continue
+        if isinstance(t.get("claim"), dict):
+            yield f"tree {i} claim", t["claim"], "claim", i
+        if isinstance(t.get("relevance"), dict):
+            yield f"tree {i} relevance", t["relevance"], "relevance", i
+        yield from premises(t.get("branches"), f"tree {i}", i)
+
+
+def _branches(trees: list[dict]):
+    """Yield (path, branch) for every branch at any depth."""
+    def under(owner, path):
+        for j, b in enumerate(owner.get("branches") or [], 1):
+            here = f"{path} > branch {j}"
+            yield here, b
+            if isinstance(b, dict):
+                for k, p in enumerate(b.get("premises") or [], 1):
+                    if isinstance(p, dict):
+                        yield from under(p, f"{here} > premise {k}")
+
+    for i, t in enumerate(trees, 1):
+        if isinstance(t, dict):
+            yield from under(t, f"tree {i}")
+
+
+def _from(item) -> list:
+    f = item.get("from")
+    return f if isinstance(f, list) else []
+
+
+# ------------------------------------------------------------------ pass 2: checks (decision 12)
+
+
+def check_trees(raw: dict, points: list[dict], speaker: str) -> list[str]:
+    """Everything the decisions require that code can check. Empty list = passes."""
+    trees = raw.get("trees")
+    if not isinstance(trees, list) or not trees:
+        return ['there is no "trees" list, or it is empty']
+    problems = []
+    by_n = {p["n"]: p for p in points}
+
+    labels: dict[str, int] = {}
+    for path, item, role, ti in _items(trees):
+        if role == "relevance":
+            continue
+        lab = item.get("label")
+        if not isinstance(lab, str) or not lab.strip():
+            problems.append(f"{path}: has no label")
+        elif lab in labels:
+            problems.append(f'{path}: label "{lab}" is used more than once; labels must be unique')
+        else:
+            labels[lab] = ti
+
+    used = set()
+    for path, item, role, ti in _items(trees):
+        if not (item.get("text") or "").strip():
+            problems.append(f"{path}: has no text")
+        for n in _from(item):
+            if n not in by_n:
+                problems.append(f"{path}: 'from' has {n!r}, which is not a point number")
+                continue
+            used.add(n)
+            t = trees[ti - 1]
+            if same_name(t.get("speaker", ""), speaker) and by_n[n]["message"] == "replied_to":  # decision 4
+                problems.append(f"{path}: uses point {n}, which is from the message being replied to, "
+                                f"in a tree under {speaker}'s name")
+        if role == "premise":                                                                  # decision 6
+            kind = item.get("kind")
+            if kind not in KINDS:
+                problems.append(f'{path}: kind is {kind!r}; it must be "claim", "evidence" or "link"')
+            elif kind == "evidence" and item.get("branches"):
+                problems.append(f"{path}: is evidence but has reasons beneath it; make it a claim, "
+                                "or move those reasons")
+
+    for path, b in _branches(trees):                                                           # decision 8
+        if not isinstance(b, dict) or not b.get("premises"):
+            problems.append(f"{path} has no premises")
+
+    for i, t in enumerate(trees, 1):                                                           # decision 15
+        if not isinstance(t, dict):
+            problems.append(f"tree {i} is not an object")
+            continue
+        a = t.get("attacks")
+        if a is None:
+            continue
+        if a not in labels:
+            problems.append(f'tree {i} attacks "{a}", which is not a label of any point')
+        elif labels[a] == i:
+            problems.append(f'tree {i} attacks "{a}", a point in its own tree; a counter attacks another tree')
+        rel = t.get("relevance")
+        if not isinstance(rel, dict) or not (rel.get("text") or "").strip():
+            problems.append(f"tree {i} is a counter but has no relevance (how it hurts the point it attacks)")
+
+    aside = set()                                                                              # decision 14
+    for s in raw.get("set_aside") or []:
+        n = s.get("n") if isinstance(s, dict) else None
+        if n not in by_n:
+            problems.append(f"set_aside has {n!r}, which is not a point number")
+        elif not (s.get("why") or "").strip():
+            problems.append(f"point {n} is set aside without a reason")
+        elif n in used:
+            problems.append(f"point {n} is both used in a tree and set aside; do one or the other")
+        else:
+            aside.add(n)
+    unused = [n for n in by_n if n not in used and n not in aside]
+    if unused:
+        problems.append("these points are not used in any tree: attach each one to exactly one point, "
+                        "as a reason or as a counter, or set it aside with a reason if it is not part of "
+                        "any argument: " + ", ".join(map(str, unused)))
+    return problems
+
+
+def keep_set_aside(raw: dict, points: list[dict], trees: list[dict]) -> list[dict]:
+    """The valid set-aside entries: a real point, with a reason, not used in any tree."""
+    by_n = {p["n"]: p for p in points}
+    used = {n for _, item, _, _ in _items(trees) for n in item.get("from") or []}
+    out, seen = [], set()
+    for s in raw.get("set_aside") or []:
+        n = s.get("n") if isinstance(s, dict) else None
+        if n in by_n and n not in used and n not in seen and (s.get("why") or "").strip():
+            out.append({"n": n, "quote": by_n[n]["quote"], "why": s["why"].strip()})
+            seen.add(n)
+    return out
+
+
+# ------------------------------------------------------------------ pass 2: keep what is valid
+
+
+def repair(raw: dict, points: list[dict], speaker: str) -> tuple[list[dict], list[str]]:
+    """After the retry: fix what code can, drop what it can't. Returns (trees, notes on what changed).
+    Never drops something argued just because a reference is off: it is kept as inferred instead."""
+    notes = []
+    by_n = {p["n"]: p for p in points}
+    trees = [t for t in raw.get("trees") or [] if isinstance(t, dict)
+             and isinstance(t.get("claim"), dict) and (t["claim"].get("text") or "").strip()]
+    if len(trees) < len(raw.get("trees") or []):
+        notes.append("dropped a tree with no claim")
+
+    seen = set()
+    for path, item, role, ti in _items(trees):
+        t = trees[ti - 1]
+        own_tree = same_name(t.get("speaker", ""), speaker)
+        keep = []
+        for n in _from(item):
+            if n not in by_n:
+                notes.append(f"{path}: dropped point number {n!r}, which does not exist")
+            elif own_tree and by_n[n]["message"] == "replied_to":
+                notes.append(f"{path}: dropped point {n}, from the message being replied to")
+            elif n not in keep:
+                keep.append(n)
+        item["from"] = keep
+        item["quote"] = " … ".join(by_n[n]["quote"] for n in keep) or None                    # decision 18
+        item["inferred"] = not keep
+        if role == "relevance":
+            continue
+        lab = item.get("label")
+        if not isinstance(lab, str) or not lab.strip() or lab in seen:
+            item["label"] = f"_auto{len(seen) + 1}"
+        seen.add(item["label"])
+        if role == "premise":
+            if item.get("kind") not in KINDS:
+                item["kind"] = "claim" if item.get("branches") else "evidence"
+                notes.append(f"{path}: unknown kind, set to {item['kind']}")
+            elif item["kind"] == "evidence" and item.get("branches"):
+                item["kind"] = "claim"
+                notes.append(f"{path}: evidence with reasons beneath it, changed to claim")
+
+    def prune(owner, path):
+        keep = []
+        for j, b in enumerate(owner.get("branches") or [], 1):
+            if isinstance(b, dict) and b.get("premises"):
+                b["premises"] = [p for p in b["premises"] if isinstance(p, dict)]
+                for k, p in enumerate(b["premises"], 1):
+                    prune(p, f"{path} > branch {j} > premise {k}")
+                if b["premises"]:
+                    keep.append(b)
+                    continue
+            notes.append(f"{path} > branch {j}: no premises, dropped")
+        owner["branches"] = keep
+
+    labels = {item["label"]: ti for _, item, role, ti in _items(trees) if role != "relevance"}
+    for i, t in enumerate(trees, 1):
+        prune(t, f"tree {i}")
+        a = t.get("attacks")
+        if a is not None and (a not in labels or labels[a] == i):
+            notes.append(f'tree {i}: attacked "{a}", which is not a point in another tree; kept as a standalone tree')
+            t["attacks"] = None
+        if t.get("attacks") is None:
+            t["relevance"] = None
+        elif not isinstance(t.get("relevance"), dict) or not (t["relevance"].get("text") or "").strip():
+            t["relevance"] = None
+            notes.append(f"tree {i}: counter with no relevance")
+
+    used = {n for _, item, _, _ in _items(trees) for n in item.get("from") or []}
+    aside = {s["n"] for s in keep_set_aside(raw, points, trees)}
+    unused = [n for n in by_n if n not in used and n not in aside]
+    if unused:
+        notes.append("points neither used nor set aside: " + ", ".join(map(str, unused)))
+    return trees, notes
+
+
+# ------------------------------------------------------------------ IDs (decision 8)
+
+
+def letters(k: int) -> str:
+    """1 -> a, 26 -> z, 27 -> aa."""
+    s = ""
+    while k:
+        k, r = divmod(k - 1, 26)
+        s = string.ascii_lowercase[r] + s
+    return s
+
+
+def number(trees: list[dict]) -> list[dict]:
+    """Give every claim, branch and premise its ID (the path back to its claim), then turn each
+    counter's "attacks" label into the ID of the point it attacks."""
+    def under(owner, oid):
+        for j, b in enumerate(owner.get("branches") or [], 1):
+            b["id"] = f"{oid}.{j}"
+            for k, p in enumerate(b.get("premises") or [], 1):
+                p["id"] = f"{b['id']}{letters(k)}"
+                under(p, p["id"])
+
+    for i, t in enumerate(trees, 1):
+        t["id"] = str(i)
+        t["claim"]["id"] = str(i)
+        under(t, t["id"])
+    ids = {item["label"]: item["id"] for _, item, role, _ in _items(trees) if role != "relevance"}
+    for t in trees:
+        t["attacks_label"] = t.get("attacks")
+        t["attacks"] = ids.get(t["attacks"]) if t.get("attacks") else None
+    return trees
+
+
+# ------------------------------------------------------------------ outline, for reading
+
+
+def outline(trees: list[dict], points: list[dict], set_aside: list[dict] = ()) -> str:
+    lines = ["POINTS (pass 1)"]
+    lines += [f'  {p["n"]:>3}. [{p["by"]}] {p["quote"]}' for p in points]
+    lines += ["", "TREES (pass 2)   (n) = point numbers it comes from, [inferred] = nobody said it", ""]
+
+    def said(item):
+        return f' ({", ".join(map(str, item["from"]))})' if item.get("from") else " [inferred]"
+
+    def under(owner, depth):
+        for b in owner.get("branches") or []:
+            lines.append(f"{b['id']:<14}{'  ' * depth}(branch) {b.get('summary') or ''}")
+            for p in b.get("premises") or []:
+                tag = {"evidence": "[evidence] ", "link": "[link] "}.get(p.get("kind"), "")
+                lines.append(f"{p['id']:<14}{'  ' * (depth + 1)}{tag}{p.get('text', '')}{said(p)}")
+                under(p, depth + 2)
+
+    for t in trees:
+        att = f"  → attacks {t['attacks']}" if t.get("attacks") else ""
+        lines.append(f"{t['id']:<14}[{t.get('speaker') or '?'}]{att}  {t['claim']['text']}{said(t['claim'])}")
+        if t.get("relevance"):
+            lines.append(f"{'':<14}  relevance: {t['relevance'].get('text', '')}{said(t['relevance'])}")
+        under(t, 1)
+        lines.append("")
+    if set_aside:
+        lines.append("SET ASIDE (pass 2 says these are not part of any argument: check it didn't drop real reasoning)")
+        lines += [f'  {s["n"]:>3}. {s["quote"]}\n         why: {s["why"]}' for s in set_aside]
+    return "\n".join(lines)
+
+
+# ------------------------------------------------------------------ coverage of pass 1
+
+
+def unlisted_sentences(points: list[dict], passage: str, min_words: int = 6) -> list[str]:
+    """Sentences no pass-1 point touches. Information only: usually filler, but could be reasoning
+    pass 1 missed (decision 5 says include ALL of it)."""
+    quotes = [normalize(p["quote"]) for p in points]
+    out = []
+    for part in split_passage(passage):
+        body = re.sub(r"^\s*[^:\n]{1,40}:", "", part, count=1)
+        for s in re.split(r"(?<=[.!?])\s+|\n+", body):
+            ns = normalize(s)
+            words = set(ns.split())
+            if len(ns.split()) < min_words:
+                continue
+            if not any(q and (q in ns or ns in q or len(set(q.split()) & words) >= 0.6 * min(len(words), len(set(q.split()))))
+                       for q in quotes):
+                out.append(s.strip())
+    return out
+
+
+# ------------------------------------------------------------------ the stage
+
+
+def _with_retry(agent: Agent, pdir: Path, label: str, check, retries: int, **vars):
+    feedback, raw, problems, attempts = "", {}, [], 0
+    for attempt in range(retries + 1):
+        attempts = attempt + 1
+        raw = agent.run(pdir / "logs", f"{label}.try{attempts}", sample=attempt, feedback=feedback, **vars)
+        problems = check(raw)
+        if not problems:
+            break
+        feedback = ("Your previous answer had these problems. Fix them and return the full JSON again:\n- "
+                    + "\n- ".join(problems))
+    return raw, problems, attempts
+
+
+def run_structuring(item: dict, pdir: Path, agents: dict, retries: int = 1) -> dict:
+    passage = item["intervention"]
+    speaker = name_of(split_passage(passage)[0])
+    pdir.mkdir(parents=True, exist_ok=True)
+
+    # pass 1
+    raw1, problems1, tries1 = _with_retry(agents["points"], pdir, "s1a_points",
+                                          lambda r: check_points(r, passage), retries, passage=passage)
+    points, notes1 = keep_points(raw1, passage)
+    if not points:
+        raise ValueError("pass 1 found no argumentative points")
+    (pdir / "s1_points.json").write_text(json.dumps(
+        {"points": points, "meta": {"agent": agents["points"].name, "model": agents["points"].model,
+                                    "attempts": tries1, "problems_after_retry": problems1,
+                                    "fixed_by_code": notes1}}, indent=2, ensure_ascii=False))
+
+    # pass 2
+    raw2, problems2, tries2 = _with_retry(agents["trees"], pdir, "s1b_trees",
+                                          lambda r: check_trees(r, points, speaker), retries,
+                                          passage=passage, points=points_list(points))
+    trees, notes2 = repair(raw2, points, speaker)
+    set_aside = keep_set_aside(raw2, points, trees)
+    number(trees)
+    out = {
+        "trees": trees,
+        "set_aside": set_aside,
+        "meta": {"model": agents["trees"].model, "speaker": speaker,
+                 "attempts": {"points": tries1, "trees": tries2},
+                 "problems_after_retry": problems2, "fixed_by_code": notes1 + notes2,
+                 "unlisted_sentences": unlisted_sentences(points, passage),
+                 "time": time.strftime("%Y-%m-%d %H:%M:%S")},
+    }
+    (pdir / "s1_trees.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
+    (pdir / "s1_trees.txt").write_text(outline(trees, points, set_aside))
+    return out

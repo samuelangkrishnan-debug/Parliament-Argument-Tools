@@ -40,7 +40,8 @@ def main():
                 print(f"      {s['id']} {s['status']:9} {s['text']}")
         print("\n4 RANKING (code)")
         for r in q["ranking"]:
-            print(f"   {r['id']:5} {r['kind']:10} score={r['rank_score']}  group={r['group']}  {r['text'][:60]}")
+            print(f"   {r['id']:5} {r['kind']:10} importance={r['importance']} score={r['rank_score']}  group={r['group']}  "
+                  f"{(r['term'] or r['text'])[:50]}")
         print("\n4 QUESTIONS")
         for x in q["questions"]:
             print(f"   [{x['kind']}] {x['question']}\n        framed: {x['framed']}")
@@ -54,6 +55,8 @@ def main():
         assert st["nodes"][0]["quote"] == c["conclusion"]["quote"], "n1 must be the stage-1 conclusion"
         assert any(it["kind"] == "validity" and it["step"] == "s2" for it in an["items"]), "missing check should be caught"
         assert q["chosen"] == ["a1", "a2", "a4"], q["chosen"]
+        rank_ids = [r["id"] for r in q["ranking"]]
+        assert rank_ids.index("a4") < rank_ids.index("a5"), "importance must beat list order (the real-run tie bug)"
         assert any(r["group"] == ["a2", "a3.1"] for r in q["ranking"]), "reworded sub-premise grouped with its stated twin"
         assert {x["kind"] for x in q["questions"]} == {"validity", "soundness", "definition"}
         for x in q["questions"]:
@@ -63,7 +66,7 @@ def main():
         assert [x["cq"] for x in sub["MT_45"]["cqs"]] == [x["question"] for x in q["questions"]]
 
         # ---- hand edit: a debater decides "sufficient surpluses" is fine, then reruns stage 4 only
-        an["items"] = [it for it in an["items"] if it["kind"] != "definition"]
+        an["items"] = [it for it in an["items"] if it["kind"] != "definition"]  # both definitions
         (p / "3_analysis.json").write_text(json.dumps(an))
         fake_model.calls.clear()
         go("--run", str(rd), "--cache", cache, "--from-stage", "4", "--provider", "anthropic", "--model", "x")

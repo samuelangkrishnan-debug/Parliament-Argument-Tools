@@ -6,7 +6,12 @@ How much of the argument rests on a point ("load"):
 - convergent reasons split it (knocking one out leaves the others standing);
 - every step away from the conclusion multiplies by `decay` (0.85).
 
-score = load x confidence   (confidence = share of analyst votes saying "contested"; 1.0 with one vote)
+score = load x confidence x importance weight
+  confidence = share of analyst votes saying "contested" (1.0 with one vote)
+  importance = the analyst's 1-3 rating of how much the argument depends on the point,
+               weighted 3 -> 1.0, 2 -> 0.6, 1 -> 0.3
+Load comes from the tree's shape; importance from the analyst's judgement. Load alone can't separate
+points at the same depth (they tie), which is why importance is there.
 """
 
 from __future__ import annotations
@@ -14,6 +19,7 @@ from __future__ import annotations
 from .checks import normalize, similarity
 
 DECAY = 0.85
+IMPORTANCE_WEIGHT = {3: 1.0, 2: 0.6, 1: 0.3}
 
 
 # ------------------------------------------------------------------ tree
@@ -101,6 +107,7 @@ def flatten(analysis: dict, structure: dict, max_depth: int = 2) -> list[dict]:
                 "target": s["id"], "step": parent["step"], "text": s.get("text", ""), "quote": None,
                 "inferred": True, "term": None, "warrant": None,
                 "status": s.get("status", "unclear"), "confidence": s.get("confidence"),
+                "importance": s.get("importance", parent["importance"]),
                 "why": s.get("why", ""), "same_as": s.get("same_as"),
                 "depth": parent["depth"] + 1, "weight": parent["weight"] * share, "level": level,
             }
@@ -118,7 +125,8 @@ def flatten(analysis: dict, structure: dict, max_depth: int = 2) -> list[dict]:
         if p["confidence"] is None:
             p["confidence"] = {"contested": 1.0, "assumable": 0.0}.get(p["status"], 0.5)
         p["load"] = round(p["weight"] * DECAY ** p["depth"], 4)
-        p["score"] = round(p["load"] * p["confidence"], 4) if p["status"] == "contested" else 0.0
+        w = IMPORTANCE_WEIGHT.get(p.get("importance", 2), 0.6)
+        p["score"] = round(p["load"] * p["confidence"] * w, 4) if p["status"] == "contested" else 0.0
         points.append(p)
         if p["status"] == "broken down":
             add_subs({**p, "sub_link": sub_link or "linked"}, subs, level + 1)
@@ -126,6 +134,7 @@ def flatten(analysis: dict, structure: dict, max_depth: int = 2) -> list[dict]:
     for it in analysis.get("items", []):
         step = steps[it["step"]]
         kind = it["kind"]
+        inferred_node = False
         if kind == "validity":
             claim = nodes[step["claim"]]
             target, text, quote = it["step"], claim["text"], None
@@ -133,11 +142,13 @@ def flatten(analysis: dict, structure: dict, max_depth: int = 2) -> list[dict]:
         else:
             node = nodes[it["node"]]
             target, text, quote = it["node"], node["text"], node.get("quote")
+            inferred_node = bool(node.get("inferred"))
             depth, weight = node["depth"], node["weight"]
         p = {
             "id": it["id"], "kind": kind, "target": target, "step": it["step"], "text": text, "quote": quote,
-            "inferred": False, "term": it.get("term"), "warrant": it.get("warrant") or None,
+            "inferred": inferred_node, "term": it.get("term"), "warrant": it.get("warrant") or None,
             "status": it.get("status", "unclear"), "confidence": it.get("confidence"), "why": it.get("why", ""),
+            "importance": it.get("importance", 2),
             "same_as": it.get("same_as"), "depth": depth, "weight": weight, "level": 0,
         }
         settle(p, it.get("sub_premises") or [], it.get("sub_link"), 0)

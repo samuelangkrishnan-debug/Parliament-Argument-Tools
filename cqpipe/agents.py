@@ -17,8 +17,10 @@ from .llm import LLM, LLMError, parse_json
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "prompts"
-AGENT_NAMES = ("conclusion", "structure", "analyst", "writer", "baseline")
+AGENT_NAMES = ("points", "trees", "conclusion", "structure", "analyst", "writer", "baseline")
 PROMPT_FILES = {
+    "points": "s1a_points.md",   # Sam's pipeline, stage 1 pass 1
+    "trees": "s1b_trees.md",     # Sam's pipeline, stage 1 pass 2
     "conclusion": "1_conclusion.md",
     "structure": "2_structure.md",
     "analyst": "3_analyst.md",
@@ -28,7 +30,7 @@ PROMPT_FILES = {
 
 
 class Agent:
-    def __init__(self, name: str, llm: LLM, temperature: float = 0.0):
+    def __init__(self, name: str, llm: LLM, temperature: float | None = None):
         self.name = name
         self.llm = llm
         self.temperature = temperature
@@ -79,7 +81,8 @@ def load_agents(config: dict, cache_dir: str, fake=None) -> dict[str, Agent]:
         key = (provider, c["model"])
         if key not in llms:
             llms[key] = LLM(provider, c["model"], cache_dir=cache_dir, fake=fake)
-        agents[name] = Agent(name, llms[key], float(c.get("temperature", 0.0)))
+        t = c.get("temperature")
+        agents[name] = Agent(name, llms[key], None if t is None else float(t))
     return agents
 
 

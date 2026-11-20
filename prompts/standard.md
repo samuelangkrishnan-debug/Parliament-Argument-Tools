@@ -14,17 +14,20 @@ They CONCEDE (status "assumable"):
 They CHALLENGE (status "contested"):
 - claims asserted without support that a reasonable person could doubt
 - links that skip steps, or ignore obvious alternative explanations
+- links that are reasonable in general but are presented as THE explanation when other obvious
+  explanations exist (e.g. "crime fell after the new police chief arrived, so the chief
+  brought it down": plausible, but treating it as the whole story is open to challenge)
 - generalisations from a single case or example
 - key terms whose meaning changes whether the conclusion holds
 
 If they could not decide without breaking the point into smaller parts, the status is "unclear".
 
-Calibration examples (from the task's annotation guidelines):
-- "If charges are hidden in small print, people can be lured into paying them"
+Calibration examples (made up, following the task's annotation guidelines):
+- "If a product gets more expensive, people usually buy less of it"
   -> assumable (common sense)
-- "The credit card company's practice is irresponsible", when the passage itself gives the
-  reasons -> assumable (already supported in the passage)
-- "That form of capitalism wasn't generating sufficient surpluses", asserted with no support
+- "The new bus route was a poor use of money", when the speaker has already given the reasons
+  -> assumable (already supported in the passage)
+- "Working from home has made employees less productive", asserted with no support
   -> contested
 
 You are never judging whether anything is TRUE. You are judging whether a world-class debater

@@ -6,16 +6,18 @@ talk to each other: each stage writes a file, and the next stage reads it.
 ```
 passage
    │
-   ▼  1. CONCLUSION agent   whose argument is it, and what is its conclusion (exact quote, checked by code)
+   ▼  1. CONCLUSION agent   whose argument is it, and what is its conclusion (quoted, or marked as inferred
+                            with the sentences it's based on; checked by code)
 1_conclusion.json
    │
    ▼  2. STRUCTURE agent    "why is this true?" from the conclusion, using only the text (every quote checked)
 2_structure.json            code adds how much of the argument rests on each node
    │
    ▼  3. ANALYST agent      sees the whole tree; checks soundness, validity, definition against the
-3_analysis.json             WUDC standard; breaks down unclear points; marks duplicates
+3_analysis.json             WUDC standard; rates importance 1-3; breaks down unclear points; marks duplicates
    │
-   ▼  4. code ranks the open points, then the WRITER agent writes a question + framing for the top 3
+   ▼  4. code ranks the open points (tree position x importance), then the WRITER agent writes a
+                            question + framing for the top 3
 4_questions.json            (questions are rule-checked by code; baseline fills any gap)
 ```
 
@@ -27,14 +29,16 @@ output (a misquote, a missed check, a question that breaks a rule), so a messy p
 ```bash
 pip install requests                   # the pipeline
 pip install sentence-transformers      # only for the official automatic score
-export ANTHROPIC_API_KEY=...           # or OPENAI_API_KEY / GEMINI_API_KEY
+export GEMINI_API_KEY=...              # or ANTHROPIC_API_KEY / OPENAI_API_KEY / DEEPSEEK_API_KEY
 ```
 
-Pick models in `agents.json`. `default` applies to every agent unless one overrides it:
+Pick models in `agents.json` (default: Gemini 3.1 Pro for every agent). `default` applies to every agent
+unless one overrides it. Providers: `gemini`, `anthropic`, `openai`, `deepseek`. `temperature: null` uses
+the model's own default:
 
 ```json
-"default":  {"provider": "anthropic", "model": "claude-sonnet-5-5", "temperature": 0},
-"analyst":  {"provider": "gemini", "model": "gemini-2.5-pro"}
+"default":  {"provider": "gemini", "model": "gemini-3.1-pro-preview", "temperature": null},
+"analyst":  {"provider": "anthropic", "model": "claude-sonnet-5-5"}
 ```
 
 ## Run
@@ -112,3 +116,26 @@ python -m tests.test_robustness    # quote matching, rules, vote merging, a mode
 ```
 
 The tests use a scripted fake model: they prove the code works, not that the questions are good.
+
+## Keeping test passages out of the prompts
+
+Every example in `prompts/` is made up. Don't paste text from `data/validation.json` or `data/test.json`
+into a prompt: the agents would then be scored on passages they were shown, and results would look
+better than they really are.
+
+## Sam's pipeline (being built stage by stage)
+
+Designed in the "My Pipeline — Design" doc. Only Stage 1 exists so far.
+
+**Stage 1: structuring, in two passes.** Pass 1 lists every argumentative statement as an exact quote,
+numbered. Pass 2 builds "why is this true?" trees from that list; counters are their own trees that
+point at whatever they attack. Code checks each pass, gives one retry with the problems listed, keeps
+what is valid, and numbers everything (1, 1.1, 1.1a, 1.1a.1, ...).
+
+    python3 run.py --data data/validation.json --limit 5 --mode structure
+
+Each passage folder gets `s1_trees.txt` (read this), `s1_trees.json` (what the next stage will use),
+`s1_points.json` (pass 1) and `logs/`. In `s1_trees.json`, `meta` lists anything code had to fix.
+
+Files: `prompts/s1a_points.md`, `prompts/s1b_trees.md` (the prompts), `cqpipe/structuring.py`.
+Test: `python3 -m tests.test_structuring`

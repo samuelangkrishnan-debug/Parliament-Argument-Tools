@@ -2,6 +2,7 @@
 
   python run.py --data data/validation.json --limit 20                     # all 4 stages, models from agents.json
   python run.py --data data/validation.json --limit 20 --mode baseline     # Prompt 16 only, for comparison
+  python run.py --data data/validation.json --limit 5 --mode structure     # Sam's stage 1 only: the trees
   python run.py --data data/validation.json --ids MT_45 --provider gemini --model gemini-2.5-pro
 
   # rerun from a stage, reusing the earlier files (e.g. after editing a prompt or a file by hand)
@@ -19,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from cqpipe.agents import load_agents, load_config
+from cqpipe.structuring import run_structuring
 from cqpipe.stages import read, run_baseline, stage1_conclusion, stage2_structure, stage3_analyst, stage4_writer
 
 
@@ -26,9 +28,9 @@ def main(fake=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", required=True, help="CQs-Gen split (data/sample.json, validation.json, test.json)")
     ap.add_argument("--config", default="agents.json", help="which model each agent uses")
-    ap.add_argument("--provider", help="override the default provider: anthropic | openai | gemini")
+    ap.add_argument("--provider", help="override the default provider: gemini | anthropic | openai | deepseek")
     ap.add_argument("--model", help="override the default model")
-    ap.add_argument("--mode", default="pipeline", choices=["pipeline", "baseline"])
+    ap.add_argument("--mode", default="pipeline", choices=["pipeline", "baseline", "structure"])
     ap.add_argument("--run", help="run folder (default: runs/<mode>_<time>)")
     ap.add_argument("--from-stage", type=int, default=1, choices=[1, 2, 3, 4],
                     help="start here, reusing earlier stages' files in --run")
@@ -63,11 +65,18 @@ def main(fake=None):
 
     def process(item):
         pdir = run_dir / item["intervention_id"]
+        if a.mode == "structure":
+            return run_structuring(item, pdir, agents)
         if a.mode == "baseline":
             return run_baseline(item, pdir, agents)
         try:
             if a.from_stage <= 1:
-                stage1_conclusion(item, pdir, agents)
+                c = stage1_conclusion(item, pdir, agents)
+                if not c["argumentative"]:  # nothing to map: go straight to the baseline, and record why
+                    r = run_baseline(item, pdir, agents)
+                    r["meta"]["notes"].append("conclusion agent found no argument; used the baseline")
+                    (pdir / "4_questions.json").write_text(json.dumps(r, indent=2, ensure_ascii=False))
+                    return r
             if a.from_stage <= 2:
                 stage2_structure(item, pdir, agents)
             if a.from_stage <= 3:
@@ -86,11 +95,23 @@ def main(fake=None):
             iid = futures[f]["intervention_id"]
             try:
                 r = f.result()
+                if a.mode == "structure":
+                    m = r["meta"]
+                    flag = f", {len(m['problems_after_retry'])} problems left" if m["problems_after_retry"] else ""
+                    print(f"[{k}/{len(items)}] {iid}: {len(r['trees'])} trees, "
+                          f"tries: {m['attempts']['points']} + {m['attempts']['trees']}{flag}")
+                    continue
                 fill = a.mode == "pipeline" and any("baseline" in n for n in r["meta"]["notes"])
                 print(f"[{k}/{len(items)}] {iid}: {len(r['questions'])} questions" + (" (some from baseline)" if fill else ""))
             except Exception as e:  # noqa: BLE001  keep going; the passage is reported as missing
                 failed.append(iid)
                 print(f"[{k}/{len(items)}] {iid}: FAILED {type(e).__name__}: {e}")
+
+    if a.mode == "structure":
+        calls = sum(ag.llm.stats["calls"] for ag in {id(x.llm): x for x in agents.values()}.values())
+        print(f"\nDone in {time.time() - t0:.0f}s: {len(items) - len(failed)} passages, {len(failed)} failed, "
+              f"{calls} new model calls. Read the trees in {run_dir}/<id>/s1_trees.txt")
+        return
 
     submission, framed = {}, {}
     for it in items:

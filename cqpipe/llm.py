@@ -33,12 +33,12 @@ class LLM:
         model: str,
         api_key: Optional[str] = None,
         cache_dir: str | Path = ".cache",
-        max_tokens: int = 4000,
+        max_tokens: int = 16000,
         timeout: int = 180,
         fake: Optional[Callable[[str, str, int], str]] = None,
     ):
         """
-        provider: "anthropic" | "openai" | "gemini" | "fake"
+        provider: "anthropic" | "openai" | "deepseek" | "gemini" | "fake"
         fake:     for tests only, a function (system, prompt, sample) -> text
         """
         self.provider = provider
@@ -52,14 +52,15 @@ class LLM:
         self.stats = {"calls": 0, "cache_hits": 0, "json_retries": 0}
 
         if provider != "fake":
-            env = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY"}[provider]
+            env = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY", "deepseek": "DEEPSEEK_API_KEY",
+                   "gemini": "GEMINI_API_KEY"}[provider]
             self.api_key = api_key or os.environ.get(env)
             if not self.api_key:
                 raise LLMError(f"No API key: set {env} or pass api_key.")
 
     # ------------------------------------------------------------------ public
 
-    def call(self, system: str, prompt: str, temperature: float = 0.0, sample: int = 0) -> str:
+    def call(self, system: str, prompt: str, temperature: float | None = None, sample: int = 0) -> str:
         key = self._cache_key(system, prompt, temperature, sample)
         path = self.cache_dir / f"{key}.json"
         if path.exists():
@@ -73,7 +74,7 @@ class LLM:
             self.stats["calls"] += 1
         return text
 
-    def call_json(self, system: str, prompt: str, temperature: float = 0.0, sample: int = 0, retries: int = 2) -> dict:
+    def call_json(self, system: str, prompt: str, temperature: float | None = None, sample: int = 0, retries: int = 2) -> dict:
         """Call and parse a JSON object. On a parse failure, re-ask with the error appended."""
         p = prompt
         last_err = None
@@ -105,7 +106,8 @@ class LLM:
         delay = 2.0
         for attempt in range(6):
             try:
-                return {"anthropic": self._anthropic, "openai": self._openai, "gemini": self._gemini}[self.provider](
+                return {"anthropic": self._anthropic, "openai": self._openai, "deepseek": self._openai,
+                        "gemini": self._gemini}[self.provider](
                     system, prompt, temperature
                 )
             except requests.HTTPError as e:
@@ -125,50 +127,54 @@ class LLM:
         raise LLMError("unreachable")
 
     def _anthropic(self, system, prompt, temperature) -> str:
+        body = {"model": self.model, "max_tokens": self.max_tokens, "system": system,
+                "messages": [{"role": "user", "content": prompt}]}
+        if temperature is not None:
+            body["temperature"] = temperature
         r = requests.post(
             "https://api.anthropic.com/v1/messages",
             headers={"x-api-key": self.api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-            json={
-                "model": self.model,
-                "max_tokens": self.max_tokens,
-                "temperature": temperature,
-                "system": system,
-                "messages": [{"role": "user", "content": prompt}],
-            },
+            json=body,
             timeout=self.timeout,
         )
         r.raise_for_status()
         return "".join(b.get("text", "") for b in r.json()["content"] if b.get("type") == "text")
 
     def _openai(self, system, prompt, temperature) -> str:
-        r = requests.post(
-            "https://api.openai.com/v1/chat/completions",
-            headers={"Authorization": f"Bearer {self.api_key}"},
-            json={
-                "model": self.model,
-                "temperature": temperature,
-                "max_tokens": self.max_tokens,
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
-            },
-            timeout=self.timeout,
-        )
+        """OpenAI, and DeepSeek, which uses the same request format."""
+        url = ("https://api.deepseek.com/chat/completions" if self.provider == "deepseek"
+               else "https://api.openai.com/v1/chat/completions")
+        body = {"model": self.model, "max_completion_tokens": self.max_tokens,
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
+        if self.provider == "deepseek":
+            body["max_tokens"] = body.pop("max_completion_tokens")
+        if temperature is not None:
+            body["temperature"] = temperature
+        r = requests.post(url, headers={"Authorization": f"Bearer {self.api_key}"}, json=body, timeout=self.timeout)
         r.raise_for_status()
         return r.json()["choices"][0]["message"]["content"]
 
     def _gemini(self, system, prompt, temperature) -> str:
+        config = {"maxOutputTokens": self.max_tokens}
+        if temperature is not None:
+            config["temperature"] = temperature
         r = requests.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent",
             params={"key": self.api_key},
             json={
                 "systemInstruction": {"parts": [{"text": system}]},
                 "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": temperature, "maxOutputTokens": self.max_tokens},
+                "generationConfig": config,
             },
             timeout=self.timeout,
         )
         r.raise_for_status()
-        parts = r.json()["candidates"][0]["content"]["parts"]
-        return "".join(p.get("text", "") for p in parts)
+        cand = r.json()["candidates"][0]
+        parts = cand.get("content", {}).get("parts", [])
+        text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+        if not text:
+            raise LLMError(f"gemini returned no text (finishReason: {cand.get('finishReason')})")
+        return text
 
 
 def parse_json(text: str) -> dict:

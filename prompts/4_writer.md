@@ -16,6 +16,7 @@ For each, write:
   own words. Its answer must be able to weaken $speaker's argument. It must make complete sense
   ON ITS OWN, without the framing (it is sometimes shown alone).
 - "framing": ONE complete, neutral sentence (ending in a full stop) shown before the question.
+  Write it in natural, plain English: paraphrase, do not paste long quotes from the passage.
   It shows why the question matters by granting one part and pointing at the open part:
     soundness:  "If <premise>, then <claim> would follow." -> the question asks what shows <premise>.
     validity:   "The argument links <reason> to <claim>." -> the question asks whether <claim>

@@ -49,25 +49,42 @@ def meta(agent: Agent, attempts: int, notes: list[str]) -> dict:
 
 
 def stage1_conclusion(item: dict, pdir: Path, agents: dict, retries: int = 1) -> dict:
+    """Stated conclusion: its quote must be in the passage.
+    Unstated (inferred) conclusion: at least one of the sentences it is based on must be."""
     passage, agent, notes = item["intervention"], agents["conclusion"], []
     feedback, r = "", {}
+
+    def problem(concl):
+        if concl.get("inferred"):
+            good = [b for b in concl.get("based_on") or [] if quote_in_passage(b, passage)]
+            return None if good else "none of your 'based_on' sentences were found in the passage; copy them EXACTLY"
+        q = concl.get("quote") or ""
+        if q and quote_in_passage(q, passage):
+            return None
+        return (f'your conclusion quote "{q}" was not found in the passage. Copy it EXACTLY, or if the speaker '
+                "never states it, set inferred to true and give the sentences it is based on")
+
     for attempt in range(retries + 1):
         r = agent.run(pdir / "logs", f"1_conclusion.try{attempt}", sample=attempt, passage=passage, feedback=feedback)
-        quote = (r.get("conclusion") or {}).get("quote") or ""
-        if quote and quote_in_passage(quote, passage):
+        issue = problem(r.get("conclusion") or {})
+        if not issue:
             break
-        feedback = (f'Your conclusion quote "{quote}" was not found in the passage. '
-                    "Copy the conclusion EXACTLY from the passage.")
+        feedback = f"Your previous answer had a problem: {issue}."
+
     concl = r.get("conclusion") or {}
-    if not (concl.get("quote") and quote_in_passage(concl["quote"], passage)):
-        notes.append("conclusion quote could not be verified; kept the agent's wording")
-        concl["quote"] = None
+    inferred = bool(concl.get("inferred"))
+    based_on = [b for b in concl.get("based_on") or [] if quote_in_passage(b, passage)]
+    quote = concl.get("quote") if not inferred and concl.get("quote") and quote_in_passage(concl["quote"], passage) else None
+    if not inferred and quote is None:
+        notes.append("conclusion quote could not be verified; treating the conclusion as inferred")
+        inferred = True
     out = {
         "speaker": r.get("speaker") or first_speaker(passage),
         "addressing": r.get("addressing"),
         "is_questioner": bool(r.get("is_questioner", False)),
         "argumentative": bool(r.get("argumentative", True)),
-        "conclusion": {"text": concl.get("text") or concl.get("quote") or "", "quote": concl.get("quote")},
+        "conclusion": {"text": concl.get("text") or quote or "", "inferred": inferred, "quote": quote,
+                       "based_on": based_on},
         "meta": meta(agent, attempt + 1, notes),
     }
     write(pdir, 1, out)
@@ -80,26 +97,35 @@ def stage1_conclusion(item: dict, pdir: Path, agents: dict, retries: int = 1) ->
 def stage2_structure(item: dict, pdir: Path, agents: dict, retries: int = 1) -> dict:
     passage, agent, notes = item["intervention"], agents["structure"], []
     c = read(pdir, 1)
-    conclusion = c["conclusion"]["quote"] or c["conclusion"]["text"]
+    concl = c["conclusion"]
+    inferred = bool(concl.get("inferred"))
+    conclusion = concl["text"] if inferred else (concl["quote"] or concl["text"])
+    note = (" (the speaker never states this outright; it is inferred from: "
+            + "; ".join(f'"{b}"' for b in concl.get("based_on", [])) + ")") if inferred else ""
     feedback, raw, problems = "", {}, ["not run"]
     for attempt in range(retries + 1):
         raw = agent.run(pdir / "logs", f"2_structure.try{attempt}", sample=attempt, passage=passage,
-                        speaker=c["speaker"], conclusion=conclusion, feedback=feedback)
-        n1 = next((n for n in raw.get("nodes", []) if isinstance(n, dict) and n.get("id") == "n1"), None)
-        if n1 is not None and c["conclusion"]["quote"]:  # n1 is fixed by stage 1
-            n1["quote"] = c["conclusion"]["quote"]
-            n1["text"] = c["conclusion"]["text"] or n1.get("text")
-        raw, problems = validate_structure(raw, passage)
+                        speaker=c["speaker"], conclusion=conclusion, conclusion_note=note, feedback=feedback)
+        nodes = [n for n in raw.get("nodes", []) if isinstance(n, dict)]
+        n1 = next((n for n in nodes if n.get("id") == "n1"), None)
+        if n1 is None:
+            n1 = {"id": "n1"}
+            raw["nodes"] = [n1] + nodes
+        n1["text"] = concl["text"] or n1.get("text")  # n1 is fixed by stage 1
+        n1["quote"] = None if inferred else concl["quote"]
+        raw, problems = validate_structure(raw, passage, n1_inferred=inferred)
         if not problems:
             break
         feedback = "Your previous structure had these problems. Fix them and return the whole structure:\n- " + \
                    "\n- ".join(problems[:10])
     if problems:
         notes.append(f"{len(problems)} problem(s) left after retry, so bad parts were removed: {problems[:3]}")
-        raw = prune_structure(raw, passage)
+        raw = prune_structure(raw, passage, n1_inferred=inferred)
     if not raw["nodes"]:
         notes.append("no usable structure; using the conclusion as a bare assertion")
-        raw = {"nodes": [{"id": "n1", "text": c["conclusion"]["text"], "quote": c["conclusion"]["quote"]}], "steps": []}
+        raw = {"nodes": [{"id": "n1", "text": concl["text"], "quote": concl["quote"]}], "steps": []}
+    for n in raw["nodes"]:
+        n["inferred"] = bool(n["id"] == "n1" and inferred)
     out = {"speaker": c["speaker"], **raw}
     set_weights(out)
     out["meta"] = meta(agent, attempt + 1, notes)
@@ -134,6 +160,9 @@ def check_analysis(r: dict, structure: dict) -> tuple[list[dict], list[str]]:
             problems.append(f"item {it.get('id')}: definition item needs a 'term'")
             continue
         it["status"] = it.get("status") if it.get("status") in ("assumable", "contested", "unclear") else "unclear"
+        it["importance"] = clamp_importance(it.get("importance"))
+        for sub in walk_subs(it):
+            sub["importance"] = clamp_importance(sub.get("importance"), default=it["importance"])
         items.append(it)
 
     ids = [it.get("id") for it in items]
@@ -154,6 +183,20 @@ def check_analysis(r: dict, structure: dict) -> tuple[list[dict], list[str]]:
         if leaf not in covered_s and (leaf != "n1" or not structure["steps"]):
             problems.append(f"reason {leaf} has no soundness check")
     return items, problems
+
+
+def clamp_importance(v, default: int = 2) -> int:
+    try:
+        return min(3, max(1, int(v)))
+    except (TypeError, ValueError):
+        return default
+
+
+def walk_subs(it: dict):
+    for sub in it.get("sub_premises") or []:
+        if isinstance(sub, dict):
+            yield sub
+            yield from walk_subs(sub)
 
 
 def stage3_analyst(item: dict, pdir: Path, agents: dict, votes: int = 1, retries: int = 1) -> dict:
@@ -212,6 +255,7 @@ def merge_votes(runs: list[list[dict]]) -> list[dict]:
         base = dict(next((it for it in its if it["status"] == status), its[0]))
         base["status"] = status
         base["confidence"] = round((c["contested"] + 0.5 * c["unclear"]) / len(statuses), 3)
+        base["importance"] = round(sum(it.get("importance", 2) for it in its) / len(its))
         base["votes"] = statuses
         merged.append(base)
     for i, it in enumerate(merged, 1):
@@ -281,7 +325,7 @@ def stage4_writer(item: dict, pdir: Path, agents: dict, n: int = 3, max_depth: i
     out = {"questions": questions[:n],
            "chosen": [p["id"] for p in chosen],
            "ranking": [{k: p[k] for k in ("id", "kind", "text", "term", "warrant", "inferred", "depth", "load",
-                                          "confidence", "rank_score", "group", "why")} for p in ranking],
+                                          "importance", "confidence", "rank_score", "group", "why")} for p in ranking],
            "meta": {**meta(agent, attempt + 1, notes), "rejected_or_settled": [
                {k: p[k] for k in ("id", "kind", "text", "status", "why")} for p in points if p["status"] != "contested"]}}
     write(pdir, 4, out)

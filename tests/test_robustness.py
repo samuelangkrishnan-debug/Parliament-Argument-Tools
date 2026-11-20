@@ -50,6 +50,32 @@ assert m["soundness"]["status"] == "contested" and m["soundness"]["confidence"] 
 assert m["definition"]["status"] == "contested" and m["definition"]["votes"] == ["contested", "contested", "assumable"]
 print("vote merging ok")
 
+# an UNSTATED conclusion: stage 1 checks what it's based on; stage 2 accepts n1 with no quote
+from cqpipe.agents import load_agents
+from cqpipe.stages import read, stage1_conclusion, stage2_structure
+def inferred_fake(system, prompt, sample):
+    if "[agent:conclusion]" in system:
+        return json.dumps({"speaker": "MT", "addressing": None, "is_questioner": False, "argumentative": True,
+                           "conclusion": {"text": "the failure of that form of capitalism explains why money left industry",
+                                          "inferred": True, "quote": None,
+                                          "based_on": ["that form of capitalism wasn’t generating sufficient surpluses",
+                                                       "a sentence the speaker never said"]}})
+    return json.dumps({"nodes": [{"id": "n1", "text": "x", "quote": None},
+                                 {"id": "n2", "text": "not generating surpluses",
+                                  "quote": "that form of capitalism wasn’t generating sufficient surpluses"}],
+                       "steps": [{"id": "s1", "claim": "n1", "reasons": ["n2"], "link": "linked"}]})
+tmp = Path(tempfile.mkdtemp())
+try:
+    ag = load_agents({"default": {"provider": "x", "model": "x"}}, str(tmp / "c"), fake=inferred_fake)
+    c1 = stage1_conclusion(DATA["MT_45"], tmp / "p", ag)
+    assert c1["conclusion"]["inferred"] and c1["conclusion"]["quote"] is None
+    assert c1["conclusion"]["based_on"] == ["that form of capitalism wasn’t generating sufficient surpluses"], "invented sentence must be dropped"
+    st = stage2_structure(DATA["MT_45"], tmp / "p", ag)
+    assert st["nodes"][0]["inferred"] and st["nodes"][0]["quote"] is None and not st["meta"]["notes"], st["meta"]
+    print("inferred conclusion ok")
+finally:
+    shutil.rmtree(tmp)
+
 # a model that returns garbage: every passage still gets 3 questions, from the baseline
 def garbage(system, prompt, sample):
     if "[agent:baseline]" in system:
