@@ -30,7 +30,7 @@ from .agents import Agent
 from .checks import normalize, quote_in_passage
 
 REPLY_MARKER = "< this message is answering to >"
-KINDS = ("claim", "evidence", "link")
+KINDS = ("claim", "link")   # no "evidence" kind: whether a cited fact is solid is the evaluator's call
 
 
 # ------------------------------------------------------------------ passage helpers
@@ -176,10 +176,7 @@ def check_trees(raw: dict, points: list[dict], speaker: str) -> list[str]:
         if role == "premise":                                                                  # decision 6
             kind = item.get("kind")
             if kind not in KINDS:
-                problems.append(f'{path}: kind is {kind!r}; it must be "claim", "evidence" or "link"')
-            elif kind == "evidence" and item.get("branches"):
-                problems.append(f"{path}: is evidence but has reasons beneath it; make it a claim, "
-                                "or move those reasons")
+                problems.append(f'{path}: kind is {kind!r}; it must be "claim" or "link"')
 
     for path, b in _branches(trees):                                                           # decision 8
         if not isinstance(b, dict) or not b.get("premises"):
@@ -268,11 +265,8 @@ def repair(raw: dict, points: list[dict], speaker: str) -> tuple[list[dict], lis
         seen.add(item["label"])
         if role == "premise":
             if item.get("kind") not in KINDS:
-                item["kind"] = "claim" if item.get("branches") else "evidence"
-                notes.append(f"{path}: unknown kind, set to {item['kind']}")
-            elif item["kind"] == "evidence" and item.get("branches"):
+                notes.append(f"{path}: kind {item.get('kind')!r} set to claim")
                 item["kind"] = "claim"
-                notes.append(f"{path}: evidence with reasons beneath it, changed to claim")
 
     def prune(owner, path):
         keep = []
@@ -356,7 +350,7 @@ def outline(trees: list[dict], points: list[dict], set_aside: list[dict] = ()) -
         for b in owner.get("branches") or []:
             lines.append(f"{b['id']:<14}{'  ' * depth}(branch) {b.get('summary') or ''}")
             for p in b.get("premises") or []:
-                tag = {"evidence": "[evidence] ", "link": "[link] "}.get(p.get("kind"), "")
+                tag = "[link] " if p.get("kind") == "link" else ""
                 lines.append(f"{p['id']:<14}{'  ' * (depth + 1)}{tag}{p.get('text', '')}{said(p)}")
                 under(p, depth + 2)
 

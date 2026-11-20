@@ -36,12 +36,14 @@ numbered points.
 - Put each reason directly under the point it supports. If a reason only supports another
   reason, it goes beneath that reason, not beside it.
 - Each premise has a kind:
-  - "claim": ask "why is this true?" of it in turn, and put its branches beneath it.
-  - "evidence": a statistic, study or fact cited. That line of reasoning ends there.
+  - "claim": a point offered as a reason, including statistics, studies, examples and facts.
+    Ask "why is this true?" of it in turn, and put its branches beneath it.
   - "link": the premise that connects the other premises in its branch to the point above
     (why they lead to it). Usually unstated: see 4.
 - Keep going until they give no further reason. Where they stop, leave "branches" empty. Do not
   add reasons they did not give.
+- Credentials and appeals to authority ("I am a doctor", "independent experts have looked at
+  this") are reasons too: put them as premises under the point they are offered for.
 - Be charitable: include ALL the reasoning offered, however weak, read the way it was most
   plausibly meant. Do not judge any of it; another agent does that.
 - Background that sets the scene but is not offered as a reason for anything is not a premise.
@@ -64,6 +66,13 @@ numbered points.
   with no branches unless reasons for it are given. X must itself attack something: usually the
   speaker's claim, sometimes a point higher up the chain than the one it first seems aimed at.
   Set its "attacks" and "relevance" too.
+- Direction matters: the speaker's answer ATTACKS the view they report. The reported view never
+  attacks the speaker's answer to it. Made-up example: "We should ban cars from the centre.
+  People say shops will suffer, but footfall rises when streets are quiet." gives:
+    tree [people]: "The ban will hurt shops", attacks the label of "We should ban cars from the
+      centre"; relevance: if shops are hurt, the ban costs more than it gains.
+    tree [speaker]: "Footfall rises when streets are quiet", attacks the label of "The ban will
+      hurt shops"; relevance: if footfall rises, shops are not hurt.
 
 6. USING THE NUMBERED POINTS
 - "from" lists the numbers of the points an item is based on. "from": [] means nobody said it.
@@ -72,6 +81,8 @@ numbered points.
 - Set a point aside ONLY if it is not part of any argument: it is not offered as a reason for
   anything, not argued for, and does not argue against anything (for example, scene-setting
   that slipped into the list). If in doubt, use it.
+- Never set a point aside because it is incomplete or its conclusion is cut off: keep it under
+  the point it is most plausibly offered for.
 - "text" is the item in plain words, faithful to the points in "from". Write out anything that
   "this", "that", "it" or "they" refers to.
 - Give every claim and premise a short label that is unique across all trees: "L1", "L2", ...
@@ -98,7 +109,7 @@ Return:
       "premises": [
         {"label": "L2", "kind": "claim", "text": "...", "from": [2],
          "branches": [ <same shape as above> ]},
-        {"label": "L3", "kind": "evidence", "text": "...", "from": [3], "branches": []},
+        {"label": "L3", "kind": "claim", "text": "...", "from": [3], "branches": []},
         {"label": "L4", "kind": "link", "text": "...", "from": [], "branches": []}
       ]}
    ]},

@@ -39,7 +39,7 @@ def node(label, text, frm, kind=None, branches=None):
 def trees_reply(retry):
     pollution = node("L2", "Pollution in the centre is dangerous", [2], "claim",
                      [{"summary": "a study measured it",
-                       "premises": [node("L3", "A city study found pollution is twice the safe limit", [3], "evidence")]}])
+                       "premises": [node("L3", "A city study found pollution is twice the safe limit", [3], "claim")]}])
     trees = [
         {"speaker": "MAYOR", "claim": node("L1", "Cars should be banned from the centre", [1]),
          "attacks": None, "relevance": None,
@@ -57,7 +57,7 @@ def trees_reply(retry):
     if retry:                                                # point 6 is fluff: set aside, with a reason
         return json.dumps({"trees": trees, "set_aside": [
             {"n": 6, "why": "Background about the speaker, not offered as a reason for anything"}]})
-    trees[0]["branches"][0]["premises"][0]["kind"] = "evidence"   # evidence with reasons beneath it
+    trees[0]["branches"][0]["premises"][0]["kind"] = "evidence"   # no longer a kind
     trees[0]["branches"].append({"summary": "empty", "premises": []})
     trees[0]["claim"]["from"] = [1, 7, 99]                  # reply-message point in MAYOR's tree + a bad number
     trees[1]["claim"]["from"] = [7]                         # leaves point 4 unused
@@ -83,7 +83,7 @@ def main():
     points, _ = keep_points(json.loads(points_reply(True)), PASSAGE)
     assert [p["message"] for p in points] == ["speaker"] * 6 + ["replied_to"], points
     first = check_trees(json.loads(trees_reply(False)), points, "MAYOR")
-    for expected in ("is evidence but has reasons", "has no premises", "message being replied to",
+    for expected in ("kind is 'evidence'", "has no premises", "message being replied to",
                      "not a point number", "no relevance", "not a label of any point", "used more than once",
                      "not used in any tree", "set aside without a reason"):
         assert any(expected in x for x in first), (expected, first)

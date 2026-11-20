@@ -17,7 +17,10 @@ evidence, an objection, or an answer to an objection.
 - If the passage contains "< this message is answering to >", the speaker is replying to the
   message after that marker. List the argumentative statements in BOTH messages.
 - Views the speaker reports in order to answer them ("my opponent says...", "some people think...").
-- Evidence: statistics, studies, examples and facts offered as reasons.
+- Statistics, studies, examples and facts offered as reasons.
+- Credentials and appeals to authority ("I am a doctor", "independent experts have looked at
+  this"): they are offered as reasons to believe the speaker.
+- Points whose conclusion is cut off or left unfinished: they are still part of an argument.
 - Rhetorical questions used to make a point.
 
 2. WHAT TO LEAVE OUT
