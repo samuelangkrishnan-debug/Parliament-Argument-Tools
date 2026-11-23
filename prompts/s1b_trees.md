@@ -39,7 +39,8 @@ numbered points.
   - "claim": a point offered as a reason, including statistics, studies, examples and facts.
     Ask "why is this true?" of it in turn, and put its branches beneath it.
   - "link": the premise that connects the other premises in its branch to the point above
-    (why they lead to it). Every branch has one: see 4.
+    (why they lead to it). Every branch has one: see 4. A link is a premise like any other:
+    ask "why is this true?" of it too, and put any reasons given for it beneath it.
 - Keep going until they give no further reason. Where they stop, leave "branches" empty. Do not
   add reasons they did not give.
 - Credentials and appeals to authority ("I am a doctor", "independent experts have looked at
@@ -56,6 +57,8 @@ numbered points.
   the link the argument relies on, in plain words, with "from": [].
 - Write the link the argument actually relies on, as its maker would accept it. Do not judge
   whether it holds; another agent does that.
+- If someone gives a reason why the premises lead to the point (for example, "it worked in
+  another city"), that reason backs the link: put it as a branch under the link, not beside it.
 
 5. COUNTERS
 - Any point that argues against another point is a COUNTER: an objection, a rebuttal, or an
@@ -115,7 +118,8 @@ Return:
         {"label": "L2", "kind": "claim", "text": "...", "from": [2],
          "branches": [ <same shape as above> ]},
         {"label": "L3", "kind": "claim", "text": "...", "from": [3], "branches": []},
-        {"label": "L4", "kind": "link", "text": "...", "from": [], "branches": []}
+        {"label": "L4", "kind": "link", "text": "...", "from": [],
+         "branches": [ <reasons given for the link, if any: same shape as above> ]}
       ]}
    ]},
   {"speaker": "<name>",
