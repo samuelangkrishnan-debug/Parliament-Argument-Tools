@@ -1,4 +1,4 @@
-"""Stage 1 of Sam's pipeline: structuring, in two passes (design doc, decisions 1-18).
+"""Stage 1 of Sam's pipeline: structuring, in three passes (design doc, decisions 1-18; change 9).
 
 Pass 1 (points agent): list every argumentative statement in the passage as an exact quote.
     Code checks each quote is really in the passage; one retry; quotes still not found are dropped.
@@ -10,11 +10,20 @@ Pass 2 (trees agent): build "why is this true?" trees from the numbered points.
     points not used anywhere; then keeps what is valid (repair).
 Code then numbers everything: trees 1, 2 / branches 1.1 / premises 1.1a / deeper 1.1a.1, 1.1a.1a,
 and turns each "attacks" label into the ID of the point attacked.
+Pass 3 (gaps agent): enthymeme reconstruction, branch by branch (Habernal et al. 2018; Stahl et al.
+    2023; Chakrabarty et al. 2021): a gist, whether the premises alone could argue either way, the
+    "twist" that turns an inferred link into the specific belief it hides, then detect-then-list the
+    missing premises. Code checks every branch is covered; one retry; then swaps in twisted warrants
+    (inferred links only, old wording kept as "draft") and adds missing premises after the link, so
+    existing IDs never change.
+Finally code labels every question region ("gaps"): missing conclusion, missing warrant, missing
+premise, and unsupported (said, but with no reasons under it).
 
 Writes, per passage:
   s1_points.json  the numbered points
-  s1_trees.json   the trees, with IDs, plus notes on anything code had to fix
-  s1_trees.txt    the points and trees as an indented outline, for reading
+  s1_trees.json   the trees, with IDs and gap labels, the pass-3 working for each branch ("steps"),
+                  the list of question regions ("gaps"), plus notes on anything code had to fix
+  s1_trees.txt    the points, trees and gaps as an indented outline, for reading
   logs/           the exact prompt and raw reply of every call
 """
 
@@ -350,20 +359,33 @@ def number(trees: list[dict]) -> list[dict]:
 # ------------------------------------------------------------------ outline, for reading
 
 
-def outline(trees: list[dict], points: list[dict], set_aside: list[dict] = ()) -> str:
+def outline(trees: list[dict], points: list[dict], set_aside: list[dict] = (), gaps: list[dict] = ()) -> str:
     lines = ["POINTS (pass 1)"]
     lines += [f'  {p["n"]:>3}. [{p["by"]}] {p["quote"]}' for p in points]
     lines += ["", "TREES (pass 2)   (n) = point numbers it comes from, [inferred] = nobody said it", ""]
 
     def said(item):
-        return f' ({", ".join(map(str, item["from"]))})' if item.get("from") else " [inferred]"
+        tag = ""
+        if item.get("missing"):
+            tag = f" [missing {item['missing']}]"
+        elif item.get("unsupported"):
+            tag = " [unsupported]"
+        if item.get("from"):
+            return f' ({", ".join(map(str, item["from"]))}){tag}'
+        return tag or " [inferred]"
 
     def under(owner, depth):
         for b in owner.get("branches") or []:
-            lines.append(f"{b['id']:<14}{'  ' * depth}(branch) {b.get('summary') or ''}")
+            flag = "  (premises alone could argue either way)" if (b.get("gaps_check") or {}).get("either_way") else ""
+            lines.append(f"{b['id']:<14}{'  ' * depth}(branch) {b.get('summary') or ''}{flag}")
             for p in b.get("premises") or []:
                 tag = "[link] " if p.get("kind") == "link" else ""
                 lines.append(f"{p['id']:<14}{'  ' * (depth + 1)}{tag}{p.get('text', '')}{said(p)}")
+                if p.get("twist"):
+                    pad = f"{'':<14}{'  ' * (depth + 2)}"
+                    lines.append(f"{pad}twist: opposite = {p['twist']['opposite']}")
+                    lines.append(f"{pad}       belief that would argue for it = {p['twist']['opposite_warrant']}")
+                    lines.append(f"{pad}       pass-2 wording = {p.get('draft', '')}")
                 under(p, depth + 2)
 
     for t in trees:
@@ -376,6 +398,10 @@ def outline(trees: list[dict], points: list[dict], set_aside: list[dict] = ()) -
     if set_aside:
         lines.append("SET ASIDE (pass 2 says these are not part of any argument: check it didn't drop real reasoning)")
         lines += [f'  {s["n"]:>3}. {s["quote"]}\n         why: {s["why"]}' for s in set_aside]
+        lines.append("")
+    if gaps:
+        lines.append("GAPS (question regions: everything nobody said, and everything said with no reason under it)")
+        lines += [f'  {g["id"]:<14}{g["type"]:<20}[{g["by"]}] {g["text"]}' for g in gaps]
     return "\n".join(lines)
 
 
@@ -398,6 +424,155 @@ def unlisted_sentences(points: list[dict], passage: str, min_words: int = 6) -> 
                        for q in quotes):
                 out.append(s.strip())
     return out
+
+
+# ------------------------------------------------------------------ pass 3: gaps (change 9)
+
+
+def _all_branches(trees: list[dict]) -> dict[str, dict]:
+    """Branch ID -> branch, for every branch at any depth (after number())."""
+    out = {}
+
+    def under(owner):
+        for b in owner.get("branches") or []:
+            out[b["id"]] = b
+            for p in b.get("premises") or []:
+                under(p)
+
+    for t in trees:
+        under(t)
+    return out
+
+
+def _link(branch: dict) -> dict | None:
+    links = [p for p in branch.get("premises") or [] if p.get("kind") == "link"]
+    return links[0] if len(links) == 1 else None
+
+
+def _missing_texts(step: dict) -> list:
+    m = step.get("missing")
+    if m is None:
+        return []
+    if not isinstance(m, list):
+        return None
+    return [x.get("text") if isinstance(x, dict) else x for x in m]
+
+
+def check_gaps(raw: dict, trees: list[dict]) -> list[str]:
+    """Pass 3 must cover every branch, use real branch IDs, and only twist inferred links."""
+    steps = raw.get("steps")
+    if not isinstance(steps, list):
+        return ['there is no "steps" list']
+    branches = _all_branches(trees)
+    problems, seen = [], set()
+    for k, st in enumerate(steps, 1):
+        if not isinstance(st, dict):
+            problems.append(f"step {k} is not an object")
+            continue
+        bid = st.get("branch")
+        if bid not in branches:
+            problems.append(f"step {k}: branch {bid!r} is not a branch ID in the outline")
+            continue
+        if bid in seen:
+            problems.append(f"branch {bid} appears more than once; give one entry per branch")
+        seen.add(bid)
+        texts = _missing_texts(st)
+        if texts is None or any(not isinstance(x, str) or not x.strip() for x in texts):
+            problems.append(f'branch {bid}: "missing" must be a list of plain-words premises')
+        tw = st.get("twist")
+        if tw is not None:
+            if not isinstance(tw, dict) or not all(isinstance(tw.get(f), str) and tw[f].strip()
+                                                   for f in ("opposite", "opposite_warrant", "warrant")):
+                problems.append(f'branch {bid}: "twist" needs "opposite", "opposite_warrant" and "warrant", or null')
+            else:
+                link = _link(branches[bid])
+                if link is not None and link.get("from"):
+                    problems.append(f"branch {bid}: its link was said by someone (it has point numbers); "
+                                    'set "twist": null and never change what someone said')
+    missed = [b for b in branches if b not in seen]
+    if missed:
+        problems.append("these branches have no entry; work through every branch: " + ", ".join(missed))
+    return problems
+
+
+def apply_gaps(raw: dict, trees: list[dict]) -> tuple[list[dict], list[str]]:
+    """Merge pass 3 into the trees. Twisted warrants replace INFERRED links only (old wording kept as
+    "draft"); missing premises go after the existing premises, so no existing ID changes.
+    Returns (the per-branch working, notes on anything dropped)."""
+    branches = _all_branches(trees)
+    steps, notes, seen = [], [], set()
+    for st in raw.get("steps") or []:
+        if not isinstance(st, dict) or st.get("branch") not in branches or st["branch"] in seen:
+            notes.append(f"pass 3: dropped an entry for {st.get('branch') if isinstance(st, dict) else st!r}")
+            continue
+        bid = st["branch"]
+        seen.add(bid)
+        b = branches[bid]
+        b["gaps_check"] = {"gist": st.get("gist"), "either_way": st.get("either_way"),
+                           "complete": st.get("complete")}
+        tw = st.get("twist")
+        link = _link(b)
+        if isinstance(tw, dict) and all(isinstance(tw.get(f), str) and tw[f].strip()
+                                        for f in ("opposite", "opposite_warrant", "warrant")):
+            if link is not None and not link.get("from"):
+                link["draft"] = link.get("text")
+                link["text"] = tw["warrant"].strip()
+                link["twist"] = {"opposite": tw["opposite"].strip(), "opposite_warrant": tw["opposite_warrant"].strip()}
+            else:
+                notes.append(f"pass 3: branch {bid}: twist ignored, its link was said by someone")
+        texts = _missing_texts(st) or []
+        for text in texts:
+            if not isinstance(text, str) or not text.strip():
+                continue
+            k = len(b["premises"]) + 1
+            b["premises"].append({"label": f"_gap_{bid}_{k}", "kind": "claim", "text": text.strip(),
+                                  "from": [], "quote": None, "inferred": True, "missing": "premise",
+                                  "branches": [], "id": f"{bid}{letters(k)}"})
+        steps.append({"branch": bid, **{k: st.get(k) for k in ("gist", "either_way", "twist", "complete")},
+                      "missing": [t.strip() for t in texts if isinstance(t, str) and t.strip()]})
+    for bid in branches:
+        if bid not in seen:
+            notes.append(f"pass 3: branch {bid} was not checked for missing premises")
+    return steps, notes
+
+
+def label_gaps(trees: list[dict]) -> list[dict]:
+    """Mark every question region (Sam, 5 Dec) and list them:
+       missing conclusion = a claim nobody states;   missing warrant = a link or relevance nobody states;
+       missing premise    = added by pass 3;         unsupported = said, but with no reasons under it."""
+    gaps = []
+
+    def add(item, gid, by, tree_id):
+        if item.get("inferred"):
+            item.setdefault("missing", "premise")
+        elif not item.get("branches"):
+            item["unsupported"] = True
+        if item.get("missing") or item.get("unsupported"):
+            gaps.append({"id": gid, "type": f"missing {item['missing']}" if item.get("missing") else "unsupported",
+                         "text": item.get("text", ""), "by": by, "tree": tree_id})
+
+    def under(owner, by, tree_id):
+        for b in owner.get("branches") or []:
+            for p in b.get("premises") or []:
+                if p.get("inferred") and p.get("kind") == "link":
+                    p["missing"] = "warrant"
+                add(p, p["id"], by, tree_id)
+                under(p, by, tree_id)
+
+    for t in trees:
+        by = t.get("speaker") or "?"
+        c = t["claim"]
+        if c.get("inferred"):
+            c["missing"] = "conclusion"
+        c["branches"] = t.get("branches") or []      # so "unsupported" sees the tree's reasons
+        add(c, t["id"], by, t["id"])
+        del c["branches"]
+        if t.get("relevance"):
+            if t["relevance"].get("inferred"):
+                t["relevance"]["missing"] = "warrant"
+            add(t["relevance"], f"{t['id']} relevance", by, t["id"])
+        under(t, by, t["id"])
+    return gaps
 
 
 # ------------------------------------------------------------------ the stage
@@ -439,15 +614,26 @@ def run_structuring(item: dict, pdir: Path, agents: dict, retries: int = 1) -> d
     trees, notes2 = repair(raw2, points, speaker)
     set_aside = keep_set_aside(raw2, points, trees)
     number(trees)
+
+    # pass 3: what each step leaves unsaid
+    tries3, problems3, steps, notes3 = 0, [], [], []
+    if _all_branches(trees):
+        raw3, problems3, tries3 = _with_retry(agents["gaps"], pdir, "s1c_gaps",
+                                              lambda r: check_gaps(r, trees), retries,
+                                              passage=passage, outline=outline(trees, points))
+        steps, notes3 = apply_gaps(raw3, trees)
+    gaps = label_gaps(trees)
     out = {
         "trees": trees,
         "set_aside": set_aside,
+        "gaps": gaps,
+        "steps": steps,
         "meta": {"model": agents["trees"].model, "speaker": speaker,
-                 "attempts": {"points": tries1, "trees": tries2},
-                 "problems_after_retry": problems2, "fixed_by_code": notes1 + notes2,
+                 "attempts": {"points": tries1, "trees": tries2, "gaps": tries3},
+                 "problems_after_retry": problems2 + problems3, "fixed_by_code": notes1 + notes2 + notes3,
                  "unlisted_sentences": unlisted_sentences(points, passage),
                  "time": time.strftime("%Y-%m-%d %H:%M:%S")},
     }
     (pdir / "s1_trees.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
-    (pdir / "s1_trees.txt").write_text(outline(trees, points, set_aside))
+    (pdir / "s1_trees.txt").write_text(outline(trees, points, set_aside, gaps))
     return out

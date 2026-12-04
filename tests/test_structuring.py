@@ -8,7 +8,7 @@ from pathlib import Path
 
 import run
 from cqpipe.agents import load_agents
-from cqpipe.structuring import check_points, check_trees, keep_points, letters, run_structuring
+from cqpipe.structuring import check_gaps, check_points, check_trees, keep_points, letters, run_structuring
 
 PASSAGE = ("MAYOR: Thanks for having me. We should ban cars from the centre. Pollution there is dangerous: "
            "a city study found it is twice the safe limit. People say shops will suffer, but footfall rises "
@@ -70,10 +70,32 @@ def trees_reply(retry):
     return json.dumps({"trees": trees, "set_aside": [{"n": 6, "why": ""}]})   # set aside without a reason
 
 
+def gaps_reply(retry):
+    """Pass 3. First try: misses branch 1.1a.1, invents a branch, and leaves a twist half-done."""
+    steps = [{"branch": "1.1", "gist": "Pollution in the centre is dangerous, so cars should be banned.",
+              "either_way": False,
+              "twist": {"opposite": "Cars should not be banned from the centre.",
+                        "opposite_warrant": "Most of the pollution comes from buses, so a car ban would not help.",
+                        "warrant": "Cars cause most of the centre's pollution, so banning them would make the air safe."},
+              "complete": False,
+              "missing": ["A ban would not just move the pollution to the streets around the centre."]},
+             {"branch": "1.1a.1", "gist": "A study measured twice the safe limit, so pollution is dangerous.",
+              "either_way": False, "twist": None, "complete": True, "missing": []}]
+    if retry:
+        return json.dumps({"steps": steps})
+    steps.pop()
+    steps.append({"branch": "9.9", "gist": "x", "either_way": False, "twist": None, "complete": True, "missing": []})
+    steps[0]["twist"] = {"opposite": "Cars should not be banned from the centre."}
+    return json.dumps({"steps": steps})
+
+
 def fake(system, prompt, sample):
     retry = "previous answer had these problems" in prompt
     if "[agent:points]" in system:
         return points_reply(retry)
+    if "[agent:gaps]" in system:
+        assert "1.1b" in prompt and "[link]" in prompt and "1.1a.1" in prompt, prompt[-1500:]
+        return gaps_reply(retry)
     assert "[agent:trees]" in system and "1. [MAYOR]" in prompt and "7. [RESIDENT]" in prompt, prompt[-800:]
     return trees_reply(retry)
 
@@ -93,13 +115,29 @@ def main():
 
     out = run_structuring(ITEM, tmp / "TEST_1", agents)
     m = out["meta"]
-    assert m["attempts"] == {"points": 2, "trees": 2}, m
+    assert m["attempts"] == {"points": 2, "trees": 2, "gaps": 2}, m
     assert m["problems_after_retry"] == [], m
     assert [s["n"] for s in out["set_aside"]] == [6] and "twenty years" in out["set_aside"][0]["quote"], out["set_aside"]
     t1, t2, t3 = out["trees"]
     assert t1["claim"]["quote"] == GOOD_POINTS[0] and t1["claim"]["inferred"] is False
     link = t1["branches"][0]["premises"][1]
     assert link["id"] == "1.1b" and link["kind"] == "link" and link["inferred"] is True and link["quote"] is None
+    # pass 3: the twist replaced the inferred link, the old wording is kept, the missing premise comes after
+    assert link["text"].startswith("Cars cause most") and link["draft"].startswith("If something"), link
+    assert link["missing"] == "warrant" and link["twist"]["opposite"].startswith("Cars should not"), link
+    added = t1["branches"][0]["premises"][2]
+    assert added["id"] == "1.1c" and added["missing"] == "premise" and added["from"] == [], added
+    study = t1["branches"][0]["premises"][0]["branches"][0]["premises"][0]
+    assert study["unsupported"] is True and "missing" not in study, study
+    gaps = {g["id"]: g["type"] for g in out["gaps"]}
+    assert gaps == {"1.1a.1a": "unsupported", "1.1a.1b": "missing warrant", "1.1b": "missing warrant",
+                    "1.1c": "missing premise", "2": "unsupported", "2 relevance": "missing warrant",
+                    "3": "unsupported", "3 relevance": "missing warrant"}, gaps
+    assert "1" not in gaps and "1.1a" not in gaps          # said, with reasons under them
+    assert [s["branch"] for s in out["steps"]] == ["1.1", "1.1a.1"], out["steps"]
+    first3 = check_gaps(json.loads(gaps_reply(False)), out["trees"])
+    for expected in ("not a branch ID", "no entry", '"twist" needs'):
+        assert any(expected in x for x in first3), (expected, first3)
     assert t1["branches"][0]["premises"][0]["branches"][0]["premises"][0]["id"] == "1.1a.1a"
     assert t2["attacks"] == "1" and t3["attacks"] == "2", (t2["attacks"], t3["attacks"])
     assert t3["relevance"]["inferred"] is True
@@ -108,6 +146,7 @@ def main():
 
     text = (tmp / "TEST_1" / "s1_trees.txt").read_text()
     assert "→ attacks 1" in text and "[link]" in text and "7. [RESIDENT]" in text and "SET ASIDE" in text, text
+    assert "GAPS" in text and "[missing premise]" in text and "[unsupported]" in text and "twist: opposite" in text, text
     print(text)
     print("notes:", m["fixed_by_code"])
 

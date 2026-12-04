@@ -3,6 +3,7 @@
   python run.py --data data/validation.json --limit 20                     # all 4 stages, models from agents.json
   python run.py --data data/validation.json --limit 20 --mode baseline     # Prompt 16 only, for comparison
   python run.py --data data/validation.json --limit 5 --mode structure     # Sam's stage 1 only: the trees
+  python run.py --data data/validation.json --limit 5 --mode evaluate      # Sam's stages 1+2: question targets
   python run.py --data data/validation.json --ids MT_45 --provider gemini --model gemini-2.5-pro
 
   # rerun from a stage, reusing the earlier files (e.g. after editing a prompt or a file by hand)
@@ -20,17 +21,18 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from cqpipe.agents import load_agents, load_config
+from cqpipe.evaluation import LLMChecker, NLIChecker, run_evaluation
 from cqpipe.structuring import run_structuring
 from cqpipe.stages import read, run_baseline, stage1_conclusion, stage2_structure, stage3_analyst, stage4_writer
 
 
-def main(fake=None):
+def main(fake=None, checker=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", required=True, help="CQs-Gen split (data/sample.json, validation.json, test.json)")
     ap.add_argument("--config", default="agents.json", help="which model each agent uses")
     ap.add_argument("--provider", help="override the default provider: gemini | anthropic | openai | deepseek")
     ap.add_argument("--model", help="override the default model")
-    ap.add_argument("--mode", default="pipeline", choices=["pipeline", "baseline", "structure"])
+    ap.add_argument("--mode", default="pipeline", choices=["pipeline", "baseline", "structure", "evaluate"])
     ap.add_argument("--run", help="run folder (default: runs/<mode>_<time>)")
     ap.add_argument("--from-stage", type=int, default=1, choices=[1, 2, 3, 4],
                     help="start here, reusing earlier stages' files in --run")
@@ -41,6 +43,9 @@ def main(fake=None):
     ap.add_argument("--max-depth", type=int, default=2, help="levels of breakdown before 'unclear' counts as contested")
     ap.add_argument("--workers", type=int, default=4, help="passages processed in parallel")
     ap.add_argument("--cache", default=".cache")
+    ap.add_argument("--checker", default="nli", choices=["nli", "llm"],
+                    help="stage 2: who checks 'answered?' and 'necessary?' (nli = local classifier)")
+    ap.add_argument("--split-runs", type=int, default=3, help="stage 2: splitting runs per point (keep if 2+ agree)")
     a = ap.parse_args()
 
     if a.from_stage > 1 and not (a.run and Path(a.run).exists()):
@@ -62,11 +67,23 @@ def main(fake=None):
     config = load_config(a.config if Path(a.config).exists() else None, a.provider, a.model)
     agents = load_agents(config, a.cache, fake=fake)
     (run_dir / "config.json").write_text(json.dumps({"agents": config, "settings": vars(a)}, indent=2))
+    if a.mode == "evaluate" and checker is None:
+        if a.checker == "nli":
+            try:
+                checker = NLIChecker(cache_file=Path(a.cache) / "nli.json")
+            except RuntimeError as e:
+                print(f"NLI checker unavailable ({e}); using Gemini for the checks instead.")
+        checker = checker or LLMChecker(agents["checker"])
 
     def process(item):
         pdir = run_dir / item["intervention_id"]
         if a.mode == "structure":
             return run_structuring(item, pdir, agents)
+        if a.mode == "evaluate":
+            if not (pdir / "s1_trees.json").exists():
+                run_structuring(item, pdir, agents)
+            return run_evaluation(item, pdir, agents, checker, runs=a.split_runs, keep=min(2, a.split_runs),
+                                  max_depth=a.max_depth)
         if a.mode == "baseline":
             return run_baseline(item, pdir, agents)
         try:
@@ -98,8 +115,12 @@ def main(fake=None):
                 if a.mode == "structure":
                     m = r["meta"]
                     flag = f", {len(m['problems_after_retry'])} problems left" if m["problems_after_retry"] else ""
-                    print(f"[{k}/{len(items)}] {iid}: {len(r['trees'])} trees, "
-                          f"tries: {m['attempts']['points']} + {m['attempts']['trees']}{flag}")
+                    print(f"[{k}/{len(items)}] {iid}: {len(r['trees'])} trees, {len(r['gaps'])} gaps, "
+                          f"tries: {m['attempts']['points']} + {m['attempts']['trees']} + {m['attempts']['gaps']}{flag}")
+                    continue
+                if a.mode == "evaluate":
+                    top = r["targets"][0]["text"][:70] if r["targets"] else "none"
+                    print(f"[{k}/{len(items)}] {iid}: {len(r['targets'])} targets; top: {top}")
                     continue
                 fill = a.mode == "pipeline" and any("baseline" in n for n in r["meta"]["notes"])
                 print(f"[{k}/{len(items)}] {iid}: {len(r['questions'])} questions" + (" (some from baseline)" if fill else ""))
@@ -107,10 +128,10 @@ def main(fake=None):
                 failed.append(iid)
                 print(f"[{k}/{len(items)}] {iid}: FAILED {type(e).__name__}: {e}")
 
-    if a.mode == "structure":
+    if a.mode in ("structure", "evaluate"):
         calls = sum(ag.llm.stats["calls"] for ag in {id(x.llm): x for x in agents.values()}.values())
         print(f"\nDone in {time.time() - t0:.0f}s: {len(items) - len(failed)} passages, {len(failed)} failed, "
-              f"{calls} new model calls. Read the trees in {run_dir}/<id>/s1_trees.txt")
+              f"{calls} new model calls. Read {run_dir}/<id>/" + ("s2_targets.txt" if a.mode == "evaluate" else "s1_trees.txt"))
         return
 
     submission, framed = {}, {}

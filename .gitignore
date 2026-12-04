@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 sheet*.csv
 sheet*.key.json
+
+literature/

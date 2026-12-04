@@ -17,10 +17,13 @@ from .llm import LLM, LLMError, parse_json
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "prompts"
-AGENT_NAMES = ("points", "trees", "conclusion", "structure", "analyst", "writer", "baseline")
+AGENT_NAMES = ("points", "trees", "gaps", "splitter", "checker", "conclusion", "structure", "analyst", "writer", "baseline")
 PROMPT_FILES = {
     "points": "s1a_points.md",   # Sam's pipeline, stage 1 pass 1
     "trees": "s1b_trees.md",     # Sam's pipeline, stage 1 pass 2
+    "gaps": "s1c_gaps.md",       # Sam's pipeline, stage 1 pass 3: missing warrants and premises
+    "splitter": "s2_split.md",   # Sam's pipeline, stage 2: what must be true
+    "checker": "s2_check.md",    # Sam's pipeline, stage 2: fallback when NLI is not installed
     "conclusion": "1_conclusion.md",
     "structure": "2_structure.md",
     "analyst": "3_analyst.md",

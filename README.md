@@ -127,15 +127,35 @@ better than they really are.
 
 Designed in the "My Pipeline — Design" doc. Only Stage 1 exists so far.
 
-**Stage 1: structuring, in two passes.** Pass 1 lists every argumentative statement as an exact quote,
-numbered. Pass 2 builds "why is this true?" trees from that list; counters are their own trees that
-point at whatever they attack. Code checks each pass, gives one retry with the problems listed, keeps
-what is valid, and numbers everything (1, 1.1, 1.1a, 1.1a.1, ...).
+**Stage 1: structuring and gaps, in three passes.** Pass 1 lists every argumentative statement as an
+exact quote, numbered. Pass 2 builds "why is this true?" trees from that list; counters are their own
+trees that point at whatever they attack. Pass 3 reconstructs what each step leaves unsaid (enthymeme
+reconstruction): for every branch, a gist, whether the premises alone could argue either way, the
+"twist" that turns an inferred link into the specific belief it hides (Habernal et al. 2018), then
+detect-then-list the missing premises (Stahl et al. 2023; Chakrabarty et al. 2021). Code checks each
+pass, gives one retry with the problems listed, keeps what is valid, numbers everything (1, 1.1, 1.1a,
+1.1a.1, ...), and labels every question region: missing conclusion, missing warrant, missing premise,
+and unsupported (said, but with no reason under it).
 
     python3 run.py --data data/validation.json --limit 5 --mode structure
 
-Each passage folder gets `s1_trees.txt` (read this), `s1_trees.json` (what the next stage will use),
-`s1_points.json` (pass 1) and `logs/`. In `s1_trees.json`, `meta` lists anything code had to fix.
+Each passage folder gets `s1_trees.txt` (read this; the GAPS list is at the bottom), `s1_trees.json`
+(trees, `gaps`, and pass 3's working per branch in `steps`), `s1_points.json` (pass 1) and `logs/`.
+In `s1_trees.json`, `meta` lists anything code had to fix.
 
-Files: `prompts/s1a_points.md`, `prompts/s1b_trees.md` (the prompts), `cqpipe/structuring.py`.
+Files: `prompts/s1a_points.md`, `prompts/s1b_trees.md`, `prompts/s1c_gaps.md` (the prompts), `cqpipe/structuring.py`.
 Test: `python3 -m tests.test_structuring`
+
+**Old Stage 2 (superseded 5 Dec: finding gaps now happens in Stage 1 pass 3).** A set of premises must be true for the argument to hold;
+the questions go to the ones the speaker didn't answer, ranked by how central they are.
+Splitting is the only generative-AI step (3 runs, keep what 2+ agree on, speaker names masked);
+importance, matching and ranking are code, and "answered?" / "necessary?" are checked by a small
+local NLI classifier.
+
+    pip3 install torch transformers sentencepiece protobuf     # once, for the NLI checker (~2 GB)
+    python3 run.py --data data/validation.json --ids <ids> --mode evaluate --run runs/<name>
+
+Uses the Stage 1 trees already in `runs/<name>/<id>/` if they exist, otherwise runs Stage 1 first.
+Each passage gets `s2_targets.txt` (read this) and `s2_targets.json`. Without torch it falls back to
+Gemini for the checks (`--checker llm`), and says so.
+Files: `prompts/s2_split.md`, `prompts/s2_check.md`, `cqpipe/evaluation.py`. Test: `python3 -m tests.test_evaluation`
