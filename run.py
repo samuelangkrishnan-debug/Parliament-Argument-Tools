@@ -5,6 +5,7 @@
   python run.py --data data/validation.json --limit 5 --mode structure     # Sam's stage 1 only: the trees
   python run.py --data data/validation.json --limit 5 --mode targets       # Sam's stages 1+2: the list of targets
   python run.py --data data/validation.json --limit 5 --mode select        # Sam's stages 1-3: the 3 chosen targets
+  python run.py --data data/validation.json --limit 20 --mode full         # Sam's whole pipeline: questions + submission.json
   python run.py --data data/validation.json --ids MT_45 --provider gemini --model gemini-2.5-pro
 
   # rerun from a stage, reusing the earlier files (e.g. after editing a prompt or a file by hand)
@@ -25,6 +26,7 @@ from cqpipe.agents import load_agents, load_config
 from cqpipe.structuring import run_structuring
 from cqpipe.selection import run_selection
 from cqpipe.targets import run_targets
+from cqpipe.writer import run_writer
 from cqpipe.stages import read, run_baseline, stage1_conclusion, stage2_structure, stage3_analyst, stage4_writer
 
 
@@ -34,7 +36,7 @@ def main(fake=None):
     ap.add_argument("--config", default="agents.json", help="which model each agent uses")
     ap.add_argument("--provider", help="override the default provider: gemini | anthropic | openai | deepseek")
     ap.add_argument("--model", help="override the default model")
-    ap.add_argument("--mode", default="pipeline", choices=["pipeline", "baseline", "structure", "targets", "select"])
+    ap.add_argument("--mode", default="pipeline", choices=["pipeline", "baseline", "structure", "targets", "select", "full"])
     ap.add_argument("--run", help="run folder (default: runs/<mode>_<time>)")
     ap.add_argument("--from-stage", type=int, default=1, choices=[1, 2, 3, 4],
                     help="start here, reusing earlier stages' files in --run")
@@ -79,6 +81,20 @@ def main(fake=None):
                 if a.mode == "targets":
                     return r
             return run_selection(item, pdir)
+        if a.mode == "full":                 # Sam's pipeline, all four stages; reuses any stage already done
+            try:
+                if not (pdir / "s1_trees.json").exists():
+                    run_structuring(item, pdir, agents)
+                if not (pdir / "s2_targets.json").exists():
+                    run_targets(item, pdir, agents)
+                if not (pdir / "s3_chosen.json").exists():
+                    run_selection(item, pdir)
+                return run_writer(item, pdir, agents)
+            except Exception as e:  # noqa: BLE001  never leave a passage without questions
+                r = run_baseline(item, pdir, agents)
+                r["meta"]["notes"].append(f"pipeline failed ({type(e).__name__}: {e}); used the baseline")
+                (pdir / "4_questions.json").write_text(json.dumps(r, indent=2, ensure_ascii=False))
+                return r
         if a.mode == "baseline":
             return run_baseline(item, pdir, agents)
         try:
@@ -123,13 +139,21 @@ def main(fake=None):
                         kinds[t["type"]] = kinds.get(t["type"], 0) + 1
                     print(f"[{k}/{len(items)}] {iid}: {len(r['targets'])} targets " + str(kinds))
                     continue
-                fill = a.mode == "pipeline" and any("baseline" in n for n in r["meta"]["notes"])
+                fill = a.mode in ("pipeline", "full") and any("baseline" in n for n in r["meta"]["notes"])
                 print(f"[{k}/{len(items)}] {iid}: {len(r['questions'])} questions" + (" (some from baseline)" if fill else ""))
             except Exception as e:  # noqa: BLE001  keep going; the passage is reported as missing
                 failed.append(iid)
                 print(f"[{k}/{len(items)}] {iid}: FAILED {type(e).__name__}: {e}")
 
+    llms = {id(x.llm): x.llm for x in agents.values()}.values()
+    spend = {k: sum(l.stats[k] for l in llms) for k in ("calls", "input_tokens", "output_tokens", "thinking_tokens", "cost_usd")}
+    (run_dir / "cost.json").write_text(json.dumps(spend, indent=2))
+    cost_line = (f"Cost of the new calls: ${spend['cost_usd']:.2f} at list price "
+                 f"({spend['input_tokens']:,} in, {spend['output_tokens']:,} out, {spend['thinking_tokens']:,} thinking); "
+                 "cached calls cost nothing.")
+
     if a.mode in ("structure", "targets", "select"):
+        print(cost_line)
         calls = sum(ag.llm.stats["calls"] for ag in {id(x.llm): x for x in agents.values()}.values())
         print(f"\nDone in {time.time() - t0:.0f}s: {len(items) - len(failed)} passages, {len(failed)} failed, "
               f"{calls} new model calls. Read {run_dir}/<id>/" + {"targets": "s2_targets.txt", "select": "s3_chosen.txt"}.get(a.mode, "s1_trees.txt"))
@@ -151,6 +175,7 @@ def main(fake=None):
     calls = sum(ag.llm.stats["calls"] for ag in {id(x.llm): x for x in agents.values()}.values())
     print(f"\nDone in {time.time() - t0:.0f}s: {len(items) - len(failed)} passages, {len(failed)} failed, "
           f"{calls} new model calls ({calls / max(1, len(items)):.1f} per passage).")
+    print(cost_line)
     print(f"Run folder: {run_dir}/   Score: sh tools/evaluate.sh {run_dir}/submission.json {a.data}")
 
 

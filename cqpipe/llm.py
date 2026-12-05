@@ -28,6 +28,11 @@ class LLMError(RuntimeError):
 
 GEMINI_MAX_OUTPUT = 65536   # Gemini 3.1 Pro's maximum output, thinking included
 
+# List prices in US dollars per million tokens (prompts up to 200K tokens). Hidden thinking is
+# billed as output. Used only to report what a run cost; check against the AI Studio billing page.
+PRICES = {"gemini-3.1-pro-preview": (2.00, 12.00), "gemini-3-pro-preview": (2.00, 12.00),
+          "gemini-3-flash-preview": (0.50, 3.00)}
+
 
 class LLM:
     def __init__(
@@ -52,7 +57,9 @@ class LLM:
         self.cache_dir = Path(cache_dir)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
-        self.stats = {"calls": 0, "cache_hits": 0, "json_retries": 0}
+        self.stats = {"calls": 0, "cache_hits": 0, "json_retries": 0,
+                      "input_tokens": 0, "output_tokens": 0, "thinking_tokens": 0, "cost_usd": 0.0}
+        self._local = threading.local()
 
         if provider != "fake":
             env = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY", "deepseek": "DEEPSEEK_API_KEY",
@@ -71,10 +78,17 @@ class LLM:
                 self.stats["cache_hits"] += 1
             return json.loads(path.read_text())["text"]
 
+        self._local.usage = None
         text = self._call_with_backoff(system, prompt, temperature, sample)
-        path.write_text(json.dumps({"model": self.model, "system": system, "prompt": prompt, "text": text}))
+        usage = self._local.usage
+        path.write_text(json.dumps({"model": self.model, "system": system, "prompt": prompt, "text": text,
+                                    "usage": usage}))
         with self._lock:
             self.stats["calls"] += 1
+            if usage:
+                for k in ("input_tokens", "output_tokens", "thinking_tokens"):
+                    self.stats[k] += usage[k]
+                self.stats["cost_usd"] += usage["cost_usd"]
         return text
 
     def call_json(self, system: str, prompt: str, temperature: float | None = None, sample: int = 0, retries: int = 2) -> dict:
@@ -173,7 +187,13 @@ class LLM:
             timeout=self.timeout,
         )
         r.raise_for_status()
-        cand = r.json()["candidates"][0]
+        data = r.json()
+        u = data.get("usageMetadata") or {}
+        tin, tout, tthink = u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0), u.get("thoughtsTokenCount", 0)
+        pin, pout = PRICES.get(self.model, (0.0, 0.0))
+        self._local.usage = {"input_tokens": tin, "output_tokens": tout, "thinking_tokens": tthink,
+                             "cost_usd": round((tin * pin + (tout + tthink) * pout) / 1e6, 6)}
+        cand = data["candidates"][0]
         parts = cand.get("content", {}).get("parts", [])
         text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
         if cand.get("finishReason") == "MAX_TOKENS":

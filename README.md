@@ -125,7 +125,7 @@ better than they really are.
 
 ## Sam's pipeline (being built stage by stage)
 
-Designed in the "My Pipeline — Design" doc. Stages 1-3 are built (Stage 3 in a first version); the writer comes next.
+Designed in the "My Pipeline — Design" doc. All four stages are built (Stage 3 in a first version).
 
 **Stage 1: structuring, in two passes.** Pass 1 lists every argumentative statement as an exact
 quote, numbered. Pass 2 is the "what must be true?" regression, for the passage's speaker: for each
@@ -173,4 +173,19 @@ conclusions and set-aside points are not picked. No filter for basic assumptions
 Runs Stages 1 and 2 first if their files are missing. Each passage gets `s3_chosen.txt` (the benchmark's
 3, the two sections, then the full ranking with the reason anything was skipped) and `s3_chosen.json`.
 File: `cqpipe/selection.py`. Test: `python3 -m tests.test_selection`
+
+**Stage 4: the writer.** One AI call turns the benchmark's 3 targets, plus the clarifications for the
+app, into questions with a framing sentence each. Code checks every question (a single ask ending in
+"?", makes sense on its own, mostly the passage's or the target's own words); one retry; the baseline
+fills in if fewer than 3 come out. Writes `4_questions.txt` / `4_questions.json`.
+
+**The whole pipeline, then the score:**
+
+    python3 run.py --data data/validation.json --mode full --run runs/<name> --limit 30
+    python3 run.py --data data/validation.json --mode baseline --run runs/<name>_base --limit 30
+    python3 tools/official_evaluation.py --metric similarity --input_path data/validation.json --submission_path runs/<name>/submission.json --threshold 0.6
+
+`--mode full` reuses any stage already done in that run folder. The run folder gets `submission.json`
+(bare questions, for scoring) and `framed.json` (with framings, for the app).
+Files: `prompts/s4_questions.md`, `cqpipe/writer.py`. Test: `python3 -m tests.test_writer`
 
