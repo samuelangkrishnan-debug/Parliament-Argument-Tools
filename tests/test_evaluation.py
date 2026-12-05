@@ -105,7 +105,7 @@ def main():
     assert any(t["kind"] == "unstated link" for t in out["targets"])
     assert all(t["importance"] >= u["importance"] for t, u in zip(out["targets"], out["targets"][1:]))
     assert not any(t["where"].startswith("2") for t in out["targets"]), "the RESIDENT's tree gets no questions"
-    print((pdir / "s2_targets.txt").read_text())
+    print((pdir / "s2_nli_targets.txt").read_text())
 
     # through run.py --mode evaluate (Stage 1 runs first because there are no trees yet)
     data = tmp / "data.json"
@@ -113,7 +113,7 @@ def main():
     sys.argv = ["run.py", "--data", str(data), "--mode", "evaluate", "--run", str(tmp / "run"),
                 "--cache", str(tmp / "cache2"), "--provider", "x", "--model", "x"]
     run.main(fake=fake, checker=FakeNLI())
-    assert (tmp / "run" / "TEST_1" / "s2_targets.json").exists()
+    assert (tmp / "run" / "TEST_1" / "s2_nli_targets.json").exists()
     print("\nevaluation tests passed")
 
 

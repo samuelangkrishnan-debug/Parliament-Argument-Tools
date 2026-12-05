@@ -146,7 +146,20 @@ In `s1_trees.json`, `meta` lists anything code had to fix.
 Files: `prompts/s1a_points.md`, `prompts/s1b_trees.md`, `prompts/s1c_gaps.md` (the prompts), `cqpipe/structuring.py`.
 Test: `python3 -m tests.test_structuring`
 
-**Old Stage 2 (superseded 5 Dec: finding gaps now happens in Stage 1 pass 3).** A set of premises must be true for the argument to hold;
+**Stage 2: the list of targeted sections.** One speaker at a time (the passage's own speaker; another
+person's argument would be a separate run). Collects that speaker's gaps from Stage 1, adds the points
+pass 2 set aside (anything asserted can be questioned), and finds unclear terms: words the argument
+depends on that can be read two ways (one AI call; it must give both readings, and code checks the word
+is really in the speaker's point). Code then attaches each target's context from the tree: the step,
+the premises it works with, the points it supports up to the claim, and what a counter attacks.
+
+    python3 run.py --data data/validation.json --ids <ids> --mode targets --run runs/<name>
+
+Uses the Stage 1 files already in `runs/<name>/<id>/` if they exist, otherwise runs Stage 1 first.
+Each passage gets `s2_targets.txt` (read this) and `s2_targets.json`.
+Files: `prompts/s2_terms.md`, `cqpipe/targets.py`. Test: `python3 -m tests.test_targets`
+
+**Old Stage 2 (superseded 5 Dec: finding gaps now happens in Stage 1 pass 3; writes s2_nli_targets).** A set of premises must be true for the argument to hold;
 the questions go to the ones the speaker didn't answer, ranked by how central they are.
 Splitting is the only generative-AI step (3 runs, keep what 2+ agree on, speaker names masked);
 importance, matching and ranking are code, and "answered?" / "necessary?" are checked by a small

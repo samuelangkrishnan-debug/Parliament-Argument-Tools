@@ -21,7 +21,7 @@ Steps, per passage:
 The checker is a local NLI classifier by default (same input, same score, no opinions). If it is
 not installed, Gemini answers the same narrow questions instead, and the output says so.
 
-Writes s2_targets.json (for the next stage) and s2_targets.txt (for reading).
+Writes s2_nli_targets.json and s2_nli_targets.txt. Superseded on 5 Dec by Stage 1 pass 3 + targets.py.
 """
 
 from __future__ import annotations
@@ -421,8 +421,8 @@ def run_evaluation(item: dict, pdir: Path, agents: dict, checker, runs: int = 3,
                     "max_depth": max_depth, "thresholds": {"answered": T_ANSWERED, "partly": T_PARTLY,
                                                            "necessary": T_NECESSARY, "same": T_SAME},
                     "model": agents["splitter"].model, "time": time.strftime("%Y-%m-%d %H:%M:%S")}}
-    (pdir / "s2_targets.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
-    (pdir / "s2_targets.txt").write_text(report(out))
+    (pdir / "s2_nli_targets.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
+    (pdir / "s2_nli_targets.txt").write_text(report(out))
     return out
 
 
