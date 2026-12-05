@@ -9,7 +9,7 @@ from pathlib import Path
 import run
 from cqpipe.agents import load_agents
 from cqpipe.structuring import run_structuring
-from cqpipe.targets import check_terms, index_tree, run_targets
+from cqpipe.targets import check_terms, compile_targets, index_tree, keep_conclusions, run_targets
 from tests import test_structuring as s1
 
 
@@ -47,6 +47,21 @@ def main():
     for expected in ("is not in point 3", "not one of MAYOR's", "exactly two different readings", "not an ID"):
         assert any(expected in x for x in first), (expected, first)
 
+    conc = {"terms": [], "conclusions": [{"at": "1", "readings": ["a", "b"], "why_it_matters": "x"}]}
+    assert any("is stated by MAYOR" in x for x in check_terms(conc, points, "MAYOR", index_tree(trees["trees"])))
+
+    # an unstated claim: unclear only if two readings are given, otherwise listed but plain
+    unstated = [{"id": "1", "main": True, "speaker": "MAYOR",
+                 "claim": {"id": "1", "text": "Something should change", "from": [], "quote": None, "inferred": True},
+                 "requirements": [{"id": "1.1", "text": "x", "kind": "fact", "answered_by": [], "quote": None,
+                                   "objections": [], "requirements": []}]}]
+    ix = index_tree(unstated)
+    kept, _ = keep_conclusions({"conclusions": [{"at": "1", "readings": ["ban cars", "charge drivers"],
+                                                 "why_it_matters": "different policies"}]}, points, "MAYOR", ix)
+    got = compile_targets({"trees": unstated, "set_aside": []}, points, [], "MAYOR", kept)
+    assert got[0]["type"] == "unclear conclusion" and got[0]["readings"][1] == "charge drivers", got[0]
+    assert compile_targets({"trees": unstated, "set_aside": []}, points, [], "MAYOR")[0]["type"] == "unstated conclusion"
+
     out = run_targets(s1.ITEM, pdir, agents)
     m = out["meta"]
     assert m["attempts"] == {"terms": 2} and m["problems_after_retry"] == [], m
@@ -56,6 +71,8 @@ def main():
                    ("dangling end", "1.4", "value"), ("unclear term", "1.1.1", None),
                    ("set aside", "point 6", None)], got
     assert [t["id"] for t in out["targets"]][:2] == ["T1", "T2"]
+    assert all(t["main"] and t["tree"] == "1" for t in out["targets"] if t["type"] != "set aside")
+    assert out["targets"][-1]["tree"] is None and out["targets"][-1]["main"] is False
 
     by_at = {t["at"]: t for t in out["targets"] if t["type"] != "unclear term"}
     deep = by_at["1.1.1.1"]["context"]                                         # readable on its own

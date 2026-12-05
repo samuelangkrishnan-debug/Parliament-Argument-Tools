@@ -126,6 +126,10 @@ def check_regression(raw: dict, points: list[dict], speaker: str) -> list[str]:
     by_n = {p["n"]: p for p in points}
     own = {n for n, p in by_n.items() if same_name(p["by"], speaker)}
     problems, used = [], set()
+    mains = [t for t in trees if isinstance(t, dict) and t.get("main") is True]
+    if len(mains) != 1:
+        problems.append(f'exactly one tree must have "main": true (the claim {speaker} is ultimately arguing for); '
+                        f"found {len(mains)}. Claims that work towards it go under it as requirements")
 
     for i, t in enumerate(trees, 1):
         c = t.get("claim") if isinstance(t, dict) else None
@@ -199,7 +203,7 @@ def repair_regression(raw: dict, points: list[dict], speaker: str) -> tuple[list
             notes.append("dropped a tree with no claim")
             continue
         frm = [n for n in _nums(c.get("from")) if n in own]
-        trees.append({"speaker": speaker,
+        trees.append({"speaker": speaker, "main": t.get("main") is True,
                       "claim": {"text": c["text"].strip(), "from": frm, "quote": quote(frm), "inferred": not frm},
                       "requirements": t.get("requirements") or []})
 
@@ -233,6 +237,13 @@ def repair_regression(raw: dict, points: list[dict], speaker: str) -> tuple[list
         clean(t, f"tree {i}")
         if not t["requirements"]:
             notes.append(f"tree {i}: claim has no requirements")
+    mains = [t for t in trees if t["main"]]
+    if len(mains) != 1 and trees:
+        keep = mains[0] if mains else max(trees, key=lambda t: sum(1 for _ in _walk([t])))
+        for t in trees:
+            t["main"] = t is keep
+        notes.append(f"{len(mains)} main claims marked; kept tree {trees.index(keep) + 1} as the main one")
+    trees.sort(key=lambda t: not t["main"])          # the main claim is always tree 1
 
     used = used_points(trees)
     aside = {s["n"] for s in keep_set_aside(raw, points, used)}
@@ -311,7 +322,8 @@ def outline(trees: list[dict], points: list[dict], set_aside: list[dict] = (), g
     for t in trees:
         c = t["claim"]
         said = f' ({", ".join(map(str, c["from"]))})' if c.get("from") else " [unstated]"
-        lines.append(f"{t['id']:<12}[{t.get('speaker') or '?'}]  {c['text']}{said}")
+        tag = "MAIN" if t.get("main") else "side"
+        lines.append(f"{t['id']:<12}[{t.get('speaker') or '?'}, {tag}]  {c['text']}{said}")
         under(t, 1)
         lines.append("")
     if set_aside:

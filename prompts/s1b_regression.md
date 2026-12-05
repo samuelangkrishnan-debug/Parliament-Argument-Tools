@@ -14,9 +14,13 @@ would have to be true for it to hold, THEN check which of those things $speaker 
 Whatever they argue, ask the same question of it again. Whatever they leave unargued is a dangling
 end.
 
-1. FIND THE CLAIMS
-- Each separate claim $speaker argues for gets its own tree. A claim is something they want the
-  audience to accept that is not just a reason for another of their claims.
+1. FIND THE MAIN CLAIM
+- $speaker's MAIN claim is what they are ultimately trying to convince people of. Its tree has
+  "main": true. There is exactly one.
+- Other claims that work towards the main claim are NOT separate trees: they are requirements (or
+  requirements of requirements) under it, answered by the points that state them.
+- A claim that does not work towards the main claim at all is a SIDE claim: give it its own tree
+  with "main": false, mapped the same way.
 - If $speaker argues against someone else's view, their claim is that the view is wrong (or what
   they put in its place).
 - If $speaker clearly argues for a claim but never states it outright, state it in plain words with
@@ -70,7 +74,8 @@ Made-up example. Points: 1. [ALEX] "we should ban cars from the centre" 2. [ALEX
 is dangerous" 3. [ALEX] "a city study found it is twice the safe limit" 4. [ALEX] "People say shops
 will suffer" 5. [ALEX] "footfall rises when streets are quiet"
 {"trees": [
-  {"claim": {"text": "Cars should be banned from the centre", "from": [1]},
+  {"main": true,
+   "claim": {"text": "Cars should be banned from the centre", "from": [1]},
    "requirements": [
      {"text": "Pollution in the centre is dangerous", "kind": "fact", "answered_by": [2],
       "objections": [],
@@ -99,7 +104,7 @@ will suffer" 5. [ALEX] "footfall rises when streets are quiet"
  "set_aside": []}
 
 Return:
-{"trees": [{"claim": {"text": "...", "from": [1]}, "requirements": [
+{"trees": [{"main": true, "claim": {"text": "...", "from": [1]}, "requirements": [
    {"text": "...", "kind": "fact", "answered_by": [2], "objections": [], "requirements": [ ... ]}]}],
  "set_aside": [{"n": 7, "why": "<one line>"}]}
 

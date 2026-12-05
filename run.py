@@ -4,6 +4,7 @@
   python run.py --data data/validation.json --limit 20 --mode baseline     # Prompt 16 only, for comparison
   python run.py --data data/validation.json --limit 5 --mode structure     # Sam's stage 1 only: the trees
   python run.py --data data/validation.json --limit 5 --mode targets       # Sam's stages 1+2: the list of targets
+  python run.py --data data/validation.json --limit 5 --mode select        # Sam's stages 1-3: the 3 chosen targets
   python run.py --data data/validation.json --ids MT_45 --provider gemini --model gemini-2.5-pro
 
   # rerun from a stage, reusing the earlier files (e.g. after editing a prompt or a file by hand)
@@ -22,6 +23,7 @@ from pathlib import Path
 
 from cqpipe.agents import load_agents, load_config
 from cqpipe.structuring import run_structuring
+from cqpipe.selection import run_selection
 from cqpipe.targets import run_targets
 from cqpipe.stages import read, run_baseline, stage1_conclusion, stage2_structure, stage3_analyst, stage4_writer
 
@@ -32,7 +34,7 @@ def main(fake=None):
     ap.add_argument("--config", default="agents.json", help="which model each agent uses")
     ap.add_argument("--provider", help="override the default provider: gemini | anthropic | openai | deepseek")
     ap.add_argument("--model", help="override the default model")
-    ap.add_argument("--mode", default="pipeline", choices=["pipeline", "baseline", "structure", "targets"])
+    ap.add_argument("--mode", default="pipeline", choices=["pipeline", "baseline", "structure", "targets", "select"])
     ap.add_argument("--run", help="run folder (default: runs/<mode>_<time>)")
     ap.add_argument("--from-stage", type=int, default=1, choices=[1, 2, 3, 4],
                     help="start here, reusing earlier stages' files in --run")
@@ -69,10 +71,14 @@ def main(fake=None):
         pdir = run_dir / item["intervention_id"]
         if a.mode == "structure":
             return run_structuring(item, pdir, agents)
-        if a.mode == "targets":
+        if a.mode in ("targets", "select"):
             if not (pdir / "s1_trees.json").exists():
                 run_structuring(item, pdir, agents)
-            return run_targets(item, pdir, agents)
+            if a.mode == "targets" or not (pdir / "s2_targets.json").exists():
+                r = run_targets(item, pdir, agents)
+                if a.mode == "targets":
+                    return r
+            return run_selection(item, pdir)
         if a.mode == "baseline":
             return run_baseline(item, pdir, agents)
         try:
@@ -107,6 +113,9 @@ def main(fake=None):
                     print(f"[{k}/{len(items)}] {iid}: {len(r['trees'])} trees, "
                           f"tries: {m['attempts']['points']} + {m['attempts']['regression']}{flag}")
                     continue
+                if a.mode == "select":
+                    print(f"[{k}/{len(items)}] {iid}: chose " + ", ".join(f"{t['at']} ({t['share']:.0%})" for t in r["chosen"]))
+                    continue
                 if a.mode == "targets":
                     kinds = {}
                     for t in r["targets"]:
@@ -119,10 +128,10 @@ def main(fake=None):
                 failed.append(iid)
                 print(f"[{k}/{len(items)}] {iid}: FAILED {type(e).__name__}: {e}")
 
-    if a.mode in ("structure", "targets"):
+    if a.mode in ("structure", "targets", "select"):
         calls = sum(ag.llm.stats["calls"] for ag in {id(x.llm): x for x in agents.values()}.values())
         print(f"\nDone in {time.time() - t0:.0f}s: {len(items) - len(failed)} passages, {len(failed)} failed, "
-              f"{calls} new model calls. Read {run_dir}/<id>/" + ("s2_targets.txt" if a.mode == "targets" else "s1_trees.txt"))
+              f"{calls} new model calls. Read {run_dir}/<id>/" + {"targets": "s2_targets.txt", "select": "s3_chosen.txt"}.get(a.mode, "s1_trees.txt"))
         return
 
     submission, framed = {}, {}

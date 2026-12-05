@@ -45,7 +45,7 @@ def regression_reply(retry):
     value = req("Cleaner air in the centre matters more than drivers' convenience", "value")
     claim = {"text": "Cars should be banned from the centre", "from": [1]}
     if retry:                                                # point 6 is fluff: set aside, with a reason
-        return json.dumps({"trees": [{"claim": claim, "requirements": [pollution, cars, shops, value]}],
+        return json.dumps({"trees": [{"main": True, "claim": claim, "requirements": [pollution, cars, shops, value]}],
                            "set_aside": [{"n": 6, "why": "Background about the speaker, not offered as a reason"}]})
     pollution["kind"] = "evidence"                          # not a kind
     shops["answered_by"] = [5, 7]                           # RESIDENT's point can only be an objection
@@ -75,7 +75,7 @@ def main():
     assert [p["message"] for p in points] == ["speaker"] * 6 + ["replied_to"], points
     first = check_regression(json.loads(regression_reply(False)), points, "MAYOR")
     for expected in ("kind is 'evidence'", "which is not MAYOR's", "is a dangling end", "is answered, so ask why",
-                     "not used", "set aside without a reason", "not one of MAYOR's points"):
+                     "not used", "set aside without a reason", "not one of MAYOR's points", 'exactly one tree must have "main"'):
         assert any(expected in x for x in first), (expected, first)
     assert check_regression(json.loads(regression_reply(True)), points, "MAYOR") == []
 
@@ -86,6 +86,7 @@ def main():
     assert [s["n"] for s in out["set_aside"]] == [6] and "twenty years" in out["set_aside"][0]["quote"], out["set_aside"]
     (t,) = out["trees"]
     assert t["claim"]["quote"] == GOOD_POINTS[0] and t["claim"]["inferred"] is False and t["claim"]["id"] == "1"
+    assert t["main"] is True
     ids = []
 
     def walk(o):
@@ -102,7 +103,7 @@ def main():
     assert m["unlisted_sentences"] == [], m["unlisted_sentences"]
 
     text = (tmp / "TEST_1" / "s1_trees.txt").read_text()
-    assert "[dangling]" in text and "objection (7, RESIDENT)" in text and "[value]" in text and "SET ASIDE" in text, text
+    assert "[MAYOR, MAIN]" in text and "[dangling]" in text and "objection (7, RESIDENT)" in text and "[value]" in text and "SET ASIDE" in text, text
     print(text)
 
     data = tmp / "data.json"

@@ -50,7 +50,15 @@ Made-up example. Point 3: "a city study found it is twice the safe limit", used 
 
 Most passages have zero to four unclear terms. List only the ones that really matter.
 
+UNCLEAR CONCLUSIONS
+Some claims in the outline are marked [unstated]: $speaker argues for them but never says them.
+Usually the conclusion is still obvious from the passage; then leave it alone. List one under
+"conclusions" ONLY if it is genuinely unclear what $speaker is concluding: you must be able to write
+two different conclusions they could plausibly be drawing, and the argument must change between them.
+For each give "at" (the claim's ID), "readings" (exactly two) and "why_it_matters" (one line).
+
 Return:
-{"terms": [{"point": 3, "term": "...", "at": "1.1.1", "readings": ["...", "..."], "why_it_matters": "..."}]}
+{"terms": [{"point": 3, "term": "...", "at": "1.1.1", "readings": ["...", "..."], "why_it_matters": "..."}],
+ "conclusions": [{"at": "1", "readings": ["...", "..."], "why_it_matters": "..."}]}
 
 $feedback

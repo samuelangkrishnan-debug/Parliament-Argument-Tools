@@ -5,7 +5,10 @@ argues. Stage 2 extracts and labels them, adds what the regression cannot show, 
 target its context, so later stages can each read one on its own:
 
   dangling end        a requirement nobody argues (with its kind: fact, principle, prediction, value)
-  unstated conclusion a claim the speaker argues for but never states
+  unclear conclusion  a claim the speaker argues for but never states, where it is genuinely unclear
+                      what they are concluding (same "terms" call: two readings required)
+  unstated conclusion an unstated claim that is still clear from the passage (listed, but Stage 3
+                      does not pick it)
   not broken down     a requirement the speaker answers but that Stage 1 did not take further (rare)
   unclear term        a word the argument depends on that can be read two ways (one AI call, "terms"
                       agent: both readings required; code checks the word is in the speaker's point)
@@ -97,7 +100,35 @@ def check_terms(raw: dict, points: list[dict], speaker: str, idx: dict) -> list[
             problems.append(f"term {k}: at {t['at']!r} is not an ID in the outline (use null if it is in no tree)")
         if not (t.get("why_it_matters") or "").strip():
             problems.append(f"term {k}: say why the difference between the readings matters")
+    conc = raw.get("conclusions") or []
+    if not isinstance(conc, list):
+        problems.append('"conclusions" must be a list (use [] if there are none)')
+        conc = []
+    for k, c in enumerate(conc, 1):
+        if not isinstance(c, dict) or c.get("at") not in idx or idx[c["at"]]["parent"] is not None:
+            problems.append(f"conclusion {k}: 'at' must be the ID of a claim")
+            continue
+        if not idx[c["at"]]["item"].get("inferred"):
+            problems.append(f"conclusion {k}: claim {c['at']} is stated by {speaker}; only [unstated] claims go here")
+        r = c.get("readings")
+        if (not isinstance(r, list) or len(r) != 2 or not all(isinstance(x, str) and x.strip() for x in r)
+                or normalize(r[0]) == normalize(r[1])):
+            problems.append(f"conclusion {k}: give exactly two different readings")
+        if not (c.get("why_it_matters") or "").strip():
+            problems.append(f"conclusion {k}: say why the difference between the readings matters")
     return problems
+
+
+def keep_conclusions(raw: dict, points: list[dict], speaker: str, idx: dict) -> tuple[dict, list[str]]:
+    """at -> the valid unclear-conclusion entry."""
+    keep, notes = {}, []
+    for c in raw.get("conclusions") or []:
+        bad = check_terms({"terms": [], "conclusions": [c]}, points, speaker, idx)
+        if bad:
+            notes.append("unclear conclusion dropped: " + "; ".join(bad))
+        elif c["at"] not in keep:
+            keep[c["at"]] = c
+    return keep, notes
 
 
 def keep_terms(raw: dict, points: list[dict], speaker: str, idx: dict) -> tuple[list[dict], list[str]]:
@@ -119,7 +150,8 @@ def keep_terms(raw: dict, points: list[dict], speaker: str, idx: dict) -> tuple[
 # ------------------------------------------------------------------ the list
 
 
-def compile_targets(s1: dict, points: list[dict], terms: list[dict], speaker: str) -> list[dict]:
+def compile_targets(s1: dict, points: list[dict], terms: list[dict], speaker: str,
+                    conclusions: dict | None = None) -> list[dict]:
     idx = index_tree(s1["trees"])
     by_n = {p["n"]: p for p in points}
     out = []
@@ -136,8 +168,12 @@ def compile_targets(s1: dict, points: list[dict], terms: list[dict], speaker: st
 
     for t in s1["trees"]:
         if t["claim"].get("inferred"):
-            out.append({"type": "unstated conclusion", "at": t["id"], "text": t["claim"]["text"],
-                        "context": {"needed_for": [], "alongside": []}})
+            c = (conclusions or {}).get(t["id"])
+            row = {"type": "unclear conclusion" if c else "unstated conclusion", "at": t["id"],
+                   "text": t["claim"]["text"], "context": {"needed_for": [], "alongside": []}}
+            if c:
+                row.update(readings=c["readings"], why_it_matters=c["why_it_matters"])
+            out.append(row)
         walk(t)
     for t in terms:
         out.append({"type": "unclear term", "at": t.get("at"), "text": t["term"],
@@ -150,6 +186,9 @@ def compile_targets(s1: dict, points: list[dict], terms: list[dict], speaker: st
                         "context": {"set_aside_because": s["why"]}})
     for k, t in enumerate(out, 1):
         t["id"] = f"T{k}"
+        tree = idx[t["at"]]["tree"] if t.get("at") in idx else None
+        t["tree"] = tree["id"] if tree else None
+        t["main"] = bool(tree and tree.get("main"))
     return out
 
 
@@ -162,7 +201,7 @@ def report(out: dict) -> str:
         lines.append(f"       {t['text']}")
         if t.get("quote") and t["quote"] != t["text"]:
             lines.append(f'       said: "{t["quote"]}"')
-        if t["type"] == "unclear term":
+        if t.get("readings"):
             lines.append(f"       reading 1: {t['readings'][0]}")
             lines.append(f"       reading 2: {t['readings'][1]}")
             lines.append(f"       matters because: {t['why_it_matters']}")
@@ -196,8 +235,10 @@ def run_targets(item: dict, pdir: Path, agents: dict, retries: int = 1) -> dict:
         outline=outline(s1["trees"], points, s1.get("set_aside") or []),
         points="\n".join(f'{p["n"]}. "{p["quote"]}"' for p in own))
     terms, notes = keep_terms(raw, points, speaker, idx)
+    conclusions, notes2 = keep_conclusions(raw, points, speaker, idx)
+    notes += notes2
 
-    out = {"targets": compile_targets(s1, points, terms, speaker),
+    out = {"targets": compile_targets(s1, points, terms, speaker, conclusions),
            "meta": {"speaker": speaker, "model": agents["terms"].model, "attempts": {"terms": tries},
                     "problems_after_retry": problems, "fixed_by_code": notes,
                     "left_out": "other people's arguments (run them separately)",

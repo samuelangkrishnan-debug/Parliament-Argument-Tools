@@ -125,7 +125,7 @@ better than they really are.
 
 ## Sam's pipeline (being built stage by stage)
 
-Designed in the "My Pipeline — Design" doc. Stages 1 and 2 are built; choosing the questions (Stage 3) and the writer come next.
+Designed in the "My Pipeline — Design" doc. Stages 1-3 are built (Stage 3 in a first version); the writer comes next.
 
 **Stage 1: structuring, in two passes.** Pass 1 lists every argumentative statement as an exact
 quote, numbered. Pass 2 is the "what must be true?" regression, for the passage's speaker: for each
@@ -134,7 +134,9 @@ principles, predictions, values), then match the speaker's points to those requi
 answered requirement is asked "why is this true?" again; whatever the speaker leaves unargued is a
 dangling end, and every path ends in one. A point covering only part of a requirement splits it.
 Objections hang on the requirement they attack. Code checks each pass, gives one retry with the
-problems listed, keeps what is valid, and numbers everything (1, 1.1, 1.1.1, ...).
+problems listed, keeps what is valid, and numbers everything (1, 1.1, 1.1.1, ...). Exactly one tree is
+the speaker's MAIN claim (always tree 1); claims that work towards it go under it as requirements, and
+claims that don't are side trees.
 
     python3 run.py --data data/validation.json --limit 5 --mode structure
 
@@ -155,4 +157,19 @@ where they argue it), what else that step needs and whether it is argued, and an
 Uses the Stage 1 files already in `runs/<name>/<id>/` if they exist, otherwise runs Stage 1 first.
 Each passage gets `s2_targets.txt` (read this), `s2_targets.json` and `logs/`.
 Files: `prompts/s2_terms.md`, `cqpipe/targets.py`. Test: `python3 -m tests.test_targets`
+
+**Stage 3: choosing the targets (version 1).** Code only. Works on the speaker's main argument alone
+(Stage 1 marks it; claims that work towards it are requirements under it). Unclear terms first, then
+dangling ends; within each, closest to the claim first (each claim gets 100%, split equally between its
+requirements, then equally again at each level down; ties: fewer levels down, then tree order); one
+target per spot. Unclear conclusions (an unstated claim where it is genuinely unclear what the speaker
+is concluding: two readings required) count with the unclear terms; an unstated conclusion that is
+still clear, and set-aside points, are not picked. No filter for basic
+assumptions yet: this version tests how many get chosen without one. Picks the top 3.
+
+    python3 run.py --data data/validation.json --ids <ids> --mode select --run runs/<name>
+
+Runs Stages 1 and 2 first if their files are missing. Each passage gets `s3_chosen.txt` (the 3 chosen,
+then the full ranking, with the reason anything was skipped) and `s3_chosen.json`.
+File: `cqpipe/selection.py`. Test: `python3 -m tests.test_selection`
 
