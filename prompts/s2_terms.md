@@ -5,8 +5,9 @@ Passage:
 $passage
 >>>
 
-$speaker's argument has been mapped as "why is this true?" trees. (n) = the numbered points an
-item comes from; [link] = why the premises above lead to the point; [missing ...] = nobody said it.
+$speaker's argument has been mapped as "what must be true?" trees: each claim, the requirements
+for it to hold, and the requirements of those. (n) = the speaker's points that argue a requirement;
+[dangling] = nobody argues it.
 
 $outline
 
@@ -36,13 +37,13 @@ Do NOT list:
 For each term give:
 - "point": the number of the point it appears in
 - "term": the word or phrase, copied EXACTLY from that point
-- "at": the ID in the outline of the item the term matters to (for example "1.1a"), or null if it
+- "at": the ID in the outline of the item the term matters to (for example "1.2"), or null if it
   only appears in a point that is not in any tree
 - "readings": exactly two different readings, each one plain sentence
 - "why_it_matters": one line on how the argument changes between the two readings
 
-Made-up example. Point 3: "a city study found it is twice the safe limit", used at 1.1a.1a.
-  {"point": 3, "term": "the safe limit", "at": "1.1a.1a",
+Made-up example. Point 3: "a city study found it is twice the safe limit", used at 1.1.1.
+  {"point": 3, "term": "the safe limit", "at": "1.1.1",
    "readings": ["the legal limit set by national law",
                 "the level health researchers say causes no harm"],
    "why_it_matters": "twice a cautious legal limit may still be harmless; twice a health threshold is dangerous"}
@@ -50,6 +51,6 @@ Made-up example. Point 3: "a city study found it is twice the safe limit", used 
 Most passages have zero to four unclear terms. List only the ones that really matter.
 
 Return:
-{"terms": [{"point": 3, "term": "...", "at": "1.1a.1a", "readings": ["...", "..."], "why_it_matters": "..."}]}
+{"terms": [{"point": 3, "term": "...", "at": "1.1.1", "readings": ["...", "..."], "why_it_matters": "..."}]}
 
 $feedback

@@ -1,5 +1,5 @@
-"""Stage 2 of Sam's pipeline (the list of targeted sections), on the made-up reply thread from
-test_structuring. The terms agent's first reply breaks the rules; the retry fixes it.
+"""Stage 2 of Sam's pipeline (the list of targets), on the made-up reply thread from test_structuring.
+The terms agent's first reply breaks the rules; the retry fixes it.
 Run:  python3 -m tests.test_targets"""
 import json
 import sys
@@ -14,14 +14,14 @@ from tests import test_structuring as s1
 
 
 def terms_reply(retry):
-    good = {"point": 3, "term": "the safe limit", "at": "1.1a.1a",
+    good = {"point": 3, "term": "the safe limit", "at": "1.1.1",
             "readings": ["the legal limit set by national law", "the level health researchers say causes no harm"],
             "why_it_matters": "twice a cautious legal limit may still be harmless"}
     if retry:
         return json.dumps({"terms": [good]})
     return json.dumps({"terms": [
         {**good, "term": "the legal limit"},                                   # not in point 3
-        {"point": 7, "term": "kill", "at": "2", "readings": ["close", "lose some trade"],
+        {"point": 7, "term": "kill", "at": "1.3", "readings": ["close", "lose some trade"],
          "why_it_matters": "x"},                                               # RESIDENT's point, not MAYOR's
         {**good, "readings": ["one reading"]},                                 # only one reading
         {**good, "at": "9.9"}]})                                               # no such ID
@@ -48,28 +48,31 @@ def main():
         assert any(expected in x for x in first), (expected, first)
 
     out = run_targets(s1.ITEM, pdir, agents)
-    assert out["meta"]["attempts"] == 2 and out["meta"]["problems_after_retry"] == [], out["meta"]
-    got = [(t["type"], t["at"]) for t in out["targets"]]
-    assert got == [("unsupported", "1.1a.1a"), ("missing warrant", "1.1a.1b"), ("missing warrant", "1.1b"),
-                   ("missing premise", "1.1c"), ("unsupported", "3"), ("missing warrant", "3 relevance"),
-                   ("unclear term", "1.1a.1a"), ("set aside", "point 6")], got
+    m = out["meta"]
+    assert m["attempts"] == {"terms": 2} and m["problems_after_retry"] == [], m
+    got = [(t["type"], t["at"], t.get("kind")) for t in out["targets"]]
+    assert got == [("dangling end", "1.1.1.1", "fact"), ("dangling end", "1.1.2", "fact"),
+                   ("dangling end", "1.2", "fact"), ("dangling end", "1.3.1", "fact"),
+                   ("dangling end", "1.4", "value"), ("unclear term", "1.1.1", None),
+                   ("set aside", "point 6", None)], got
     assert [t["id"] for t in out["targets"]][:2] == ["T1", "T2"]
-    assert all("RESIDENT" not in json.dumps(t.get("context", {})) or t["at"].startswith("3") for t in out["targets"])
 
     by_at = {t["at"]: t for t in out["targets"] if t["type"] != "unclear term"}
-    c = by_at["1.1c"]["context"]                                               # a missing premise, readable alone
-    assert c["step"].startswith("Pollution in the centre") and [w["id"] for w in c["together_with"]] == ["1.1a", "1.1b"]
-    assert [s["id"] for s in c["supports"]] == ["1"], c
-    deep = by_at["1.1a.1a"]["context"]
-    assert [s["id"] for s in deep["supports"]] == ["1.1a", "1"], deep
-    rel = by_at["3 relevance"]["context"]                                      # the speaker's counter
-    assert rel["counter"]["id"] == "3" and rel["attacks"]["id"] == "2" and "kill the shops" in rel["attacks"]["text"], rel
+    deep = by_at["1.1.1.1"]["context"]                                         # readable on its own
+    assert [n["id"] for n in deep["needed_for"]] == ["1.1.1", "1.1", "1"], deep
+    assert deep["needed_for"][0]["said"].startswith("a city study") and deep["alongside"] == [], deep
+    cars = by_at["1.2"]["context"]
+    assert [a["id"] for a in cars["alongside"]] == ["1.1", "1.3", "1.4"], cars
+    assert [a["argued"] for a in cars["alongside"]] == [True, True, False], cars
+    buying = by_at["1.3.1"]["context"]
+    assert buying["needed_for"][0]["said"].startswith("footfall rises"), buying
     assert by_at["point 6"]["context"]["set_aside_because"].startswith("Background")
     term = [t for t in out["targets"] if t["type"] == "unclear term"][0]
     assert term["quote"].startswith("a city study") and len(term["readings"]) == 2
 
     text = (pdir / "s2_targets.txt").read_text()
-    assert "TARGETS in MAYOR's argument (8)" in text and "reading 2:" in text and "supports 1:" in text, text
+    assert "TARGETS in MAYOR's argument (7)" in text and "reading 2:" in text and "needed for 1:" in text, text
+    assert "alongside 1.4 [dangling]" in text, text
     print(text)
 
     data = tmp / "data.json"

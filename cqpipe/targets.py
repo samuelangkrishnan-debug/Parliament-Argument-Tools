@@ -1,21 +1,20 @@
-"""Stage 2 of Sam's pipeline: the list of targeted sections (design doc, 5 Dec).
+"""Stage 2 of Sam's pipeline: the list of targeted sections (design doc, 5 Dec; change 12).
 
-Reads Stage 1's s1_trees.json and s1_points.json and compiles everything open to a critical
-question in ONE speaker's argument (the passage's own speaker; another person's argument would be
-a separate run):
+Stage 1's regression already ends every path in a dangling end: a requirement the speaker never
+argues. Stage 2 extracts and labels them, adds what the regression cannot show, and gives every
+target its context, so later stages can each read one on its own:
 
-  from Stage 1 (code only)
-    missing conclusion / missing warrant / missing premise / unsupported   the gaps Stage 1 labelled
-    set aside                                                               points pass 2 said were not
-                                                                            part of any argument: anything
-                                                                            asserted can be questioned
-  new here (one AI call, "terms" agent)
-    unclear term     a word the argument depends on that can be read two ways; the agent must give
-                     both readings, and code checks the word really is in the speaker's point
+  dangling end        a requirement nobody argues (with its kind: fact, principle, prediction, value)
+  unstated conclusion a claim the speaker argues for but never states
+  not broken down     a requirement the speaker answers but that Stage 1 did not take further (rare)
+  unclear term        a word the argument depends on that can be read two ways (one AI call, "terms"
+                      agent: both readings required; code checks the word is in the speaker's point)
+  set aside           a point Stage 1 said was not part of any argument: anything asserted can be
+                      questioned
 
-Every target then gets its context, built by code from the tree (no AI): the step it belongs to,
-the premises it works together with, the chain of points it supports up to the claim, and what
-the claim attacks if it is a counter. So each target can be read on its own.
+Context is built by code from the tree: what the target is needed for (the chain of requirements up
+to the claim, with the speaker's words where they argue them), what else that step needs (and
+whether the speaker argues it), and any objection raised against it.
 
 Writes s2_targets.json (for the next stage) and s2_targets.txt (for reading), plus logs/.
 """
@@ -34,24 +33,23 @@ from .structuring import _with_retry, outline, same_name
 
 
 def index_tree(trees: list[dict]) -> dict[str, dict]:
-    """ID -> {"item", "role", "parent" (ID of the point it supports, or None), "branch", "tree"}.
-    Relevance items get the ID "<tree> relevance"."""
+    """ID -> {"item", "parent" (ID or None), "siblings" (the other requirements of the same parent), "tree"}."""
     idx: dict[str, dict] = {}
 
     def under(owner, owner_id, tree):
-        for b in owner.get("branches") or []:
-            for p in b.get("premises") or []:
-                idx[p["id"]] = {"item": p, "role": p.get("kind", "claim"), "parent": owner_id,
-                                "branch": b, "tree": tree}
-                under(p, p["id"], tree)
+        reqs = owner.get("requirements") or []
+        for r in reqs:
+            idx[r["id"]] = {"item": r, "parent": owner_id, "siblings": [x for x in reqs if x is not r], "tree": tree}
+            under(r, r["id"], tree)
 
     for t in trees:
-        idx[t["id"]] = {"item": t["claim"], "role": "claim", "parent": None, "branch": None, "tree": t}
-        if t.get("relevance"):
-            idx[f"{t['id']} relevance"] = {"item": t["relevance"], "role": "relevance", "parent": None,
-                                           "branch": None, "tree": t}
+        idx[t["id"]] = {"item": t["claim"], "parent": None, "siblings": [], "tree": t}
         under(t, t["id"], t)
     return idx
+
+
+def _said(item: dict) -> str | None:
+    return item.get("quote")
 
 
 def context(idx: dict[str, dict], at: str | None) -> dict:
@@ -59,26 +57,21 @@ def context(idx: dict[str, dict], at: str | None) -> dict:
     if at not in idx:
         return {}
     e = idx[at]
-    t = e["tree"]
-    ctx: dict = {}
-    if e["branch"] is not None:
-        b = e["branch"]
-        ctx["step"] = (b.get("gaps_check") or {}).get("gist") or b.get("summary")
-        ctx["together_with"] = [{"id": p["id"], "text": p.get("text", ""), "link": p.get("kind") == "link"}
-                                for p in b.get("premises") or [] if p["id"] != at]
     chain, pid = [], e["parent"]
     while pid is not None:
-        chain.append({"id": pid, "text": idx[pid]["item"].get("text", "")})
+        it = idx[pid]["item"]
+        chain.append({"id": pid, "text": it.get("text", ""), "said": _said(it)})
         pid = idx[pid]["parent"]
-    ctx["supports"] = chain
-    if e["role"] == "relevance":
-        ctx["counter"] = {"id": t["id"], "text": t["claim"].get("text", "")}
-    if t.get("attacks") and t["attacks"] in idx:
-        ctx["attacks"] = {"id": t["attacks"], "text": idx[t["attacks"]]["item"].get("text", "")}
+    ctx = {"needed_for": chain,
+           "alongside": [{"id": s["id"], "text": s.get("text", ""), "argued": bool(s.get("answered_by")),
+                          "said": _said(s)} for s in e["siblings"]]}
+    objs = e["item"].get("objections") or []
+    if objs:
+        ctx["objections"] = [{"n": o["n"], "by": o["by"], "quote": o["quote"]} for o in objs]
     return ctx
 
 
-# ------------------------------------------------------------------ unclear terms: checks
+# ------------------------------------------------------------------ unclear terms
 
 
 def check_terms(raw: dict, points: list[dict], speaker: str, idx: dict) -> list[str]:
@@ -130,19 +123,29 @@ def compile_targets(s1: dict, points: list[dict], terms: list[dict], speaker: st
     idx = index_tree(s1["trees"])
     by_n = {p["n"]: p for p in points}
     out = []
-    for g in s1.get("gaps") or []:
-        if not same_name(g["by"], speaker):
-            continue
-        item = idx.get(g["id"], {}).get("item", {})
-        out.append({"type": g["type"], "at": g["id"], "text": g["text"],
-                    "quote": item.get("quote"), "context": context(idx, g["id"])})
+
+    def walk(owner):
+        for r in owner.get("requirements") or []:
+            if not r.get("answered_by"):
+                out.append({"type": "dangling end", "kind": r["kind"], "at": r["id"], "text": r["text"],
+                            "context": context(idx, r["id"])})
+            elif not r.get("requirements"):
+                out.append({"type": "not broken down", "kind": r["kind"], "at": r["id"], "text": r["text"],
+                            "quote": r.get("quote"), "context": context(idx, r["id"])})
+            walk(r)
+
+    for t in s1["trees"]:
+        if t["claim"].get("inferred"):
+            out.append({"type": "unstated conclusion", "at": t["id"], "text": t["claim"]["text"],
+                        "context": {"needed_for": [], "alongside": []}})
+        walk(t)
     for t in terms:
         out.append({"type": "unclear term", "at": t.get("at"), "text": t["term"],
                     "quote": by_n[t["point"]]["quote"], "point": t["point"],
                     "readings": t["readings"], "why_it_matters": t["why_it_matters"],
                     "context": context(idx, t.get("at"))})
     for s in s1.get("set_aside") or []:
-        if s["n"] in by_n and same_name(by_n[s["n"]]["by"], speaker):
+        if same_name(s.get("by", ""), speaker):
             out.append({"type": "set aside", "at": f"point {s['n']}", "text": s["quote"], "quote": s["quote"],
                         "context": {"set_aside_because": s["why"]}})
     for k, t in enumerate(out, 1):
@@ -154,7 +157,8 @@ def report(out: dict) -> str:
     ts = out["targets"]
     lines = [f"TARGETS in {out['meta']['speaker']}'s argument ({len(ts)})", ""]
     for t in ts:
-        lines.append(f"{t['id']:<5}{t['type']:<20}at {t['at'] or '-'}")
+        kind = t["type"] + (f" ({t['kind']})" if t.get("kind") else "")
+        lines.append(f"{t['id']:<5}{kind:<30}at {t['at'] or '-'}")
         lines.append(f"       {t['text']}")
         if t.get("quote") and t["quote"] != t["text"]:
             lines.append(f'       said: "{t["quote"]}"')
@@ -163,16 +167,13 @@ def report(out: dict) -> str:
             lines.append(f"       reading 2: {t['readings'][1]}")
             lines.append(f"       matters because: {t['why_it_matters']}")
         c = t.get("context") or {}
-        if c.get("step"):
-            lines.append(f"       step: {c['step']}")
-        for w in c.get("together_with") or []:
-            lines.append(f"       with {w['id']}: {'[link] ' if w['link'] else ''}{w['text']}")
-        for s in c.get("supports") or []:
-            lines.append(f"       supports {s['id']}: {s['text']}")
-        if c.get("counter"):
-            lines.append(f"       counter {c['counter']['id']}: {c['counter']['text']}")
-        if c.get("attacks"):
-            lines.append(f"       attacks {c['attacks']['id']}: {c['attacks']['text']}")
+        for n in c.get("needed_for") or []:
+            said = f'   (said: "{n["said"]}")' if n.get("said") else ""
+            lines.append(f"       needed for {n['id']}: {n['text']}{said}")
+        for a in c.get("alongside") or []:
+            lines.append(f"       alongside {a['id']} [{'argued' if a['argued'] else 'dangling'}]: {a['text']}")
+        for o in c.get("objections") or []:
+            lines.append(f"       objection ({o['n']}, {o['by']}): {o['quote']}")
         if c.get("set_aside_because"):
             lines.append(f"       set aside because: {c['set_aside_because']}")
         lines.append("")
@@ -197,7 +198,7 @@ def run_targets(item: dict, pdir: Path, agents: dict, retries: int = 1) -> dict:
     terms, notes = keep_terms(raw, points, speaker, idx)
 
     out = {"targets": compile_targets(s1, points, terms, speaker),
-           "meta": {"speaker": speaker, "model": agents["terms"].model, "attempts": tries,
+           "meta": {"speaker": speaker, "model": agents["terms"].model, "attempts": {"terms": tries},
                     "problems_after_retry": problems, "fixed_by_code": notes,
                     "left_out": "other people's arguments (run them separately)",
                     "time": time.strftime("%Y-%m-%d %H:%M:%S")}}

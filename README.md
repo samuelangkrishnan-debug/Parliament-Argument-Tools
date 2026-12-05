@@ -125,50 +125,34 @@ better than they really are.
 
 ## Sam's pipeline (being built stage by stage)
 
-Designed in the "My Pipeline — Design" doc. Only Stage 1 exists so far.
+Designed in the "My Pipeline — Design" doc. Stages 1 and 2 are built; choosing the questions (Stage 3) and the writer come next.
 
-**Stage 1: structuring and gaps, in three passes.** Pass 1 lists every argumentative statement as an
-exact quote, numbered. Pass 2 builds "why is this true?" trees from that list; counters are their own
-trees that point at whatever they attack. Pass 3 reconstructs what each step leaves unsaid (enthymeme
-reconstruction): for every branch, a gist, whether the premises alone could argue either way, the
-"twist" that turns an inferred link into the specific belief it hides (Habernal et al. 2018), then
-detect-then-list the missing premises (Stahl et al. 2023; Chakrabarty et al. 2021). Code checks each
-pass, gives one retry with the problems listed, keeps what is valid, numbers everything (1, 1.1, 1.1a,
-1.1a.1, ...), and labels every question region: missing conclusion, missing warrant, missing premise,
-and unsupported (said, but with no reason under it).
+**Stage 1: structuring, in two passes.** Pass 1 lists every argumentative statement as an exact
+quote, numbered. Pass 2 is the "what must be true?" regression, for the passage's speaker: for each
+claim, first list what would have to be true for it to hold (each necessary, together enough; facts,
+principles, predictions, values), then match the speaker's points to those requirements. Every
+answered requirement is asked "why is this true?" again; whatever the speaker leaves unargued is a
+dangling end, and every path ends in one. A point covering only part of a requirement splits it.
+Objections hang on the requirement they attack. Code checks each pass, gives one retry with the
+problems listed, keeps what is valid, and numbers everything (1, 1.1, 1.1.1, ...).
 
     python3 run.py --data data/validation.json --limit 5 --mode structure
 
-Each passage folder gets `s1_trees.txt` (read this; the GAPS list is at the bottom), `s1_trees.json`
-(trees, `gaps`, and pass 3's working per branch in `steps`), `s1_points.json` (pass 1) and `logs/`.
-In `s1_trees.json`, `meta` lists anything code had to fix.
+Each passage folder gets `s1_trees.txt` (read this), `s1_trees.json`, `s1_points.json` (pass 1) and
+`logs/`. In `s1_trees.json`, `meta` lists anything code had to fix.
 
-Files: `prompts/s1a_points.md`, `prompts/s1b_trees.md`, `prompts/s1c_gaps.md` (the prompts), `cqpipe/structuring.py`.
+Files: `prompts/s1a_points.md`, `prompts/s1b_regression.md` (the prompts), `cqpipe/structuring.py`.
 Test: `python3 -m tests.test_structuring`
 
-**Stage 2: the list of targeted sections.** One speaker at a time (the passage's own speaker; another
-person's argument would be a separate run). Collects that speaker's gaps from Stage 1, adds the points
-pass 2 set aside (anything asserted can be questioned), and finds unclear terms: words the argument
-depends on that can be read two ways (one AI call; it must give both readings, and code checks the word
-is really in the speaker's point). Code then attaches each target's context from the tree: the step,
-the premises it works with, the points it supports up to the claim, and what a counter attacks.
+**Stage 2: the list of targets.** Extracts and labels Stage 1's dangling ends (with their kind), adds
+unstated conclusions, unclear terms (one AI call: words the argument depends on that can be read two
+ways, both readings required, the word checked against the speaker's point) and set-aside points,
+and gives every target its context from the tree: what it is needed for (with the speaker's words
+where they argue it), what else that step needs and whether it is argued, and any objection.
 
     python3 run.py --data data/validation.json --ids <ids> --mode targets --run runs/<name>
 
 Uses the Stage 1 files already in `runs/<name>/<id>/` if they exist, otherwise runs Stage 1 first.
-Each passage gets `s2_targets.txt` (read this) and `s2_targets.json`.
+Each passage gets `s2_targets.txt` (read this), `s2_targets.json` and `logs/`.
 Files: `prompts/s2_terms.md`, `cqpipe/targets.py`. Test: `python3 -m tests.test_targets`
 
-**Old Stage 2 (superseded 5 Dec: finding gaps now happens in Stage 1 pass 3; writes s2_nli_targets).** A set of premises must be true for the argument to hold;
-the questions go to the ones the speaker didn't answer, ranked by how central they are.
-Splitting is the only generative-AI step (3 runs, keep what 2+ agree on, speaker names masked);
-importance, matching and ranking are code, and "answered?" / "necessary?" are checked by a small
-local NLI classifier.
-
-    pip3 install torch transformers sentencepiece protobuf     # once, for the NLI checker (~2 GB)
-    python3 run.py --data data/validation.json --ids <ids> --mode evaluate --run runs/<name>
-
-Uses the Stage 1 trees already in `runs/<name>/<id>/` if they exist, otherwise runs Stage 1 first.
-Each passage gets `s2_targets.txt` (read this) and `s2_targets.json`. Without torch it falls back to
-Gemini for the checks (`--checker llm`), and says so.
-Files: `prompts/s2_split.md`, `prompts/s2_check.md`, `cqpipe/evaluation.py`. Test: `python3 -m tests.test_evaluation`
