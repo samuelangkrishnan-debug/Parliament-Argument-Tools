@@ -131,11 +131,22 @@ def check_regression(raw: dict, points: list[dict], speaker: str) -> list[str]:
         problems.append(f'exactly one tree must have "main": true (the claim {speaker} is ultimately arguing for); '
                         f"found {len(mains)}. Claims that work towards it go under it as requirements")
 
+    conceded = set()
+    for n in _nums(raw.get("conceded")):
+        if n not in by_n:
+            problems.append(f"'conceded' has {n!r}, which is not a point number")
+        else:
+            conceded.add(n)
+            used.add(n)
+
     for i, t in enumerate(trees, 1):
         c = t.get("claim") if isinstance(t, dict) else None
         if not isinstance(c, dict) or not (c.get("text") or "").strip():
             problems.append(f"tree {i} has no claim text")
             continue
+        if t.get("main") is True and conceded & set(_nums(c.get("from"))):
+            problems.append(f"tree {i}: the main claim comes from point(s) {sorted(conceded & set(_nums(c.get('from'))))}, "
+                            f"which {speaker} concedes; the main claim is what they argue for, usually after the 'but'")
         for n in _nums(c.get("from")):
             if n not in own:
                 problems.append(f"tree {i} claim: 'from' has {n!r}, which is not one of {speaker}'s points")
@@ -150,6 +161,9 @@ def check_regression(raw: dict, points: list[dict], speaker: str) -> list[str]:
             problems.append(f'{path}: kind is {r.get("kind")!r}; it must be one of {", ".join(KINDS)}')
         ans = _nums(r.get("answered_by"))
         for n in ans:
+            if n in conceded:
+                problems.append(f"{path}: 'answered_by' has point {n}, which {speaker} concedes; a conceded point "
+                                "does not argue for anything")
             if n not in by_n:
                 problems.append(f"{path}: 'answered_by' has {n!r}, which is not a point number")
             elif n not in own:
@@ -196,6 +210,7 @@ def repair_regression(raw: dict, points: list[dict], speaker: str) -> tuple[list
     own = {n for n, p in by_n.items() if same_name(p["by"], speaker)}
     quote = lambda ns: " … ".join(by_n[n]["quote"] for n in ns) or None
 
+    conceded = [n for n in _nums(raw.get("conceded")) if n in by_n]
     trees = []
     for t in raw.get("trees") or []:
         c = t.get("claim") if isinstance(t, dict) else None
@@ -203,6 +218,9 @@ def repair_regression(raw: dict, points: list[dict], speaker: str) -> tuple[list
             notes.append("dropped a tree with no claim")
             continue
         frm = [n for n in _nums(c.get("from")) if n in own]
+        if t.get("main") is True and set(frm) & set(conceded):
+            notes.append(f"main claim: dropped conceded point(s) {sorted(set(frm) & set(conceded))} from it")
+            frm = [n for n in frm if n not in conceded]
         trees.append({"speaker": speaker, "main": t.get("main") is True,
                       "claim": {"text": c["text"].strip(), "from": frm, "quote": quote(frm), "inferred": not frm},
                       "requirements": t.get("requirements") or []})
@@ -214,7 +232,7 @@ def repair_regression(raw: dict, points: list[dict], speaker: str) -> tuple[list
             if not isinstance(r, dict) or not (r.get("text") or "").strip():
                 notes.append(f"{here}: no text, dropped")
                 continue
-            ans = [n for n in _nums(r.get("answered_by")) if n in own]
+            ans = [n for n in _nums(r.get("answered_by")) if n in own and n not in conceded]
             if len(ans) < len(_nums(r.get("answered_by"))):
                 notes.append(f"{here}: dropped answered_by numbers that are not {speaker}'s points")
             obj = [n for n in _nums(r.get("objections")) if n in by_n]
@@ -245,11 +263,13 @@ def repair_regression(raw: dict, points: list[dict], speaker: str) -> tuple[list
         notes.append(f"{len(mains)} main claims marked; kept tree {trees.index(keep) + 1} as the main one")
     trees.sort(key=lambda t: not t["main"])          # the main claim is always tree 1
 
-    used = used_points(trees)
+    used = used_points(trees) | set(conceded)
     aside = {s["n"] for s in keep_set_aside(raw, points, used)}
     unused = [n for n in by_n if n not in used and n not in aside]
     if unused:
         notes.append("points neither used nor set aside: " + ", ".join(map(str, unused)))
+    if trees:
+        trees[0]["conceded"] = [{"n": n, "quote": by_n[n]["quote"]} for n in conceded]
     return trees, notes
 
 
@@ -326,6 +346,11 @@ def outline(trees: list[dict], points: list[dict], set_aside: list[dict] = (), g
         lines.append(f"{t['id']:<12}[{t.get('speaker') or '?'}, {tag}]  {c['text']}{said}")
         under(t, 1)
         lines.append("")
+    conceded = [c for t in trees for c in t.get("conceded") or []]
+    if conceded:
+        lines.append("CONCEDED (the speaker grants these; never their claim)")
+        lines += [f'  {c["n"]:>3}. {c["quote"]}' for c in conceded]
+        lines.append("")
     if set_aside:
         lines.append("SET ASIDE (pass 2 says these are not part of any argument: check it didn't drop real reasoning)")
         lines += [f'  {s["n"]:>3}. {s["quote"]}\n         why: {s["why"]}' for s in set_aside]
@@ -394,7 +419,8 @@ def run_structuring(item: dict, pdir: Path, agents: dict, retries: int = 1) -> d
                                           lambda r: check_regression(r, points, speaker), retries,
                                           passage=passage, speaker=speaker, points=points_list(points))
     trees, notes2 = repair_regression(raw2, points, speaker)
-    set_aside = keep_set_aside(raw2, points, used_points(trees))
+    conceded = {c["n"] for t in trees for c in t.get("conceded") or []}
+    set_aside = keep_set_aside(raw2, points, used_points(trees) | conceded)
     number(trees)
     out = {
         "trees": trees,

@@ -9,7 +9,8 @@ from pathlib import Path
 
 import run
 from cqpipe.agents import load_agents
-from cqpipe.structuring import check_points, check_regression, keep_points, letters, run_structuring
+from cqpipe.structuring import (check_points, check_regression, keep_points, letters, repair_regression,
+                                run_structuring)
 
 PASSAGE = ("MAYOR: Thanks for having me. We should ban cars from the centre. Pollution there is dangerous: "
            "a city study found it is twice the safe limit. People say shops will suffer, but footfall rises "
@@ -78,6 +79,13 @@ def main():
                      "not used", "set aside without a reason", "not one of MAYOR's points", 'exactly one tree must have "main"'):
         assert any(expected in x for x in first), (expected, first)
     assert check_regression(json.loads(regression_reply(True)), points, "MAYOR") == []
+    conceding = json.loads(regression_reply(True))
+    conceding["conceded"] = [1]                              # the main claim taken from a conceded point
+    bad = check_regression(conceding, points, "MAYOR")
+    assert any("which MAYOR concedes" in x for x in bad), bad
+    trees_c, notes_c = repair_regression(conceding, points, "MAYOR")
+    assert trees_c[0]["claim"]["from"] == [] and trees_c[0]["conceded"][0]["n"] == 1, trees_c[0]
+    assert any("dropped conceded" in n for n in notes_c), notes_c
 
     out = run_structuring(ITEM, tmp / "TEST_1", agents)
     m = out["meta"]

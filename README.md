@@ -136,7 +136,8 @@ dangling end, and every path ends in one. A point covering only part of a requir
 Objections hang on the requirement they attack. Code checks each pass, gives one retry with the
 problems listed, keeps what is valid, and numbers everything (1, 1.1, 1.1.1, ...). Exactly one tree is
 the speaker's MAIN claim (always tree 1); claims that work towards it go under it as requirements, and
-claims that don't are side trees.
+claims that don't are side trees. Points the speaker concedes are listed as conceded and can never be
+the main claim.
 
     python3 run.py --data data/validation.json --limit 5 --mode structure
 
@@ -158,18 +159,18 @@ Uses the Stage 1 files already in `runs/<name>/<id>/` if they exist, otherwise r
 Each passage gets `s2_targets.txt` (read this), `s2_targets.json` and `logs/`.
 Files: `prompts/s2_terms.md`, `cqpipe/targets.py`. Test: `python3 -m tests.test_targets`
 
-**Stage 3: choosing the targets (version 1).** Code only. Works on the speaker's main argument alone
-(Stage 1 marks it; claims that work towards it are requirements under it). Unclear terms first, then
-dangling ends; within each, closest to the claim first (each claim gets 100%, split equally between its
-requirements, then equally again at each level down; ties: fewer levels down, then tree order); one
-target per spot. Unclear conclusions (an unstated claim where it is genuinely unclear what the speaker
-is concluding: two readings required) count with the unclear terms; an unstated conclusion that is
-still clear, and set-aside points, are not picked. No filter for basic
-assumptions yet: this version tests how many get chosen without one. Picks the top 3.
+**Stage 3: choosing what to ask (version 1).** Code only, on the speaker's main argument alone (Stage 1
+marks it; claims that work towards it are requirements under it). Two sections, as in the app:
+CLARIFICATIONS (unclear conclusions and unclear terms; the viewer can dismiss any they already
+understand), then CRITICAL ANALYSIS (dangling ends). Within each, closest to the claim first (the claim
+gets 100%, split equally between its requirements, then equally again at each level down; ties: fewer
+levels down, then tree order), one target per spot. The benchmark's 3: an unclear conclusion first
+(then nobody knows what the argument is), otherwise the critical-analysis questions. Clear unstated
+conclusions and set-aside points are not picked. No filter for basic assumptions yet.
 
     python3 run.py --data data/validation.json --ids <ids> --mode select --run runs/<name>
 
-Runs Stages 1 and 2 first if their files are missing. Each passage gets `s3_chosen.txt` (the 3 chosen,
-then the full ranking, with the reason anything was skipped) and `s3_chosen.json`.
+Runs Stages 1 and 2 first if their files are missing. Each passage gets `s3_chosen.txt` (the benchmark's
+3, the two sections, then the full ranking with the reason anything was skipped) and `s3_chosen.json`.
 File: `cqpipe/selection.py`. Test: `python3 -m tests.test_selection`
 

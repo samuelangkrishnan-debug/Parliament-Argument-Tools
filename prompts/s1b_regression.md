@@ -25,8 +25,13 @@ end.
   they put in its place).
 - If $speaker clearly argues for a claim but never states it outright, state it in plain words with
   "from": [] (nobody said it).
-- "but", "however", "although": what comes after is usually the point being argued; what comes
-  before is often conceded. Do not map a conceded point as their claim.
+- CONCESSIONS: a point $speaker grants or agrees with ("you might be right that...", "I agree...",
+  "granted...", "it's true that...") is not their claim. List its number in "conceded". It can never
+  be (or be part of) the main claim, and it cannot answer a requirement. What comes after "but",
+  "however" or "although" is usually the point actually being argued.
+  Made-up example: "You might be right that the bus lane is unpopular, but it will cut journey
+  times in half." The bus lane being unpopular is conceded; the claim is that it will cut journey
+  times.
 
 2. WHAT MUST BE TRUE (do this BEFORE looking at what $speaker said)
 For the claim, list the REQUIREMENTS: the things that would have to be true for the claim to hold.
@@ -65,7 +70,8 @@ $speaker's points to them (step 3). Keep going until every path ends in a dangli
 - Do not break down dangling ends further.
 
 5. USING THE NUMBERED POINTS
-- EVERY numbered point must be used: in "from" of a claim, in "answered_by", or in "objections".
+- EVERY numbered point must be used: in "from" of a claim, in "answered_by", in "objections", or in
+  "conceded".
   The only exception: a point that is not part of any argument (scene-setting, greetings) goes in
   "set_aside" with a one-line reason. Never set a point aside because it is incomplete.
 - Be charitable: read every point the way it was most plausibly meant.
@@ -101,11 +107,13 @@ will suffer" 5. [ALEX] "footfall rises when streets are quiet"
      {"text": "Cleaner air in the centre matters more than drivers' convenience", "kind": "value",
       "answered_by": [], "objections": [], "requirements": []}]}
  ],
+ "conceded": [],
  "set_aside": []}
 
 Return:
 {"trees": [{"main": true, "claim": {"text": "...", "from": [1]}, "requirements": [
    {"text": "...", "kind": "fact", "answered_by": [2], "objections": [], "requirements": [ ... ]}]}],
+ "conceded": [],
  "set_aside": [{"n": 7, "why": "<one line>"}]}
 
 $feedback

@@ -114,7 +114,8 @@ def main(fake=None):
                           f"tries: {m['attempts']['points']} + {m['attempts']['regression']}{flag}")
                     continue
                 if a.mode == "select":
-                    print(f"[{k}/{len(items)}] {iid}: chose " + ", ".join(f"{t['at']} ({t['share']:.0%})" for t in r["chosen"]))
+                    print(f"[{k}/{len(items)}] {iid}: {len(r['clarify'])} clarifications, {len(r['critique'])} critical; "
+                          "benchmark: " + ", ".join(f"{t['at']} ({t['share']:.0%})" for t in r["chosen"]))
                     continue
                 if a.mode == "targets":
                     kinds = {}

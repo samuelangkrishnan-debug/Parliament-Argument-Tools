@@ -1,5 +1,5 @@
-"""Stage 3 of Sam's pipeline (choosing the targets: main argument only, unclear terms first, then
-closeness, one per spot, no filter), on the made-up reply thread from test_structuring.
+"""Stage 3 of Sam's pipeline (clarifications, then critical analysis, each by closeness, one per spot;
+benchmark 3 = unclear conclusion, then critical analysis), on the made-up reply thread from test_structuring.
 Run:  python3 -m tests.test_selection"""
 import json
 import sys
@@ -28,28 +28,30 @@ def main():
     assert sh["1.3.1"] == 0.25, sh                                  # an only child carries its parent's share
 
     out = run_selection(s1.ITEM, pdir)
-    # the unclear term first (even though it is deeper), then the closest dangling ends
-    assert [(t["type"], t["at"]) for t in out["chosen"]] == [("unclear term", "1.1.1"), ("dangling end", "1.2"),
-                                                              ("dangling end", "1.4")], out["chosen"]
+    # the benchmark's 3: no unclear conclusion here, so the closest gaps
+    assert [t["at"] for t in out["chosen"]] == ["1.2", "1.4", "1.3.1"], [t["at"] for t in out["chosen"]]
+    assert [(t["type"], t["at"]) for t in out["clarify"]] == [("unclear term", "1.1.1")], out["clarify"]
+    assert [t["at"] for t in out["critique"]] == ["1.2", "1.4", "1.3.1", "1.1.2", "1.1.1.1"], out["critique"]
     last = out["ranking"][-1]
     assert last["at"] == "point 6" and last["skip"] == "not in the main argument", last
     text = (pdir / "s3_chosen.txt").read_text()
-    assert "CHOSEN for MAYOR" in text and "FULL RANKING" in text and "reading 1:" in text, text
+    for part in ("BENCHMARK (3)", "CLARIFICATIONS", "CRITICAL ANALYSIS", "FULL RANKING", "reading 1:"):
+        assert part in text, (part, text)
     print(text)
 
     def t(at, typ, tree="1"):
         return {"at": at, "type": typ, "text": at, "tree": tree}
     trees = [{"id": "1", "main": True, "requirements": [{"id": "1.1", "requirements": []}, {"id": "1.2", "requirements": []}]},
              {"id": "2", "main": False, "requirements": [{"id": "2.1", "requirements": []}]}]
-    r = rank([t("2.1", "unclear term", "2"), t("1.1", "unclear term"), t("1.1", "unclear term"),
+    r = rank([t("2.1", "dangling end", "2"), t("1.1", "unclear term"), t("1.1", "unclear term"),
               t("1.1", "dangling end"), t("1.2", "dangling end"), t("1", "unstated conclusion")], trees)
-    picked = [(x["at"], x["type"]) for x in r if x.get("chosen")]
-    assert picked == [("1.1", "unclear term"), ("1.2", "dangling end")], picked      # one per spot
-    r2 = rank([t("1.1", "unclear term"), t("1.2", "dangling end"), t("1", "unclear conclusion")], trees)
-    assert [x["type"] for x in r2 if x.get("chosen")] == ["unclear conclusion", "unclear term", "dangling end"]
-    why = {(x["at"], x["type"], x.get("skip")) for x in r if x.get("skip")}
-    assert ("2.1", "unclear term", "not in the main argument") in why, why           # side claims left out
+    assert [x["at"] for x in r["clarify"]] == ["1.1"]                                  # one per spot
+    assert [x["at"] for x in r["chosen"]] == ["1.1", "1.2"] and all(x["type"] == "dangling end" for x in r["chosen"])
+    why = {(x["at"], x["type"], x.get("skip")) for x in r["ranking"] if x.get("skip")}
+    assert ("2.1", "dangling end", "not in the main argument") in why, why             # side claims left out
     assert ("1", "unstated conclusion", "unstated conclusions are not picked") in why, why
+    r2 = rank([t("1.1", "unclear term"), t("1.2", "dangling end"), t("1", "unclear conclusion")], trees)
+    assert [x["type"] for x in r2["chosen"]] == ["unclear conclusion", "dangling end"], r2["chosen"]   # unclear argument first
 
     data = tmp / "data.json"
     data.write_text(json.dumps({"TEST_1": s1.ITEM}))
