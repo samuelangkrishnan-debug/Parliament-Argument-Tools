@@ -158,10 +158,12 @@ def compile_targets(s1: dict, points: list[dict], terms: list[dict], speaker: st
 
     def walk(owner):
         for r in owner.get("requirements") or []:
-            if not r.get("answered_by"):
+            if not r.get("answered_by") and not r.get("requirements"):
                 out.append({"type": "dangling end", "kind": r["kind"], "at": r["id"], "text": r["text"],
                             "context": context(idx, r["id"])})
-            elif not r.get("requirements"):
+                if r.get("rules_out"):
+                    out[-1]["rules_out"] = r["rules_out"]
+            elif r.get("answered_by") and not r.get("requirements"):
                 out.append({"type": "not broken down", "kind": r["kind"], "at": r["id"], "text": r["text"],
                             "quote": r.get("quote"), "context": context(idx, r["id"])})
             walk(r)
@@ -222,21 +224,24 @@ def report(out: dict) -> str:
 # ------------------------------------------------------------------ the stage
 
 
-def run_targets(item: dict, pdir: Path, agents: dict, retries: int = 1) -> dict:
+def run_targets(item: dict, pdir: Path, agents: dict, retries: int = 1, terms: bool = True) -> dict:
     s1 = json.loads((pdir / "s1_trees.json").read_text())
     points = json.loads((pdir / "s1_points.json").read_text())["points"]
     speaker = s1["meta"]["speaker"]
     idx = index_tree(s1["trees"])
     own = [p for p in points if same_name(p["by"], speaker)]
 
-    raw, problems, tries = _with_retry(
-        agents["terms"], pdir, "s2_terms", lambda r: check_terms(r, points, speaker, idx), retries,
-        passage=item["intervention"], speaker=speaker,
-        outline=outline(s1["trees"], points, s1.get("set_aside") or []),
-        points="\n".join(f'{p["n"]}. "{p["quote"]}"' for p in own))
-    terms, notes = keep_terms(raw, points, speaker, idx)
-    conclusions, notes2 = keep_conclusions(raw, points, speaker, idx)
-    notes += notes2
+    if terms:
+        raw, problems, tries = _with_retry(
+            agents["terms"], pdir, "s2_terms", lambda r: check_terms(r, points, speaker, idx), retries,
+            passage=item["intervention"], speaker=speaker,
+            outline=outline(s1["trees"], points, s1.get("set_aside") or []),
+            points="\n".join(f'{p["n"]}. "{p["quote"]}"' for p in own))
+        terms, notes = keep_terms(raw, points, speaker, idx)
+        conclusions, notes2 = keep_conclusions(raw, points, speaker, idx)
+        notes += notes2
+    else:  # --no-terms: skip the clarification call (the benchmark's 3 questions rarely use it)
+        terms, conclusions, problems, tries, notes = [], None, [], 0, ["terms call skipped (--no-terms)"]
 
     out = {"targets": compile_targets(s1, points, terms, speaker, conclusions),
            "meta": {"speaker": speaker, "model": agents["terms"].model, "attempts": {"terms": tries},

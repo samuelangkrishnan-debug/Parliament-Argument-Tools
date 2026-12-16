@@ -7,7 +7,7 @@ $passage
 
 $speaker's argument has been mapped as "what must be true?" trees: each claim, the requirements
 for it to hold, and the requirements of those. (n) = the speaker's points that argue a requirement;
-[dangling] = nobody argues it.
+[dangling] = nobody argues it. [not argued; split below] = nobody argues it as a whole; its parts are listed under it.
 
 $outline
 

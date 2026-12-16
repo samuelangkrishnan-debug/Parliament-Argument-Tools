@@ -4,6 +4,8 @@
   python run.py --data data/validation.json --limit 20 --mode baseline     # Prompt 16 only, for comparison
   python run.py --data data/validation.json --limit 5 --mode structure     # Sam's stage 1 only: the trees
   python run.py --data data/validation.json --limit 5 --mode targets       # Sam's stages 1+2: the list of targets
+  python run.py --data data/validation.json --limit 30 --mode coverage --run runs/cov_v1 --prompt regression=s1b_regression_v1.md
+                                                                         # cheapest Stage 1 test: trees + targets, no terms, no writer
   python run.py --data data/validation.json --limit 5 --mode select        # Sam's stages 1-3: the 3 chosen targets
   python run.py --data data/validation.json --limit 20 --mode full         # Sam's whole pipeline: questions + submission.json
   python run.py --data data/validation.json --ids MT_45 --provider gemini --model gemini-2.5-pro
@@ -23,8 +25,10 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from cqpipe.agents import load_agents, load_config
+from cqpipe.llm import LLM, QuotaExhausted
 from cqpipe.structuring import run_structuring
 from cqpipe.selection import run_selection
+from cqpipe.selectors import run_selectors
 from cqpipe.targets import run_targets
 from cqpipe.writer import run_writer
 from cqpipe.stages import read, run_baseline, stage1_conclusion, stage2_structure, stage3_analyst, stage4_writer
@@ -36,7 +40,13 @@ def main(fake=None):
     ap.add_argument("--config", default="agents.json", help="which model each agent uses")
     ap.add_argument("--provider", help="override the default provider: gemini | anthropic | openai | deepseek")
     ap.add_argument("--model", help="override the default model")
-    ap.add_argument("--mode", default="pipeline", choices=["pipeline", "baseline", "structure", "targets", "select", "full"])
+    ap.add_argument("--mode", default="pipeline", choices=["pipeline", "baseline", "structure", "targets", "coverage", "select", "selectors", "full"])
+    ap.add_argument("--selectors", nargs="*", default=["closeness", "judge", "assume", "debate"],
+                    help="Stage 3 experiments for --mode selectors (in an existing run folder with trees and targets)")
+    ap.add_argument("--batch", type=int, default=4, help="--mode selectors: passages per request (the daily limit counts requests)")
+    ap.add_argument("--prompt", nargs="*", default=[], help="swap an agent's prompt file, e.g. regression=s1b_regression_v1.md")
+    ap.add_argument("--thinking", nargs="*", default=[], help="Gemini thinking level per agent, e.g. regression=medium or all=low (default high)")
+    ap.add_argument("--no-terms", action="store_true", help="skip the unclear-terms call (clarifications); 'coverage' always skips it")
     ap.add_argument("--run", help="run folder (default: runs/<mode>_<time>)")
     ap.add_argument("--from-stage", type=int, default=1, choices=[1, 2, 3, 4],
                     help="start here, reusing earlier stages' files in --run")
@@ -65,19 +75,25 @@ def main(fake=None):
     if not items:
         sys.exit("No interventions selected.")
 
-    config = load_config(a.config if Path(a.config).exists() else None, a.provider, a.model)
+    config = load_config(a.config if Path(a.config).exists() else None, a.provider, a.model, a.prompt, a.thinking)
     agents = load_agents(config, a.cache, fake=fake)
     (run_dir / "config.json").write_text(json.dumps({"agents": config, "settings": vars(a)}, indent=2))
 
     def process(item):
+        if LLM.quota_hit:                    # the daily limit is used up: don't start anything new
+            raise QuotaExhausted(LLM.quota_hit)
         pdir = run_dir / item["intervention_id"]
         if a.mode == "structure":
             return run_structuring(item, pdir, agents)
+        if a.mode == "coverage":             # cheapest test of Stage 1: trees + targets, no terms, no writer
+            if not (pdir / "s1_trees.json").exists():
+                run_structuring(item, pdir, agents)
+            return run_targets(item, pdir, agents, terms=False)
         if a.mode in ("targets", "select"):
             if not (pdir / "s1_trees.json").exists():
                 run_structuring(item, pdir, agents)
             if a.mode == "targets" or not (pdir / "s2_targets.json").exists():
-                r = run_targets(item, pdir, agents)
+                r = run_targets(item, pdir, agents, terms=not a.no_terms)
                 if a.mode == "targets":
                     return r
             return run_selection(item, pdir)
@@ -86,10 +102,12 @@ def main(fake=None):
                 if not (pdir / "s1_trees.json").exists():
                     run_structuring(item, pdir, agents)
                 if not (pdir / "s2_targets.json").exists():
-                    run_targets(item, pdir, agents)
+                    run_targets(item, pdir, agents, terms=not a.no_terms)
                 if not (pdir / "s3_chosen.json").exists():
                     run_selection(item, pdir)
                 return run_writer(item, pdir, agents)
+            except QuotaExhausted:
+                raise
             except Exception as e:  # noqa: BLE001  never leave a passage without questions
                 r = run_baseline(item, pdir, agents)
                 r["meta"]["notes"].append(f"pipeline failed ({type(e).__name__}: {e}); used the baseline")
@@ -110,6 +128,8 @@ def main(fake=None):
             if a.from_stage <= 3:
                 stage3_analyst(item, pdir, agents, votes=a.analyst_votes)
             return stage4_writer(item, pdir, agents, max_depth=a.max_depth)
+        except QuotaExhausted:
+            raise
         except Exception as e:  # noqa: BLE001  a stage failed outright: never leave a passage without questions
             r = run_baseline(item, pdir, agents)
             r["meta"]["notes"].append(f"pipeline failed ({type(e).__name__}: {e}); used the baseline")
@@ -117,7 +137,20 @@ def main(fake=None):
             return r
 
     t0, failed = time.time(), []
-    with ThreadPoolExecutor(max_workers=a.workers) as ex:
+    if a.mode == "selectors":     # Stage 3 experiments: all passages together, several per request
+        try:
+            res = run_selectors(items, run_dir, agents, a.selectors, a.batch)
+        except QuotaExhausted:
+            res = {}
+        for k, (iid, r) in enumerate(res.items(), 1):
+            print(f"[{k}/{len(res)}] {iid}: " + ("; ".join(f"{n} {', '.join(v['picks'])}" for n, v in r.items())
+                                                  or "pool questions written"))
+        skipped = [it["intervention_id"] for it in items if it["intervention_id"] not in res]
+        if skipped:
+            print(f"no trees/targets (run --mode coverage first): {', '.join(skipped)}")
+        failed = skipped
+    else:
+      with ThreadPoolExecutor(max_workers=a.workers) as ex:
         futures = {ex.submit(process, it): it for it in items}
         for k, f in enumerate(as_completed(futures), 1):
             iid = futures[f]["intervention_id"]
@@ -133,7 +166,7 @@ def main(fake=None):
                     print(f"[{k}/{len(items)}] {iid}: {len(r['clarify'])} clarifications, {len(r['critique'])} critical; "
                           "benchmark: " + ", ".join(f"{t['at']} ({t['share']:.0%})" for t in r["chosen"]))
                     continue
-                if a.mode == "targets":
+                if a.mode in ("targets", "coverage"):
                     kinds = {}
                     for t in r["targets"]:
                         kinds[t["type"]] = kinds.get(t["type"], 0) + 1
@@ -141,10 +174,16 @@ def main(fake=None):
                     continue
                 fill = a.mode in ("pipeline", "full") and any("baseline" in n for n in r["meta"]["notes"])
                 print(f"[{k}/{len(items)}] {iid}: {len(r['questions'])} questions" + (" (some from baseline)" if fill else ""))
+            except QuotaExhausted:
+                failed.append(iid)
+                print(f"[{k}/{len(items)}] {iid}: not done (daily request limit)")
             except Exception as e:  # noqa: BLE001  keep going; the passage is reported as missing
                 failed.append(iid)
                 print(f"[{k}/{len(items)}] {iid}: FAILED {type(e).__name__}: {e}")
 
+    if LLM.quota_hit:
+        print(f"\nSTOPPED: {LLM.quota_hit}. Nothing more was sent. {len(failed)} passages not done; run the same "
+              "command again after the limit resets (finished passages are skipped, cached calls are free).")
     llms = {id(x.llm): x.llm for x in agents.values()}.values()
     spend = {k: sum(l.stats[k] for l in llms) for k in ("calls", "input_tokens", "output_tokens", "thinking_tokens", "cost_usd")}
     (run_dir / "cost.json").write_text(json.dumps(spend, indent=2))
@@ -152,11 +191,15 @@ def main(fake=None):
                  f"({spend['input_tokens']:,} in, {spend['output_tokens']:,} out, {spend['thinking_tokens']:,} thinking); "
                  "cached calls cost nothing.")
 
-    if a.mode in ("structure", "targets", "select"):
+    if a.mode in ("structure", "targets", "coverage", "select", "selectors"):
         print(cost_line)
         calls = sum(ag.llm.stats["calls"] for ag in {id(x.llm): x for x in agents.values()}.values())
         print(f"\nDone in {time.time() - t0:.0f}s: {len(items) - len(failed)} passages, {len(failed)} failed, "
-              f"{calls} new model calls. Read {run_dir}/<id>/" + {"targets": "s2_targets.txt", "select": "s3_chosen.txt"}.get(a.mode, "s1_trees.txt"))
+              f"{calls} new model calls. Read {run_dir}/<id>/" + {"targets": "s2_targets.txt", "coverage": "s2_targets.txt", "select": "s3_chosen.txt"}.get(a.mode, "s1_trees.txt"))
+        if a.mode == "coverage":
+            print(f"Measure it: python3 experiments/coverage.py runs/full1 {run_dir}")
+        if a.mode == "selectors":
+            print(f"Compare them: python3 experiments/select_eval.py {run_dir}")
         return
 
     submission, framed = {}, {}

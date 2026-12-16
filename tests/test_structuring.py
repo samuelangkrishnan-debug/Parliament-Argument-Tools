@@ -9,7 +9,7 @@ from pathlib import Path
 
 import run
 from cqpipe.agents import load_agents
-from cqpipe.structuring import (check_points, check_regression, keep_points, letters, repair_regression,
+from cqpipe.structuring import (outline, check_points, check_regression, keep_points, letters, repair_regression,
                                 run_structuring)
 
 PASSAGE = ("MAYOR: Thanks for having me. We should ban cars from the centre. Pollution there is dangerous: "
@@ -75,7 +75,7 @@ def main():
     points, _ = keep_points(json.loads(points_reply(True)), PASSAGE)
     assert [p["message"] for p in points] == ["speaker"] * 6 + ["replied_to"], points
     first = check_regression(json.loads(regression_reply(False)), points, "MAYOR")
-    for expected in ("kind is 'evidence'", "which is not MAYOR's", "is a dangling end", "is answered, so ask why",
+    for expected in ("kind is 'evidence'", "which is not MAYOR's", "is answered, so ask why",
                      "not used", "set aside without a reason", "not one of MAYOR's points", 'exactly one tree must have "main"'):
         assert any(expected in x for x in first), (expected, first)
     assert check_regression(json.loads(regression_reply(True)), points, "MAYOR") == []
@@ -86,6 +86,27 @@ def main():
     trees_c, notes_c = repair_regression(conceding, points, "MAYOR")
     assert trees_c[0]["claim"]["from"] == [] and trees_c[0]["conceded"][0]["n"] == 1, trees_c[0]
     assert any("dropped conceded" in n for n in notes_c), notes_c
+
+    # V1: an unargued requirement may be split further; its parts keep their "rules_out"; only leaves dangle
+    v1 = json.loads(regression_reply(True))
+    broad = next(r for r in v1["trees"][0]["requirements"] if not r.get("answered_by"))
+    broad["requirements"] = [
+        {"text": "The new road would not just fill up again", "kind": "prediction", "answered_by": [],
+         "objections": [], "requirements": [], "rules_out": "more lanes attract more cars"},
+        {"text": "Building it is affordable", "kind": "fact", "answered_by": [], "objections": [], "requirements": []}]
+    assert check_regression(v1, points, "MAYOR") == [], check_regression(v1, points, "MAYOR")
+    trees_v1, notes_v1 = repair_regression(v1, points, "MAYOR")
+    assert not any("dropped" in n for n in notes_v1), notes_v1
+    from cqpipe.structuring import number
+    number(trees_v1)
+    kept = next(r for r in trees_v1[0]["requirements"] if r["text"] == broad["text"])
+    assert len(kept["requirements"]) == 2 and kept["requirements"][0]["rules_out"] == "more lanes attract more cars", kept
+    txt = outline(trees_v1, points)
+    assert "[not argued; split below]" in txt and "rules out: more lanes attract more cars" in txt, txt
+    from cqpipe.targets import compile_targets
+    tg = compile_targets({"trees": trees_v1}, points, [], "MAYOR")
+    dangling = [t["text"] for t in tg if t["type"] == "dangling end"]
+    assert broad["text"] not in dangling and "Building it is affordable" in dangling, dangling
 
     out = run_structuring(ITEM, tmp / "TEST_1", agents)
     m = out["meta"]

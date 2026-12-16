@@ -178,8 +178,6 @@ def check_regression(raw: dict, points: list[dict], speaker: str) -> list[str]:
         if ans and not kids:
             problems.append(f"{path} is answered, so ask why it is true: list its requirements "
                             "(dangling ends if the speaker gives no reasons)")
-        if not ans and kids:
-            problems.append(f"{path} is a dangling end (nobody argues it), so nothing goes under it")
 
     aside = set()
     for s in raw.get("set_aside") or []:
@@ -242,9 +240,8 @@ def repair_regression(raw: dict, points: list[dict], speaker: str) -> tuple[list
             item = {"text": r["text"].strip(), "kind": kind, "answered_by": ans, "quote": quote(ans),
                     "objections": [{"n": n, "by": by_n[n]["by"], "quote": by_n[n]["quote"]} for n in obj],
                     "requirements": r.get("requirements") or []}
-            if not ans and item["requirements"]:
-                notes.append(f"{here}: dangling end had requirements under it; dropped them")
-                item["requirements"] = []
+            if (r.get("rules_out") or "").strip():   # V1: added by the counter-case check
+                item["rules_out"] = r["rules_out"].strip()
             clean(item, here)
             if ans and not item["requirements"]:
                 notes.append(f"{here}: answered but not broken down")
@@ -331,10 +328,13 @@ def outline(trees: list[dict], points: list[dict], set_aside: list[dict] = (), g
 
     def under(owner, depth):
         for r in owner.get("requirements") or []:
-            said = f' ({", ".join(map(str, r["answered_by"]))})' if r.get("answered_by") else " [dangling]"
+            said = (f' ({", ".join(map(str, r["answered_by"]))})' if r.get("answered_by")
+                    else " [not argued; split below]" if r.get("requirements") else " [dangling]")
             if r.get("answered_by") and not r.get("requirements"):
                 said += " [not broken down]"
             lines.append(f"{r['id']:<12}{'  ' * depth}[{r['kind']}] {r['text']}{said}")
+            if r.get("rules_out"):
+                lines.append(f"{'':<12}{'  ' * (depth + 1)}rules out: {r['rules_out']}")
             for o in r.get("objections") or []:
                 lines.append(f"{'':<12}{'  ' * (depth + 1)}objection ({o['n']}, {o['by']}): {o['quote']}")
             under(r, depth + 1)
@@ -398,6 +398,14 @@ def _with_retry(agent: Agent, pdir: Path, label: str, check, retries: int, **var
     return raw, problems, attempts
 
 
+HARMLESS = ("is answered, so ask why it is true",)   # code marks these "not broken down"; Stage 2 targets them
+
+
+def serious(problems: list[str]) -> list[str]:
+    """The problems worth paying for a retry (in full1, all 12 regression retries were for harmless ones)."""
+    return [p for p in problems if not any(h in p for h in HARMLESS)]
+
+
 def run_structuring(item: dict, pdir: Path, agents: dict, retries: int = 1) -> dict:
     passage = item["intervention"]
     speaker = name_of(split_passage(passage)[0])
@@ -416,7 +424,7 @@ def run_structuring(item: dict, pdir: Path, agents: dict, retries: int = 1) -> d
 
     # pass 2: the regression
     raw2, problems2, tries2 = _with_retry(agents["regression"], pdir, "s1b_regression",
-                                          lambda r: check_regression(r, points, speaker), retries,
+                                          lambda r: serious(check_regression(r, points, speaker)), retries,
                                           passage=passage, speaker=speaker, points=points_list(points))
     trees, notes2 = repair_regression(raw2, points, speaker)
     conceded = {c["n"] for t in trees for c in t.get("conceded") or []}

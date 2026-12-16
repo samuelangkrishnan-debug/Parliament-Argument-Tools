@@ -21,8 +21,26 @@ from .stages import baseline_questions
 from .structuring import _with_retry
 
 BENCHMARK = 3
-LABEL = {"dangling end": "NEEDED BUT NOT ARGUED", "not broken down": "NEEDED BUT NOT ARGUED",
+LABEL = {"dangling end": "NEEDED BUT NOT ARGUED", "not broken down": "STATED BUT NOT SUPPORTED",
          "unclear term": "UNCLEAR TERM", "unclear conclusion": "UNCLEAR CONCLUSION"}
+
+
+# Words that tell the reader what to conclude instead of letting them examine the point.
+LEADING = ("fallac", "emotional appeal", "rhetorical", "straw man", "strawman", "distraction", "merely",
+           "simply an", "really just", "biased", "unsubstantiated", "flawed", "fails to", "fail to", "manipulat",
+           "logically prove", "conflate", "caricature", "oversimplif")
+MAX_WORDS = 30
+
+
+def leading(q: str) -> list[str]:
+    """The question should guide the reader to look, not tell them what the AI thinks."""
+    probs = []
+    hits = [w for w in LEADING if w in q.lower()]
+    if hits:
+        probs.append(f"tells the reader what to think ({', '.join(hits)}); ask openly instead")
+    if len(q.split()) > MAX_WORDS:
+        probs.append(f"too long ({len(q.split())} words); keep it under {MAX_WORDS} and plain")
+    return probs
 
 
 def describe(t: dict) -> str:
@@ -35,10 +53,43 @@ def describe(t: dict) -> str:
     for n in (t.get("context") or {}).get("needed_for") or []:
         said = f' (said: "{n["said"]}")' if n.get("said") else ""
         lines.append(f'     needed for: "{n["text"]}"{said}')
+    if t.get("rules_out"):
+        lines.append(f'     possibility to ask about: "{t["rules_out"]}"')
     if t.get("readings"):
         lines.append(f"     reading 1: {t['readings'][0]}")
         lines.append(f"     reading 2: {t['readings'][1]}")
     return "\n".join(lines)
+
+
+def write_for(item: dict, pdir: Path, agents: dict, targets: list[dict], speaker: str, claim: str,
+              label: str = "s4_questions", retries: int = 1) -> tuple[dict, list[str], int]:
+    """One "questions" call for these targets; code checks each question; `retries` more tries.
+    Returns ({target id: (problem count, question dict)} keeping each target's best version, notes, tries)."""
+    passage = item["intervention"]
+    by_id = {t["id"]: t for t in targets}
+    best: dict[str, tuple[int, dict]] = {}
+    if not targets:
+        return best, [], 0
+
+    def check(r):
+        bad = []
+        for q in r.get("questions") or []:
+            if not isinstance(q, dict) or q.get("target") not in by_id:
+                continue
+            t = by_id[q["target"]]
+            allowed = " ".join([passage, t.get("text", ""), t.get("rules_out", ""), *(t.get("readings") or [])])
+            probs = check_question(str(q.get("question", "")), allowed, (speaker,)) + leading(str(q.get("question", "")))
+            if q["target"] not in best or len(probs) < best[q["target"]][0]:
+                best[q["target"]] = (len(probs), q)
+            if probs:
+                bad.append(f'[{q["target"]}] "{q.get("question", "")}": ' + "; ".join(probs))
+        missing = [i for i in by_id if i not in best]
+        return bad + [f"[{m}] no question written" for m in missing]
+
+    raw, problems, tries = _with_retry(
+        agents["questions"], pdir, label, check, retries, passage=passage, speaker=speaker, claim=claim,
+        targets="\n".join(describe(t) for t in targets))
+    return best, [f"kept with a rule problem after the retry: {p}" for p in problems], tries
 
 
 def run_writer(item: dict, pdir: Path, agents: dict, retries: int = 1) -> dict:
@@ -48,31 +99,8 @@ def run_writer(item: dict, pdir: Path, agents: dict, retries: int = 1) -> dict:
     bench_ids = [t["id"] for t in s3["chosen"]]
     targets = list(s3["chosen"]) + [t for t in s3["clarify"] if t["id"] not in bench_ids]
     by_id = {t["id"]: t for t in targets}
-    notes = []
-
-    best: dict[str, tuple[int, dict]] = {}
-    tries = 0
-    if targets:
-        def check(r):
-            bad = []
-            for q in r.get("questions") or []:
-                if not isinstance(q, dict) or q.get("target") not in by_id:
-                    continue
-                t = by_id[q["target"]]
-                allowed = " ".join([passage, t.get("text", ""), *(t.get("readings") or [])])
-                probs = check_question(str(q.get("question", "")), allowed, (speaker,))
-                if q["target"] not in best or len(probs) < best[q["target"]][0]:
-                    best[q["target"]] = (len(probs), q)
-                if probs:
-                    bad.append(f'[{q["target"]}] "{q.get("question", "")}": ' + "; ".join(probs))
-            missing = [i for i in by_id if i not in best]
-            return bad + [f"[{m}] no question written" for m in missing]
-
-        raw, problems, tries = _with_retry(
-            agents["questions"], pdir, "s4_questions", check, retries, passage=passage, speaker=speaker,
-            claim=s1["trees"][0]["claim"]["text"] if s1["trees"] else "",
-            targets="\n".join(describe(t) for t in targets))
-        notes += [f"kept with a rule problem after the retry: {p}" for p in problems]
+    best, notes, tries = write_for(item, pdir, agents, targets, speaker,
+                                   s1["trees"][0]["claim"]["text"] if s1["trees"] else "", retries=retries)
 
     def build(ids):
         out, seen = [], set()
@@ -85,7 +113,8 @@ def run_writer(item: dict, pdir: Path, agents: dict, retries: int = 1) -> dict:
                 continue
             seen.add(normalize(text))
             framing = str(q.get("framing", "")).strip().rstrip(",;:")
-            if framing and framing[-1] not in ".!?":
+            framing = framing.replace('.".', '."').replace(".”.", ".”")   # no full stop after a quoted one
+            if framing and framing.rstrip('"”\'')[-1:] not in (".", "!", "?"):
                 framing += "."
             t = by_id[i]
             out.append({"target": i, "type": t["type"], "kind": t.get("kind"), "at": t.get("at"),

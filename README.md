@@ -88,6 +88,21 @@ from stage 3, and see whether the question gets better.
 | `cqpipe/agents.py` | code | Loads a prompt file, calls the agent's model, logs everything |
 | `cqpipe/llm.py` | code | Talks to Anthropic / OpenAI / Gemini; caches every reply in `.cache/` |
 
+## Stage 1 experiments (coverage)
+
+The cheapest way to test a change to the regression: build the trees and targets only (pass 1 comes
+from the cache; no terms call, no writer), then measure how many of the benchmark's useful reference
+questions the targets cover. Prompt variants live beside the original (`prompts/s1b_regression_v1.md`)
+and are swapped in with `--prompt`.
+
+```bash
+python3 run.py --data data/validation.json --limit 30 --mode coverage --run runs/cov_v1 --prompt regression=s1b_regression_v1.md
+python3 experiments/coverage.py runs/full1 runs/cov_v1          # coverage and per-target labels, side by side
+python3 experiments/classify_missed.py runs/cov_v1/coverage/missed_useful.json   # what is still missed, by kind
+```
+
+`--no-terms` skips the unclear-terms call in the other modes too (it only feeds clarifications).
+
 ## Score
 
 ```bash

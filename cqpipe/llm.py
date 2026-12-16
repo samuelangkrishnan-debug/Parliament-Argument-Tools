@@ -26,6 +26,17 @@ class LLMError(RuntimeError):
     pass
 
 
+class QuotaExhausted(LLMError):
+    """The provider's daily request limit is used up. Waiting won't help today, so stop at once."""
+
+
+def daily_limit(body: str) -> bool:
+    """Gemini names the daily quota in its 429 error (e.g. generate_requests_per_model_per_day);
+    a per-minute 429 is different and worth waiting out."""
+    b = body.lower().replace("_", "").replace(" ", "")
+    return "perday" in b or "requestsperday" in b
+
+
 GEMINI_MAX_OUTPUT = 65536   # Gemini 3.1 Pro's maximum output, thinking included
 
 # List prices in US dollars per million tokens (prompts up to 200K tokens). Hidden thinking is
@@ -70,19 +81,27 @@ class LLM:
 
     # ------------------------------------------------------------------ public
 
-    def call(self, system: str, prompt: str, temperature: float | None = None, sample: int = 0) -> str:
-        key = self._cache_key(system, prompt, temperature, sample)
+    quota_hit: str | None = None    # set (for every model object) once a daily limit is reached
+
+    def call(self, system: str, prompt: str, temperature: float | None = None, sample: int = 0,
+             thinking: str | None = None) -> str:
+        """thinking: Gemini 3 thinking level ("low", "medium", "high"); None = the model's default (high)."""
+        if thinking == "high":            # the default: same request, same cache entry as leaving it unset
+            thinking = None
+        key = self._cache_key(system, prompt, temperature, sample, thinking)
         path = self.cache_dir / f"{key}.json"
         if path.exists():
             with self._lock:
                 self.stats["cache_hits"] += 1
             return json.loads(path.read_text())["text"]
+        if LLM.quota_hit:                 # cached calls above still work; new ones would only be refused
+            raise QuotaExhausted(LLM.quota_hit)
 
         self._local.usage = None
-        text = self._call_with_backoff(system, prompt, temperature, sample)
+        text = self._call_with_backoff(system, prompt, temperature, sample, thinking)
         usage = self._local.usage
-        path.write_text(json.dumps({"model": self.model, "system": system, "prompt": prompt, "text": text,
-                                    "usage": usage}))
+        path.write_text(json.dumps({"model": self.model, "thinking": thinking, "system": system, "prompt": prompt,
+                                    "text": text, "usage": usage}))
         with self._lock:
             self.stats["calls"] += 1
             if usage:
@@ -113,22 +132,30 @@ class LLM:
 
     # ----------------------------------------------------------------- private
 
-    def _cache_key(self, system, prompt, temperature, sample) -> str:
-        raw = json.dumps([self.provider, self.model, system, prompt, temperature, sample])
+    def _cache_key(self, system, prompt, temperature, sample, thinking=None) -> str:
+        parts = [self.provider, self.model, system, prompt, temperature, sample]
+        if thinking:                       # only when set, so calls cached before this setting existed still match
+            parts.append(thinking)
+        raw = json.dumps(parts)
         return hashlib.sha256(raw.encode()).hexdigest()[:32]
 
-    def _call_with_backoff(self, system, prompt, temperature, sample) -> str:
+    def _call_with_backoff(self, system, prompt, temperature, sample, thinking=None) -> str:
         if self.provider == "fake":
             return self.fake(system, prompt, sample)
         delay = 2.0
         for attempt in range(6):
             try:
-                return {"anthropic": self._anthropic, "openai": self._openai, "deepseek": self._openai,
-                        "gemini": self._gemini}[self.provider](
+                if self.provider == "gemini":
+                    return self._gemini(system, prompt, temperature, thinking)
+                return {"anthropic": self._anthropic, "openai": self._openai, "deepseek": self._openai}[self.provider](
                     system, prompt, temperature
                 )
             except requests.HTTPError as e:
                 status = e.response.status_code if e.response is not None else 0
+                body = e.response.text[:500] if e.response is not None else ""
+                if status == 429 and daily_limit(e.response.text if e.response is not None else ""):
+                    LLM.quota_hit = f"{self.provider} {self.model}: daily request limit reached"
+                    raise QuotaExhausted(LLM.quota_hit) from e
                 if status in (429, 500, 502, 503, 529) and attempt < 5:
                     time.sleep(delay)
                     delay *= 2
@@ -171,9 +198,11 @@ class LLM:
         r.raise_for_status()
         return r.json()["choices"][0]["message"]["content"]
 
-    def _gemini(self, system, prompt, temperature) -> str:
+    def _gemini(self, system, prompt, temperature, thinking=None) -> str:
         # Gemini 3 counts its hidden thinking against this limit, so long passages need the full budget.
         config = {"maxOutputTokens": max(self.max_tokens, GEMINI_MAX_OUTPUT)}
+        if thinking:
+            config["thinkingConfig"] = {"thinkingLevel": thinking}
         if temperature is not None:
             config["temperature"] = temperature
         r = requests.post(

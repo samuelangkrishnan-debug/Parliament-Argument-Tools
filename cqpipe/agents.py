@@ -17,12 +17,18 @@ from .llm import LLM, LLMError, parse_json
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "prompts"
-AGENT_NAMES = ("points", "regression", "terms", "questions", "conclusion", "structure", "analyst", "writer", "baseline")
+AGENT_NAMES = ("points", "regression", "terms", "questions", "pooled", "judge", "assume", "attacker", "defender",
+               "conclusion", "structure", "analyst", "writer", "baseline")
 PROMPT_FILES = {
     "points": "s1a_points.md",   # Sam's pipeline, stage 1 pass 1
     "regression": "s1b_regression.md",  # Sam's pipeline, stage 1 pass 2: what must be true, and what is argued
     "terms": "s2_terms.md",      # Sam's pipeline, stage 2: unclear terms
     "questions": "s4_questions.md",  # Sam's pipeline, stage 4: the writer
+    "pooled": "s4_questions_batch.md",  # stage 3 experiments: the writer for whole pools, several passages per call
+    "judge": "s3_judge.md",      # stage 3 experiment (1): zero-shot pick on importance + contestability
+    "assume": "s3_assume.md",    # stage 3 experiment (3): how contestable each target is
+    "attacker": "s3_attack.md",  # stage 3 experiment (4): the critic in the debate
+    "defender": "s3_defend.md",  # stage 3 experiment (4): the speaker's honest defender
     "conclusion": "1_conclusion.md",
     "structure": "2_structure.md",
     "analyst": "3_analyst.md",
@@ -32,11 +38,14 @@ PROMPT_FILES = {
 
 
 class Agent:
-    def __init__(self, name: str, llm: LLM, temperature: float | None = None):
+    def __init__(self, name: str, llm: LLM, temperature: float | None = None, prompt_file: str | None = None,
+                 thinking: str | None = None):
         self.name = name
         self.llm = llm
         self.temperature = temperature
-        text = (PROMPTS / PROMPT_FILES[name]).read_text()
+        self.thinking = thinking
+        self.prompt_file = prompt_file or PROMPT_FILES[name]
+        text = (PROMPTS / self.prompt_file).read_text()
         system, _, user = text.partition("=== USER ===")
         self.system = system.strip()
         self.template = Template(user.strip())
@@ -56,11 +65,12 @@ class Agent:
         prompt = self.prompt(**vars)
         p = prompt
         for attempt in range(json_retries + 1):
-            reply = self.llm.call(self.system, p, temp, sample=sample * 100 + attempt)
+            reply = self.llm.call(self.system, p, temp, sample=sample * 100 + attempt, thinking=self.thinking)
             if log_dir is not None:
                 log_dir.mkdir(parents=True, exist_ok=True)
                 stem = f"{label}" + (f".json-retry{attempt}" if attempt else "")
-                (log_dir / f"{stem}.prompt.txt").write_text(f"[model] {self.model}  [temperature] {temp}\n\n"
+                (log_dir / f"{stem}.prompt.txt").write_text(f"[model] {self.model}  [temperature] {temp}  "
+                                                           f"[thinking] {self.thinking or 'default'}\n\n"
                                                            f"[system]\n{self.system}\n\n[user]\n{p}")
                 (log_dir / f"{stem}.reply.txt").write_text(reply)
             try:
@@ -84,13 +94,26 @@ def load_agents(config: dict, cache_dir: str, fake=None) -> dict[str, Agent]:
         if key not in llms:
             llms[key] = LLM(provider, c["model"], cache_dir=cache_dir, fake=fake)
         t = c.get("temperature")
-        agents[name] = Agent(name, llms[key], None if t is None else float(t))
+        agents[name] = Agent(name, llms[key], None if t is None else float(t), c.get("prompt"), c.get("thinking"))
     return agents
 
 
-def load_config(path: str | None, provider: str | None, model: str | None) -> dict:
+def load_config(path: str | None, provider: str | None, model: str | None, prompts=(), thinking=()) -> dict:
+    """prompts: ["regression=s1b_regression_v1.md", ...] swaps an agent's prompt file (for experiments).
+    thinking: ["regression=medium", "all=low", ...] sets Gemini 3's thinking level per agent (default: high)."""
     config = json.loads(Path(path).read_text()) if path else {"default": {}}
     config.setdefault("default", {})
+    for p in prompts or ():
+        name, _, file = p.partition("=")
+        if name not in AGENT_NAMES or not (PROMPTS / file).exists():
+            raise SystemExit(f"--prompt {p}: expected <agent>=<file in prompts/>")
+        config.setdefault(name, {})["prompt"] = file
+    for t in thinking or ():
+        name, _, level = t.partition("=")
+        if level not in ("low", "medium", "high") or (name != "all" and name not in AGENT_NAMES):
+            raise SystemExit(f"--thinking {t}: expected <agent or all>=low|medium|high")
+        for n in (AGENT_NAMES if name == "all" else (name,)):
+            config.setdefault(n, {})["thinking"] = level
     if provider:
         config["default"]["provider"] = provider
     if model:
