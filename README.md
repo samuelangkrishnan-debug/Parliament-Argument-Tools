@@ -1,206 +1,144 @@
-# cqpipe — critical questions by finding contested premises
+# argtree: an argument tree you think through yourself
 
-Four separate agents, each with its own prompt file and (optionally) its own model. They never
-talk to each other: each stage writes a file, and the next stage reads it.
+argtree turns a speech into a tree of the speaker's own argument, then walks the reader through it, one
+step at a time. It is built for parliamentarians, starting with small legislatures (CPA Small Branches)
+with few researchers and many demands on members' time.
 
-```
-passage
-   │
-   ▼  1. CONCLUSION agent   whose argument is it, and what is its conclusion (quoted, or marked as inferred
-                            with the sentences it's based on; checked by code)
-1_conclusion.json
-   │
-   ▼  2. STRUCTURE agent    "why is this true?" from the conclusion, using only the text (every quote checked)
-2_structure.json            code adds how much of the argument rests on each node
-   │
-   ▼  3. ANALYST agent      sees the whole tree; checks soundness, validity, definition against the
-3_analysis.json             WUDC standard; rates importance 1-3; breaks down unclear points; marks duplicates
-   │
-   ▼  4. code ranks the open points (tree position x importance), then the WRITER agent writes a
-                            question + framing for the top 3
-4_questions.json            (questions are rule-checked by code; baseline fills any gap)
-```
+The reader does the thinking, and the AI does as little as it can:
 
-Normal path: **4 model calls per passage.** An agent is retried once if code finds a problem in its
-output (a misquote, a missed check, a question that breaks a rule), so a messy passage costs up to 8.
+- **By default, the tree holds only what the speaker said.** Every box is an exact quote from the
+  speech, linked to where it was said. The AI adds no claims of its own, so there is nothing for it to
+  slant.
+- **The reader judges each step.** At each claim the page asks: "if these reasons are true, does this
+  have to be true?" and "could they be true and the claim still be false?" Where no reasons are given,
+  it asks whether to take the claim at face value. The reader records a verdict, adds the premises they
+  think are missing and the questions they want answered (these go into the tree), and keeps notes.
+- **Suggestions come only when switched on.** Two switches, both off by default:
+  - **Argument-type suggestions** (purple, dashed). Each step is matched to a type of argument from
+    Walton, Reed and Macagno's compendium of argumentation schemes. The page shows which of that type's
+    usual premises the speaker stated and which they did not, plus that type's standard questions.
+  - **AI suggestions** (red, dotted). An AI breakdown of what else would have to be true for the
+    argument to hold, from the critical-question pipeline (below).
+
+  Either kind can be installed into the reader's own tree or dismissed.
+- **Cheap.** A tree costs three requests to a small model (Gemini Flash-Lite), plus one larger-model
+  request (Gemini Pro) if AI suggestions are wanted.
+
+The page is a single HTML file that works offline. The reader's work is saved in their browser and can
+be exported to a file and imported again.
 
 ## Setup
 
-```bash
-pip install requests                   # the pipeline
-pip install sentence-transformers      # only for the official automatic score
-export GEMINI_API_KEY=...              # or ANTHROPIC_API_KEY / OPENAI_API_KEY / DEEPSEEK_API_KEY
+```
+pip3 install requests pyyaml
+export GEMINI_API_KEY=...
 ```
 
-Pick models in `agents.json` (default: Gemini 3.1 Pro for every agent). `default` applies to every agent
-unless one overrides it. Providers: `gemini`, `anthropic`, `openai`, `deepseek`. `temperature: null` uses
-the model's own default:
-
-```json
-"default":  {"provider": "gemini", "model": "gemini-3.1-pro-preview", "temperature": null},
-"analyst":  {"provider": "anthropic", "model": "claude-sonnet-5-5"}
-```
+Keep the key out of every file in this folder: set it in the terminal, or in `~/.zshrc`.
 
 ## Run
 
-```bash
-python run.py --data data/validation.json --limit 20                    # the pipeline
-python run.py --data data/validation.json --limit 20 --mode baseline    # Prompt 16 alone, to compare
-python run.py --data data/validation.json --ids MT_45                   # one passage, to read through
-```
-
-Every run gets a folder:
+A passage from a dataset:
 
 ```
-runs/<run>/
-   config.json         models and settings used
-   submission.json     bare questions, shared-task format, for scoring
-   framed.json         questions with their framing, for the app
-   MT_45/
-      1_conclusion.json  2_structure.json  3_analysis.json  4_questions.json
-      logs/            the exact prompt each agent received, and its raw reply
+python3 -m argtree.run --data data/validation.json --ids CLINTON_199_2 --walton --ai
+open runs/argtree/CLINTON_199_2/map.html
 ```
 
-## Rerun from any stage
+Any speech saved as a text file (`--speaker` names the speaker if the text doesn't start with `NAME:`):
 
-Edit a prompt, or fix a file by hand, then rerun only what comes after it:
-
-```bash
-python run.py --data data/validation.json --run runs/<run> --from-stage 3    # new analyst, same trees
+```
+python3 -m argtree.run --text speech.txt --speaker MINISTER --walton
+open runs/argtree/speech/map.html
 ```
 
-Useful for finding where a bad question came from: fix the tree by hand in `2_structure.json`, rerun
-from stage 3, and see whether the question gets better.
+| Flag | What it does |
+| --- | --- |
+| `--walton` | Adds argument-type suggestions (1 Flash-Lite request) |
+| `--ai` | Adds AI suggestions (1 Gemini Pro request) |
+| `--ids A,B` / `--limit N` | Which passages of `--data` to build |
+| `--page-only` | Rebuilds `map.html` from an existing `map.json`, with no requests (after editing the page) |
+| `--out DIR` | Where to write (default `runs/argtree`) |
 
-## The files
+Each passage gets a folder with `map.json` (the tree), `map.html` (the page) and `logs/` (every prompt
+sent and every reply).
 
-| File | Written by | Contains |
-| --- | --- | --- |
-| `prompts/1_conclusion.md` | you | Conclusion agent's instructions |
-| `prompts/2_structure.md` | you | Structure agent's instructions |
-| `prompts/3_analyst.md` | you | Analyst's instructions |
-| `prompts/standard.md` | you | The WUDC standard the analyst applies |
-| `prompts/4_writer.md` | you | Writer's instructions, framing patterns, question rules |
-| `prompts/baseline.md` | Kanadan | Prompt 16, used to compare and as a fallback |
-| `cqpipe/stages.py` | code | The four stages: read file, run agent, check output, write file |
-| `cqpipe/scoring.py` | code | Load, duplicate grouping, ranking |
-| `cqpipe/checks.py` | code | Quote matching, structure checks, question rules |
-| `cqpipe/agents.py` | code | Loads a prompt file, calls the agent's model, logs everything |
-| `cqpipe/llm.py` | code | Talks to Anthropic / OpenAI / Gemini; caches every reply in `.cache/` |
+## How it works
 
-## Stage 1 experiments (coverage)
+| Stage | What happens | Model | File |
+| --- | --- | --- | --- |
+| 1. Statements | Every argumentative statement in the speech, as an exact quote. Code checks each quote is really in the speech. | Flash-Lite | `prompts/s1a_points.md` (shared with the CQ pipeline) |
+| 2. Links | Which statement is the conclusion (or an unstated one); which statements support which, in groups (reasons that only work together vs independent reasons); objections and the speaker's answers; asides. Code checks every statement is placed once, that only the speaker's statements are reasons, and that there are no loops. One retry, then code keeps what is valid; anything left is shown as "not placed", never dropped. | Flash-Lite | `argtree/prompts/links.md`, `argtree/core.py` |
+| 3. The tree | Builds `map.json`: each statement with its place in the speech. | code | `argtree/core.py` |
+| 4. Argument types (`--walton`) | For each step: the scheme it fits, its slots filled with the speaker's words, and which reasons state which premise. The premises themselves are written by code from the scheme library's own wording, not by the AI. | Flash-Lite | `argtree/prompts/schemes.md`, `argtree/walton.py` |
+| 5. AI suggestions (`--ai`) | The CQ pipeline's "what must be true?" breakdown, run on the same statements. What the speaker argued becomes "this covers …" on their statement; the rest becomes AI suggestions under the nearest claim they made. | Gemini Pro | `prompts/s1b_regression_v1.md`, `argtree/suggest_ai.py` |
+| Page | The collapsible tree, run-through, switches, notes, speech view and outline. The wording of the run-through prompts is in the `T` block at the top of the script. | — | `argtree/viewer.html`, `argtree/page.py` |
 
-The cheapest way to test a change to the regression: build the trees and targets only (pass 1 comes
-from the cache; no terms call, no writer), then measure how many of the benchmark's useful reference
-questions the targets cover. Prompt variants live beside the original (`prompts/s1b_regression_v1.md`)
-and are swapped in with `--prompt`.
-
-```bash
-python3 run.py --data data/validation.json --limit 30 --mode coverage --run runs/cov_v1 --prompt regression=s1b_regression_v1.md
-python3 experiments/coverage.py runs/full1 runs/cov_v1          # coverage and per-target labels, side by side
-python3 experiments/classify_missed.py runs/cov_v1/coverage/missed_useful.json   # what is still missed, by kind
-```
-
-`--no-terms` skips the unclear-terms call in the other modes too (it only feeds clarifications).
-
-## Score
-
-```bash
-sh tools/evaluate.sh runs/<run>/submission.json data/validation.json      # official automatic score
-python tools/hand_score.py export runs/A/submission.json runs/B/submission.json --out sheet.csv
-python tools/hand_score.py score sheet.csv                                # % Useful per run, from your labels
-```
-
-The automatic score misses valid questions that don't resemble a reference, so final numbers
-come from hand labels (blind: the sheet hides which run each question came from).
-Baseline to beat: ELLIS Alicante, 67.6% useful.
-
-## Options
-
-| Flag | Default | What it does |
-| --- | --- | --- |
-| `--analyst-votes N` | 1 | Run the analyst N times and take the majority (N more calls) |
-| `--max-depth N` | 2 | Levels of breakdown before "unclear" counts as contested |
-| `--workers N` | 4 | Passages processed in parallel |
+Models per stage are set in `argtree/agents.json`. If stage 4 or 5 fails, the tree is still written
+without it.
 
 ## Tests
 
-```bash
-python -m tests.test_mt45          # all four agents on MT_45, every retry path, a hand edit + rerun
-python -m tests.test_robustness    # quote matching, rules, vote merging, a model returning garbage
+```
+python3 -m tests.test_argtree
 ```
 
-The tests use a scripted fake model: they prove the code works, not that the questions are good.
+This runs every stage with a scripted fake model (no requests). It proves the code works, not that the
+trees are good.
+
+## Folders
+
+| Folder | What it holds |
+| --- | --- |
+| `argtree/` | The argument tree: stages, prompts, the page, the scheme library (`schemes/`) and the D3 drawing library (`vendor/`) |
+| `cqpipe/` | The critical-question pipeline. argtree reuses its statements pass, its "what must be true?" breakdown and its model code |
+| `prompts/` | The CQ pipeline's prompts (two are shared with argtree) |
+| `run.py`, `agents.json` | The CQ pipeline's command and model settings |
+| `experiments/` | Studies: coverage, selectors, the classifier, and `grading/` (ChangeMyView and Supreme Court grading sets) |
+| `data/` | CQs-Gen validation and test sets, and the two grading sets |
+| `tests/` | Tests with a fake model, one per part |
+| `tools/` | The official CQs-Gen scorer and the hand-scoring sheet |
+| `runs/`, `.cache/` | Outputs and saved model replies; not committed |
+
+## The critical-question pipeline (cqpipe)
+
+The research pipeline argtree grew out of. It generates critical questions for a passage and is
+benchmarked on the CQs-Gen shared task. Changes and results are recorded in the Change Log doc.
+
+1. **Structuring.** The statements pass (shared with argtree), then the "what must be true?"
+   regression: for each claim, what would have to be true for it to hold, matched against the
+   speaker's points, asked again of every answered requirement, until each path ends in something the
+   speaker left unargued. A counter-case check adds the requirements that rule out obvious ways the
+   claim could fail. Prompt `prompts/s1b_regression_v1.md`, code `cqpipe/structuring.py`.
+2. **Targets.** Dangling ends, points not broken down, stated claims and unclear terms
+   (`cqpipe/targets.py`, `prompts/s2_terms.md`).
+3. **Selection.** Picks which targets to ask about (`cqpipe/selection.py`; the alternatives tried are in
+   `cqpipe/selectors.py`).
+4. **Writer.** Turns the chosen targets into questions (`cqpipe/writer.py`, `prompts/s4_questions.md`).
+
+```
+python3 run.py --data data/validation.json --mode full --run runs/<name> --limit 30
+python3 run.py --data data/validation.json --mode baseline --run runs/<name>_base --limit 30
+python3 tools/official_evaluation.py --metric similarity --input_path data/validation.json --submission_path runs/<name>/submission.json --threshold 0.6
+```
+
+Other modes: `--mode structure`, `targets`, `select` and `coverage` stop after that stage; each reuses
+the stages already in the run folder. `--prompt regression=<file>` swaps in a prompt variant.
+Tests: `python3 -m tests.test_structuring` (and `test_targets`, `test_selection`, `test_writer`,
+`test_selectors`, `test_grading`).
 
 ## Keeping test passages out of the prompts
 
-Every example in `prompts/` is made up. Don't paste text from `data/validation.json` or `data/test.json`
-into a prompt: the agents would then be scored on passages they were shown, and results would look
-better than they really are.
+Every example in a prompt is made up. Never paste text from `data/validation.json` or `data/test.json`
+into a prompt: the system would then be scored on passages it was shown. After changing a prompt,
+check it shares no 6-word run with either file. The test set stays untouched until final scoring.
 
-## Sam's pipeline (being built stage by stage)
+## Credits and licences
 
-Designed in the "My Pipeline — Design" doc. All four stages are built (Stage 3 in a first version).
-
-**Stage 1: structuring, in two passes.** Pass 1 lists every argumentative statement as an exact
-quote, numbered. Pass 2 is the "what must be true?" regression, for the passage's speaker: for each
-claim, first list what would have to be true for it to hold (each necessary, together enough; facts,
-principles, predictions, values), then match the speaker's points to those requirements. Every
-answered requirement is asked "why is this true?" again; whatever the speaker leaves unargued is a
-dangling end, and every path ends in one. A point covering only part of a requirement splits it.
-Objections hang on the requirement they attack. Code checks each pass, gives one retry with the
-problems listed, keeps what is valid, and numbers everything (1, 1.1, 1.1.1, ...). Exactly one tree is
-the speaker's MAIN claim (always tree 1); claims that work towards it go under it as requirements, and
-claims that don't are side trees. Points the speaker concedes are listed as conceded and can never be
-the main claim.
-
-    python3 run.py --data data/validation.json --limit 5 --mode structure
-
-Each passage folder gets `s1_trees.txt` (read this), `s1_trees.json`, `s1_points.json` (pass 1) and
-`logs/`. In `s1_trees.json`, `meta` lists anything code had to fix.
-
-Files: `prompts/s1a_points.md`, `prompts/s1b_regression.md` (the prompts), `cqpipe/structuring.py`.
-Test: `python3 -m tests.test_structuring`
-
-**Stage 2: the list of targets.** Extracts and labels Stage 1's dangling ends (with their kind), adds
-unstated conclusions, unclear terms (one AI call: words the argument depends on that can be read two
-ways, both readings required, the word checked against the speaker's point) and set-aside points,
-and gives every target its context from the tree: what it is needed for (with the speaker's words
-where they argue it), what else that step needs and whether it is argued, and any objection.
-
-    python3 run.py --data data/validation.json --ids <ids> --mode targets --run runs/<name>
-
-Uses the Stage 1 files already in `runs/<name>/<id>/` if they exist, otherwise runs Stage 1 first.
-Each passage gets `s2_targets.txt` (read this), `s2_targets.json` and `logs/`.
-Files: `prompts/s2_terms.md`, `cqpipe/targets.py`. Test: `python3 -m tests.test_targets`
-
-**Stage 3: choosing what to ask (version 1).** Code only, on the speaker's main argument alone (Stage 1
-marks it; claims that work towards it are requirements under it). Two sections, as in the app:
-CLARIFICATIONS (unclear conclusions and unclear terms; the viewer can dismiss any they already
-understand), then CRITICAL ANALYSIS (dangling ends). Within each, closest to the claim first (the claim
-gets 100%, split equally between its requirements, then equally again at each level down; ties: fewer
-levels down, then tree order), one target per spot. The benchmark's 3: an unclear conclusion first
-(then nobody knows what the argument is), otherwise the critical-analysis questions. Clear unstated
-conclusions and set-aside points are not picked. No filter for basic assumptions yet.
-
-    python3 run.py --data data/validation.json --ids <ids> --mode select --run runs/<name>
-
-Runs Stages 1 and 2 first if their files are missing. Each passage gets `s3_chosen.txt` (the benchmark's
-3, the two sections, then the full ranking with the reason anything was skipped) and `s3_chosen.json`.
-File: `cqpipe/selection.py`. Test: `python3 -m tests.test_selection`
-
-**Stage 4: the writer.** One AI call turns the benchmark's 3 targets, plus the clarifications for the
-app, into questions with a framing sentence each. Code checks every question (a single ask ending in
-"?", makes sense on its own, mostly the passage's or the target's own words); one retry; the baseline
-fills in if fewer than 3 come out. Writes `4_questions.txt` / `4_questions.json`.
-
-**The whole pipeline, then the score:**
-
-    python3 run.py --data data/validation.json --mode full --run runs/<name> --limit 30
-    python3 run.py --data data/validation.json --mode baseline --run runs/<name>_base --limit 30
-    python3 tools/official_evaluation.py --metric similarity --input_path data/validation.json --submission_path runs/<name>/submission.json --threshold 0.6
-
-`--mode full` reuses any stage already done in that run folder. The run folder gets `submission.json`
-(bare questions, for scoring) and `framed.json` (with framings, for the app).
-Files: `prompts/s4_questions.md`, `cqpipe/writer.py`. Test: `python3 -m tests.test_writer`
-
+- Argumentation schemes: Walton, Reed and Macagno (2008), *Argumentation Schemes*, Cambridge University
+  Press, as encoded by
+  [Austin-Routt/walton-argumentation-schemes-for-carneades-4](https://github.com/Austin-Routt/walton-argumentation-schemes-for-carneades-4)
+  (MPL-2.0; see `argtree/schemes/NOTICE.md`).
+- [D3](https://d3js.org) v7.9.0 (ISC licence; `argtree/vendor/LICENSE-d3.txt`).
+- CQs-Gen shared task data and scorer (`data/`, `tools/`); baseline prompt from Kanadan
+  (`prompts/baseline.md`).

@@ -1,3 +1,4 @@
 requests>=2.31
+pyyaml>=6.0             # argtree's scheme library
 # for tools/evaluate.sh only:
 # sentence-transformers>=3.3
