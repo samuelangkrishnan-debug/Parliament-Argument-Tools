@@ -73,8 +73,9 @@ def main(argv=None, fake=None):
         except Exception as e:                              # keep going with the other passages
             print(f"{it['intervention_id']}: FAILED ({type(e).__name__}: {e})", flush=True)
             continue
-        n = sum(1 for x in m["nodes"].values() if x["origin"] == "speaker")
-        print(f"{it['intervention_id']}: {n} statements, {len(m['suggestions']['walton'])} argument-type and "
+        n = len(m["nodes"]) - len(m["unplaced"])
+        k = sum(len(x["quotes"]) for x in m["nodes"].values())
+        print(f"{it['intervention_id']}: {n} points from {k} statements, {len(m['suggestions']['walton'])} argument-type and "
               f"{len(m['suggestions']['ai'])} AI suggestions, {len(m['unplaced'])} unplaced "
               f"({time.time() - t0:.0f}s) -> {page}", flush=True)
         done.append(page)

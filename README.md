@@ -6,12 +6,13 @@ with few researchers and many demands on members' time.
 
 The reader does the thinking, and the AI does as little as it can:
 
-- **By default, the tree holds only what the speaker said.** Every box is an exact quote from the
-  speech, linked to where it was said. The AI adds no claims of its own, so there is nothing for it to
-  slant.
-- **The reader judges each step.** At each claim the page asks: "if these reasons are true, does this
-  have to be true?" and "could they be true and the claim still be false?" Where no reasons are given,
-  it asks whether to take the claim at face value. The reader records a verdict, adds the premises they
+- **By default, the tree holds only what the speaker said.** Each box is one of the speaker's points: a
+  one-line summary in their own words, with the exact quotes it comes from, linked to where they were said.
+  The AI adds no premises of its own, so there is nothing for it to slant.
+- **The reader judges each step.** Clicking a point zooms to it and the reasons under it, and the
+  question sits on the tree between them: "if all of these are true, must this be true?" (asked of reasons
+  that work together as one group). Where no reasons are given, it asks whether to take the point at face
+  value. The reader records a verdict, adds the premises they
   think are missing and the questions they want answered (these go into the tree), and keeps notes.
 - **Suggestions come only when switched on.** Two switches, both off by default:
   - **Argument-type suggestions** (purple, dashed). Each step is matched to a type of argument from
@@ -68,8 +69,8 @@ sent and every reply).
 | Stage | What happens | Model | File |
 | --- | --- | --- | --- |
 | 1. Statements | Every argumentative statement in the speech, as an exact quote. Code checks each quote is really in the speech. | Flash-Lite | `prompts/s1a_points.md` (shared with the CQ pipeline) |
-| 2. Links | Which statement is the conclusion (or an unstated one); which statements support which, in groups (reasons that only work together vs independent reasons); objections and the speaker's answers; asides. Code checks every statement is placed once, that only the speaker's statements are reasons, and that there are no loops. One retry, then code keeps what is valid; anything left is shown as "not placed", never dropped. | Flash-Lite | `argtree/prompts/links.md`, `argtree/core.py` |
-| 3. The tree | Builds `map.json`: each statement with its place in the speech. | code | `argtree/core.py` |
+| 2. Points | Groups the statements into points: statements that only restate, spell out, narrow or illustrate a claim join that claim's point; a statement offered as a reason to believe another stays separate. Each point gets a one-line gist in the speaker's own words (code checks its words come from those statements; if not, the quotes are used instead). Then: the conclusion (what the speaker needs the audience to accept, which may be implied, e.g. a comparison with the opponent), which points support which, in groups (reasons that only work together vs independent ones), objections and replies, asides. Code checks every statement is used once, that only the speaker's points are reasons, and that there are no loops. One retry, then code keeps what is valid; anything left is shown as "not placed", never dropped. | Flash-Lite | `argtree/prompts/structure.md`, `argtree/core.py` |
+| 3. The tree | Builds `map.json`: each point with its gist and its quotes, linked to their place in the speech. | code | `argtree/core.py` |
 | 4. Argument types (`--walton`) | For each step: the scheme it fits, its slots filled with the speaker's words, and which reasons state which premise. The premises themselves are written by code from the scheme library's own wording, not by the AI. | Flash-Lite | `argtree/prompts/schemes.md`, `argtree/walton.py` |
 | 5. AI suggestions (`--ai`) | The CQ pipeline's "what must be true?" breakdown, run on the same statements. What the speaker argued becomes "this covers …" on their statement; the rest becomes AI suggestions under the nearest claim they made. | Gemini Pro | `prompts/s1b_regression_v1.md`, `argtree/suggest_ai.py` |
 | Page | The collapsible tree, run-through, switches, notes, speech view and outline. The wording of the run-through prompts is in the `T` block at the top of the script. | — | `argtree/viewer.html`, `argtree/page.py` |

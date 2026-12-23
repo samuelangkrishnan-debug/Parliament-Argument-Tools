@@ -7,536 +7,619 @@
 <script>/*D3_JS*/</script>
 <style>
   :root {
-    --ink: #1f2430; --muted: #6b7280; --line: #cfd4dc; --bg: #f6f7f9; --card: #ffffff;
-    --claim: #1d4e89; --objection: #c2410c; --answer: #0f766e; --user: #15803d;
-    --walton: #7c3aed; --ai: #dc2626; --focus: #f59e0b;
+    --ink: #1d2330; --soft: #5f6b7a; --faint: #98a2b3; --line: #cfd5dd; --bg: #f5f6f4;
+    --accent: #2f5fa7; --objection: #d9480f; --user: #2b8a3e; --walton: #7048e8; --ai: #e03131;
+    --ok: #2b8a3e; --warn: #e67700; --unsure: #8a94a3;
+    --ease: cubic-bezier(.2, .7, .2, 1);
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
-  header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  header h1 { font-size: 16px; margin: 0 8px 0 0; font-weight: 650; }
-  header .sub { color: var(--muted); font-size: 13px; }
-  .spacer { flex: 1; }
-  .switch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; user-select: none; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
-  .switch input { margin: 0; }
-  .switch .swatch { width: 22px; height: 0; border-top: 2px dashed var(--walton); }
-  .switch.ai .swatch { border-top: 2px dotted var(--ai); }
-  button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; color: var(--ink); }
-  button:hover { border-color: #9aa3af; }
-  button.primary { background: var(--claim); border-color: var(--claim); color: #fff; }
-  button.small { font-size: 12px; padding: 4px 8px; }
-  body { display: flex; flex-direction: column; }
-  main { display: flex; flex: 1 1 auto; min-height: 0; }
-  #canvas { flex: 1 1 auto; position: relative; overflow: hidden; }
-  #canvas svg { width: 100%; height: 100%; display: block; cursor: grab; }
-  #legend { position: absolute; left: 12px; bottom: 12px; background: rgba(255,255,255,.95); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--muted); display: grid; grid-template-columns: auto auto; gap: 4px 10px; }
-  #legend i { display: inline-block; width: 26px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 6px; border: 2px solid; }
-  #zoomctl { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; }
-  aside { width: 400px; min-width: 330px; max-width: 46vw; border-left: 1px solid var(--line); background: #fff; display: flex; flex-direction: column; }
-  .tabs { display: flex; border-bottom: 1px solid var(--line); }
-  .tabs button { flex: 1; border: 0; border-radius: 0; padding: 10px; background: #fff; color: var(--muted); }
-  .tabs button.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--claim); font-weight: 600; }
-  .pane { flex: 1; overflow: auto; padding: 14px 16px 24px; display: none; }
-  .pane.on { display: block; }
-  .tag { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 6px; }
-  .quote { font-size: 15px; line-height: 1.45; margin: 0 0 10px; }
-  .quote.unstated { font-style: italic; }
-  .box { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0; background: #fbfbfc; }
-  .box h3 { font-size: 13px; margin: 0 0 8px; }
-  .prompt { font-size: 14px; line-height: 1.45; margin: 6px 0; }
-  .prompt b { font-weight: 600; }
-  .reasons { margin: 6px 0 2px; padding-left: 18px; font-size: 13.5px; line-height: 1.4; }
-  .reasons li { margin: 3px 0; }
-  .verdicts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-  .verdicts button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-  textarea, input[type=text] { width: 100%; font: inherit; font-size: 13.5px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; resize: vertical; }
-  .addrow { display: flex; gap: 6px; margin-top: 6px; }
-  .addrow input { flex: 1; }
-  .muted { color: var(--muted); font-size: 12.5px; }
-  .match { font-size: 12.5px; border-left: 3px solid var(--walton); padding: 4px 8px; margin: 6px 0; background: #f7f3ff; }
-  .match.ai { border-color: var(--ai); background: #fff4f4; }
-  .speech { font-size: 14.5px; line-height: 1.65; white-space: pre-wrap; }
-  .speech mark { background: #e7eefb; border-radius: 3px; cursor: pointer; padding: 0 1px; }
-  .speech mark.k-objection { background: #fde7da; }
-  .speech mark.k-answer { background: #d9f2ee; }
-  .speech mark.k-aside, .speech mark.k-unplaced { background: #eef0f3; }
-  .speech mark.k-conclusion { background: #cfe0f7; font-weight: 600; }
-  .speech mark.focus { outline: 2px solid var(--focus); }
-  .walkbar { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #fff7e6; border-bottom: 1px solid #f4d9a6; font-size: 13px; }
-  .walkbar .spacer { flex: 1; }
-  .hidden { display: none !important; }
-  /* cards (inside SVG foreignObject) */
-  .card { width: 100%; height: 100%; border: 2px solid #3a4352; border-radius: 10px; background: var(--card); padding: 6px 9px; font-size: 12.5px; line-height: 1.3; overflow: hidden; position: relative; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
-  .card .who { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .card .txt { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-  .card.conclusion { border-color: var(--claim); border-width: 3px; }
-  .card.conclusion .txt { font-weight: 600; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  /* top bar */
+  #bar { position: fixed; inset: 0 0 auto 0; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 16px;
+    background: rgba(245,246,244,.88); backdrop-filter: blur(8px); z-index: 5; }
+  #crumbs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; overflow: hidden; white-space: nowrap; font-size: 13px; }
+  #crumbs a { color: var(--soft); text-decoration: none; padding: 3px 7px; border-radius: 6px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; display: inline-block; cursor: pointer; }
+  #crumbs a:hover { background: #e9ecef; color: var(--ink); }
+  #crumbs a.here { color: var(--ink); font-weight: 600; }
+  #crumbs .sep { color: var(--faint); }
+  .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); cursor: pointer; user-select: none; padding: 5px 4px; }
+  .toggle input { display: none; }
+  .toggle .track { width: 30px; height: 18px; border-radius: 9px; background: #d0d5dc; position: relative; transition: background .2s; }
+  .toggle .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .2s var(--ease); }
+  .toggle input:checked + .track { background: var(--c); }
+  .toggle input:checked + .track::after { transform: translateX(12px); }
+  .toggle.off { opacity: .45; cursor: default; }
+  .barbtn { border: 0; background: transparent; padding: 6px 10px; border-radius: 8px; color: var(--soft); font-size: 13px; }
+  .barbtn:hover, .barbtn.on { background: #e9ecef; color: var(--ink); }
+  #menu { position: fixed; top: 48px; right: 14px; background: #fff; border-radius: 10px; box-shadow: 0 8px 30px rgba(16,24,40,.14); padding: 6px; z-index: 6; display: none; min-width: 190px; }
+  #menu.open { display: block; }
+  #menu button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+  #menu button:hover { background: #f1f3f5; }
+
+  /* canvas */
+  #svg { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  #svg:active { cursor: grabbing; }
+  .link { fill: none; stroke: var(--line); stroke-width: 1.6; }
+  .link.hot { stroke: #8f9aab; }
+  .link.objection { stroke: var(--objection); stroke-dasharray: 5 4; opacity: .75; }
+  .link.user { stroke: var(--user); opacity: .8; }
+  .link.walton { stroke: var(--walton); stroke-dasharray: 5 4; opacity: .75; }
+  .link.ai { stroke: var(--ai); stroke-dasharray: 1.5 4; stroke-linecap: round; opacity: .85; }
+  .hull { fill: rgba(47,95,167,.035); stroke: rgba(47,95,167,.16); stroke-width: 1.2; }
+  .hull.hot { fill: rgba(47,95,167,.055); stroke: rgba(47,95,167,.32); }
+  .node, .hull, .link, .frame { transition: opacity .45s var(--ease); }
+  .dim { opacity: .2; }
+  .near { opacity: .5; }
+  g.node.dim:hover, g.node.near:hover { opacity: .85; }
+
+  /* argument boxes: the argument and nothing else */
+  .card { width: 100%; background: #fff; border-radius: 12px; padding: 12px 15px; cursor: pointer; position: relative;
+    box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 2px 10px rgba(16,24,40,.05); border: 1px solid #e5e8ed;
+    transition: box-shadow .25s var(--ease), transform .25s var(--ease), border-color .25s; }
+  .card:hover { box-shadow: 0 4px 18px rgba(16,24,40,.11); transform: translateY(-1px); }
+  .card.focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,95,167,.13), 0 8px 26px rgba(16,24,40,.10); cursor: default; transform: none; }
+  .txt { overflow-wrap: anywhere; }
+  .tag { font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; font-weight: 650; margin-bottom: 3px; }
+  .card.conclusion { border-top: 4px solid var(--accent); }
+  .card.conclusion .txt { font-size: 15.5px; font-weight: 600; line-height: 1.4; }
   .card.unstated .txt { font-style: italic; }
-  .card.objection { border-color: var(--objection); background: #fff8f3; }
-  .card.answer { border-color: var(--answer); }
-  .card.user { border-color: var(--user); background: #f3fbf5; }
-  .card.question { border-style: dashed; border-color: var(--user); border-radius: 18px; background: #f3fbf5; }
-  .card.walton { border: 2px dashed var(--walton); background: #faf7ff; color: #3b2a63; }
-  .card.ai { border: 2px dotted var(--ai); background: #fff6f6; color: #5c1d1d; }
-  .card.focus { box-shadow: inset 0 0 0 3px var(--focus); }
-  .card .more { position: absolute; right: 6px; bottom: 4px; font-size: 10.5px; color: #fff; background: #3a4352; border-radius: 9px; padding: 0 6px; }
-  .card .verdict { position: absolute; right: 6px; top: 5px; font-size: 10px; border-radius: 9px; padding: 0 6px; color: #fff; }
-  .v-holds { background: #15803d; } .v-doubtful { background: #b45309; } .v-check { background: #2563eb; }
-  .v-facevalue { background: #4b5563; } .v-needs { background: #b91c1c; }
-  .junction circle { fill: #fff; stroke: #3a4352; stroke-width: 2; }
-  .junction text { font-size: 10px; fill: var(--muted); }
-  .link { fill: none; stroke: #8a93a3; stroke-width: 1.6; }
-  .link.objection { stroke: var(--objection); stroke-dasharray: 6 4; }
-  .link.answer { stroke: var(--answer); }
-  .link.user { stroke: var(--user); }
-  .link.walton { stroke: var(--walton); stroke-dasharray: 6 4; }
-  .link.ai { stroke: var(--ai); stroke-dasharray: 2 4; }
-  .linklabel { font-size: 10px; fill: var(--muted); }
+  .card.unstated .tag { color: var(--accent); }
+  .card.objection { border-left: 4px solid var(--objection); background: #fffaf6; }
+  .card.objection .tag { color: var(--objection); }
+  .card.answer .tag { color: var(--soft); }
+  .card.user { border-left: 4px solid var(--user); background: #f6fbf7; }
+  .card.question { border-radius: 20px; }
+  .card.question .tag { color: var(--user); }
+  .card.walton { border: 1.5px dashed var(--walton); background: #faf8ff; box-shadow: none; }
+  .card.walton .tag { color: var(--walton); }
+  .card.ai { border: 2px dotted var(--ai); background: #fff7f7; box-shadow: none; }
+  .card.ai .tag { color: var(--ai); }
+  .dot { position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; }
+  .more { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); font-size: 11px; color: var(--soft); background: #fff; border: 1px solid #e1e5ea; border-radius: 10px; padding: 0 7px; line-height: 18px; white-space: nowrap; }
+  [contenteditable] { outline: none; border-radius: 4px; cursor: text; }
+  [contenteditable]:focus { box-shadow: 0 0 0 2px rgba(47,95,167,.22); }
+
+  /* the framing, written around the tree */
+  .frame { font-size: 13px; color: var(--soft); }
+  .frame .q { color: var(--ink); font-size: 13.5px; }
+  .frame .q b { font-weight: 600; }
+  .frame.center { text-align: center; background: var(--bg); border-radius: 10px; padding: 2px 4px 4px; }
+  .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  .frame.center .row { justify-content: center; }
+  .pill { border: 1px solid #d9dee5; background: #fff; border-radius: 999px; padding: 3px 11px; font-size: 12.5px; color: var(--soft); transition: all .2s; }
+  .pill:hover { border-color: #aab3c0; color: var(--ink); }
+  .pill.on.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .pill.on.warn { background: var(--warn); border-color: var(--warn); color: #fff; }
+  .pill.on.unsure { background: #6b7684; border-color: #6b7684; color: #fff; }
+  .addlink { color: var(--user); font-size: 12.5px; cursor: pointer; margin-left: 6px; white-space: nowrap; }
+  .addlink:hover { text-decoration: underline; }
+  .follow { color: var(--warn); font-size: 12.5px; margin-top: 5px; }
+  .adder { display: flex; gap: 6px; align-items: flex-start; margin-top: 8px; }
+  .adder textarea { flex: 1; border: 1px solid var(--user); border-radius: 9px; padding: 7px 10px; font: inherit; font-size: 13.5px; resize: none; outline: none; background: #fff; box-shadow: 0 0 0 3px rgba(43,138,62,.1); }
+  .seg { display: inline-flex; background: #eceff2; border-radius: 8px; padding: 2px; }
+  .seg button { border: 0; background: none; padding: 3px 9px; border-radius: 6px; font-size: 12px; color: var(--soft); }
+  .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+  .hint { font-size: 11.5px; color: var(--faint); margin-top: 4px; }
+  .side { display: inline-block; max-width: 100%; font-size: 12.5px; color: var(--soft); background: var(--bg); border-radius: 10px; padding: 4px 6px; }
+  .side .sq { margin: 0 0 5px; } .side .sq a { color: var(--user); border: 0; white-space: nowrap; }
+  .side .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); font-weight: 650; margin: 0 0 3px; }
+  .side .qt { font-style: italic; margin: 0 0 4px; }
+  .side .sect + .sect { margin-top: 10px; }
+  .side a { color: var(--soft); border-bottom: 1px dotted var(--faint); cursor: pointer; text-decoration: none; }
+  .side a:hover { color: var(--ink); }
+  .side textarea { width: 100%; border: 1px solid #d8dde3; border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 13px; resize: none; outline: none; background: #fff; }
+  .side textarea:focus { border-color: var(--accent); }
+  .side .notetext { white-space: pre-wrap; color: var(--ink); font-size: 13px; }
+  .side .match { color: var(--walton); } .side .match.ai { color: var(--ai); }
+
+  /* step through */
+  #walk { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 999px; box-shadow: 0 6px 24px rgba(16,24,40,.13); padding: 5px; z-index: 5; font-size: 13px; }
+  #walk button { border: 0; background: none; border-radius: 999px; padding: 6px 14px; color: var(--soft); }
+  #walk button:hover { background: #f1f3f5; color: var(--ink); }
+  #walk button.primary { background: var(--accent); color: #fff; }
+  #walk button.primary:hover { background: #274f8b; }
+  #walk button:disabled { opacity: .35; cursor: default; background: none; }
+  #walk .where { color: var(--faint); padding: 0 8px; min-width: 92px; text-align: center; }
+
+  /* the speech */
+  #drawer { position: fixed; top: 52px; right: 0; bottom: 0; width: min(420px, 92vw); background: #fff; box-shadow: -8px 0 30px rgba(16,24,40,.08); transform: translateX(105%); transition: transform .35s var(--ease); z-index: 4; overflow: auto; padding: 18px 22px 40px; }
+  #drawer.open { transform: none; }
+  #speech { white-space: pre-wrap; font-size: 14.5px; line-height: 1.7; }
+  #speech mark { background: #e8eefa; border-radius: 3px; cursor: pointer; padding: 0 1px; transition: background .2s; }
+  #speech mark.objection { background: #fde9dd; }
+  #speech mark.aside, #speech mark.unplaced { background: #f1f3f5; color: var(--soft); cursor: default; }
+  #speech mark.here { background: #ffe8a3; }
+  #drawer h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint); margin: 22px 0 6px; }
+  #drawer .loose { font-size: 13px; color: var(--soft); margin: 4px 0; }
+  #measure { position: absolute; left: -9999px; top: 0; visibility: hidden; }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
-<header>
-  <h1 id="title">Argument tree</h1>
-  <span class="sub" id="subtitle"></span>
-  <span class="spacer"></span>
-  <label class="switch" title="Show the premises this type of argument usually needs (Walton's schemes), and its standard questions"><input type="checkbox" id="sw-walton"><span class="swatch"></span>Argument-type suggestions</label>
-  <label class="switch ai" title="Show premises an AI suggests are needed"><input type="checkbox" id="sw-ai"><span class="swatch"></span>AI suggestions</label>
-  <button class="primary" id="btn-walk">Start run-through</button>
-  <button id="btn-export" title="Save your notes and additions to a file">Export</button>
-  <button id="btn-import" title="Load notes and additions from a file">Import</button>
-  <input type="file" id="file-import" accept="application/json" class="hidden">
-</header>
-<div class="walkbar hidden" id="walkbar">
-  <b>Run-through</b><span id="walkpos"></span><span class="spacer"></span>
-  <button class="small" id="walk-prev">Back</button><button class="small primary" id="walk-next">Next</button><button class="small" id="walk-end">End run-through</button>
+<svg id="svg"><g id="cam"><g id="hulls"></g><g id="links"></g><g id="nodes"></g><g id="frames"></g></g></svg>
+<div id="bar">
+  <div id="crumbs"></div>
+  <label class="toggle" id="tg-walton" style="--c: var(--walton)" title="Premises this type of argument usually needs, and its standard questions"><input type="checkbox"><span class="track"></span>Argument types</label>
+  <label class="toggle" id="tg-ai" style="--c: var(--ai)" title="Premises an AI suggests the argument needs"><input type="checkbox"><span class="track"></span>AI suggestions</label>
+  <button class="barbtn" id="btn-speech">Speech</button>
+  <button class="barbtn" id="btn-menu" aria-label="More">•••</button>
 </div>
-<main>
-  <div id="canvas">
-    <svg id="svg"><g id="viewport"></g></svg>
-    <div id="zoomctl"><button class="small" id="z-fit">Fit</button><button class="small" id="z-focus">Centre</button><button class="small" id="z-expand">Expand all</button><button class="small" id="z-collapse">Collapse</button></div>
-    <div id="legend">
-      <span><i style="border-color:var(--claim)"></i>Conclusion</span><span><i style="border-color:#3a4352"></i>Speaker's statement</span>
-      <span><i style="border-color:var(--objection)"></i>Objection</span><span><i style="border-color:var(--user)"></i>Yours</span>
-      <span class="lg-walton hidden"><i style="border-color:var(--walton);border-style:dashed"></i>Argument type</span>
-      <span class="lg-ai hidden"><i style="border-color:var(--ai);border-style:dotted"></i>AI suggestion</span>
-    </div>
-  </div>
-  <aside>
-    <div class="tabs"><button class="on" data-pane="step">This step</button><button data-pane="speech">The speech</button><button data-pane="outline">Outline</button></div>
-    <div class="pane on" id="pane-step"></div>
-    <div class="pane" id="pane-speech"><div class="speech" id="speech"></div></div>
-    <div class="pane" id="pane-outline"></div>
-  </aside>
-</main>
+<div id="menu">
+  <button id="m-export">Save my work to a file</button>
+  <button id="m-import">Load work from a file</button>
+  <button id="m-reset">Start over</button>
+  <input type="file" id="file" accept="application/json" class="hidden">
+</div>
+<div id="drawer"><div id="speech"></div><div id="loose"></div></div>
+<div id="walk"><button id="w-prev">Back</button><span class="where" id="w-where"></span><button class="primary" id="w-next">Next</button></div>
+<div id="measure"></div>
 <script id="map-data" type="application/json">/*MAP_JSON*/</script>
 <script>
 "use strict";
-// ---------------------------------------------------------------- wording (edit freely)
-const T = {
-  stepIntro: "The speaker gives these reasons for this claim. You decide whether they get there.",
-  follows: (claim, together) => together
-    ? `Taken together, if these are all true, does <b>“${claim}”</b> have to be true?`
-    : `If this is true, does <b>“${claim}”</b> have to be true?`,
-  missing: "Is anything else needed for this to follow? Add it as a missing premise.",
-  ask: "What would you want answered before accepting this step? Add it as a question.",
-  counter: "Could the reasons all be true and the claim still be false? If so, what would that look like?",
-  noReasons: "No reasons are given for this. Is it fine to take at face value?",
-  objection: "This is an objection to the claim above. Does the speaker's answer deal with it?",
-  objectionNoAnswer: "The speaker does not answer this objection here.",
-  userNode: "You added this. You can keep building under it.",
-  suggestionWalton: (scheme) => `Suggested by the argument type: <b>${scheme}</b>. Arguments of this type usually also need this.`,
-  suggestionAI: "Suggested by AI as something this part of the argument needs.",
-  walkDone: "That is the whole argument. You can keep working on the tree: click any box, add premises and questions, and switch on suggestions."
+// ---------------------------------------------------------------- wording (edit freely; each list is varied by step)
+const ASK = {
+  together: [c => `If all of these are true, must <b>${c}</b> be true?`,
+             c => `Taken together, do these show that <b>${c}</b>?`,
+             c => `Suppose every one of these holds. Does it follow that <b>${c}</b>?`,
+             c => `Are these enough, between them, to establish that <b>${c}</b>?`],
+  single:   [c => `If this is true, must <b>${c}</b> be true?`,
+             c => `Does this, on its own, show that <b>${c}</b>?`,
+             c => `Would this be enough to establish that <b>${c}</b>?`],
+  separate: "A separate line of support. ",
+  leaf:     ["No reason is given for this. Can it be taken at face value?",
+             "The speaker offers no support here. Accept it as it stands?",
+             "Nothing is said to back this up. Is it safe to accept?"],
+  objAnswered: "Does the reply deal with this objection?",
+  objOpen: "The speaker doesn't answer this. Does it weaken their case?",
+  followNo: "What's missing? Add it to this group.",
+  followNeeds: "What would support it?",
+  addInGroup: "+ Add a missing premise",
+  addSupport: "+ Add support",
+  addUnder: "+ Add a premise",
+  placeholder: { premise: "What else has to be true?", question: "What would you want answered?" },
+  done: "That's the whole argument. Keep exploring: click any box."
 };
-const VERDICTS = { claim: [["holds", "Holds"], ["doubtful", "Doubtful"], ["check", "Check later"]],
-                   leaf: [["facevalue", "Take at face value"], ["needs", "Needs support"], ["check", "Check later"]] };
-const VERDICT_LABEL = { holds: "holds", doubtful: "doubtful", check: "check", facevalue: "face value", needs: "needs support" };
+const PILLS = {
+  group: [["yes", "Yes", "ok"], ["no", "Not necessarily", "warn"], ["unsure", "Not sure", "unsure"]],
+  leaf: [["accept", "Accept", "ok"], ["needs", "Needs support", "warn"], ["unsure", "Not sure", "unsure"]],
+  objection: [["dealt", "Yes", "ok"], ["open", "No", "warn"], ["unsure", "Not sure", "unsure"]],
+  objectionOpen: [["weak", "Yes", "warn"], ["fine", "No", "ok"], ["unsure", "Not sure", "unsure"]],
+  suggestion: [["install", "Add to my argument", "ok"], ["dismiss", "Dismiss", "unsure"]]
+};
+const TONE = { yes: "ok", accept: "ok", dealt: "ok", fine: "ok", no: "warn", needs: "warn", open: "warn", weak: "warn", unsure: "unsure" };
 
-// ---------------------------------------------------------------- data and saved state
+// ---------------------------------------------------------------- data and saved work
 const MAP = JSON.parse(document.getElementById("map-data").textContent);
 const KEY = "argtree:" + MAP.id;
-const S = Object.assign({ expanded: {}, verdicts: {}, notes: {}, added: [], installed: {}, dismissed: {},
-                          show: { walton: false, ai: false }, focus: null }, load());
-function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable: keep in memory */ } }
-
 const N = MAP.nodes;
+const ROOT = (MAP.roots.find(r => r.main) || MAP.roots[0]).id;
 const SUG = {};
-for (const kind of ["walton", "ai"]) for (const s of (MAP.suggestions[kind] || [])) SUG[s.id] = s;
-const mainRoot = (MAP.roots.find(r => r.main) || MAP.roots[0] || {}).id;
+for (const k of ["walton", "ai"]) for (const s of (MAP.suggestions[k] || [])) SUG[s.id] = s;
+const blank = () => ({ open: {}, focus: ROOT, verdicts: {}, notes: {}, added: [], installed: {}, dismissed: {}, show: { walton: false, ai: false } });
+let S = Object.assign(blank(), load());
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* no storage here: work stays in memory */ } }
+const UI = { adding: null, kind: "premise", draft: "", note: false };   // adding = the group key being added to
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let uid = 0;
-const newId = p => p + "-" + Date.now().toString(36) + (uid++);
+const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+const pick = (list, key) => list[hash(key) % list.length];
+const claimText = t => { t = String(t).trim().replace(/[.?!]+$/, ""); return esc(t.charAt(0).toLowerCase() + t.slice(1)); };
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+let seq = 0; const newId = () => "u" + Date.now().toString(36) + (seq++);
 
-// ---------------------------------------------------------------- what an item is
+// ---------------------------------------------------------------- what each box is
 function item(id) {
   if (N[id]) {
-    const n = N[id];
-    let cls = n.role === "conclusion" ? "conclusion" : n.role === "objection" ? "objection" : n.role === "answer" ? "answer" : "statement";
-    if (n.origin === "unstated") cls += " unstated";
-    return { id, kind: "speaker", cls, text: n.text, who: (n.role === "conclusion" ? "Conclusion · " : n.role === "objection" ? "Objection · " : n.role === "answer" ? "Answer · " : "") + (n.origin === "unstated" ? "unstated by " : "") + n.by };
+    const n = N[id], cls = [n.role === "conclusion" ? "conclusion" : n.role === "objection" ? "objection" : n.role === "answer" ? "answer" : "point"];
+    if (n.origin === "unstated") cls.push("unstated");
+    const tag = n.origin === "unstated" ? "Implied" : n.role === "objection" ? (n.speaker ? "Objection" : `Objection · ${n.by}`) : n.role === "answer" ? "Reply" : "";
+    return { id, kind: "speaker", cls: cls.join(" "), tag, text: n.text };
   }
   const a = S.added.find(x => x.id === id);
-  if (a) return { id, kind: "user", cls: a.type === "question" ? "user question" : "user", text: a.text,
-                  who: (a.type === "question" ? "Your question" : "Your premise") + (a.from ? " · from " + (a.from === "walton" ? "argument type" : "AI") : "") };
+  if (a) return { id, kind: "user", cls: "user" + (a.type === "question" ? " question" : ""), text: a.text, tag: a.type === "question" ? "Question" : "" };
   const s = SUG[id];
-  if (s) return { id, kind: s.kind, cls: s.kind, text: s.text,
-                  who: s.kind === "walton" ? (s.role === "question" ? "Question · " : "Needed · ") + s.scheme : "AI suggestion" };
-  if (id.startsWith("g:")) return { id, kind: "group" };
+  if (s) return { id, kind: s.kind, cls: s.kind, text: s.text, scheme: s.scheme,
+                  tag: s.kind === "walton" ? (s.role === "question" ? "Standard question" : "Usually needed") : "AI suggestion" };
   return null;
 }
-function isClaimish(id) { return !!N[id]; }
-
-// children of an item, in display order: reason groups, objections, answers, yours, suggestions
-function children(id) {
+function parentOf(id) {
+  for (const [pid, n] of Object.entries(N))
+    if (n.groups.some(g => g.includes(id)) || n.objections.includes(id) || n.answers.includes(id)) return pid;
+  const a = S.added.find(x => x.id === id); if (a) return a.parent;
+  if (SUG[id]) { const p = SUG[id].parent; return SUG[p] && S.installed[p] ? S.installed[p] : p; }
+  return null;
+}
+function groupsOf(id) {                     // the speaker's groups, with premises the reader added to them
+  const n = N[id]; if (!n) return [];
+  return n.groups.map((g, k) => g.concat(S.added.filter(a => a.parent === id && a.group === k).map(a => a.id)));
+}
+function kids(id) {
   const out = [];
+  groupsOf(id).forEach((g, k) => g.forEach(x => out.push({ id: x, edge: N[x] ? "reason" : "user", group: k })));
   const n = N[id];
-  if (n) {
-    n.groups.forEach((g, k) => {
-      if (g.length > 1) out.push({ id: `g:${id}:${k}`, edge: "reason" });
-      else out.push({ id: g[0], edge: "reason" });
-    });
-    n.objections.forEach(o => out.push({ id: o, edge: "objection" }));
-    n.answers.forEach(a => out.push({ id: a, edge: "answer" }));
-  }
-  if (id.startsWith("g:")) {
-    const [, pid, k] = id.split(":");
-    N[pid].groups[+k].forEach(x => out.push({ id: x, edge: "reason" }));
-    return out;
-  }
-  S.added.filter(a => a.parent === id).forEach(a => out.push({ id: a.id, edge: "user" }));
-  for (const kind of ["walton", "ai"]) {
-    if (!S.show[kind]) continue;
-    (MAP.suggestions[kind] || []).filter(s => s.parent === id && !S.installed[s.id] && !S.dismissed[s.id])
-      .forEach(s => out.push({ id: s.id, edge: kind }));
+  if (n) { n.objections.forEach(x => out.push({ id: x, edge: "objection" })); n.answers.forEach(x => out.push({ id: x, edge: "reason" })); }
+  S.added.filter(a => a.parent === id && a.group == null).forEach(a => out.push({ id: a.id, edge: "user" }));
+  const grouped = groupsOf(id).length > 0;
+  for (const k of ["walton", "ai"]) {
+    if (!S.show[k]) continue;
+    for (const s of MAP.suggestions[k] || []) {
+      if (S.installed[s.id] || S.dismissed[s.id] || !(s.parent === id || S.installed[s.parent] === id)) continue;
+      if (s.role === "question") continue;                                       // shown beside the box instead
+      out.push(grouped && s.parent === id ? { id: s.id, edge: k, group: 0 } : { id: s.id, edge: k });
+    }
   }
   return out;
 }
-function hasReasons(id) { return !!(N[id] && N[id].groups.length); }
+const isArg = id => !!(N[id] || S.added.find(a => a.id === id));
+function pathTo(id) { const p = []; let c = id; while (c) { p.unshift(c); c = parentOf(c); } return p; }
 
-// ---------------------------------------------------------------- tree drawing
-const svg = d3.select("#svg"), vp = d3.select("#viewport");
-const zoom = d3.zoom().scaleExtent([0.2, 2.2]).on("zoom", e => vp.attr("transform", e.transform));
-svg.call(zoom).on("dblclick.zoom", null);
-const W = 236, H = 96, GAP_X = 26, LEVEL = 150;
-
-function build(id, depth) {
-  const node = { id, children: [] };
-  if (depth > 40) return node;
-  const kids = children(id);
-  node.hidden = kids.length;
-  const open = id.startsWith("g:") || S.expanded[id];
-  if (open) node.children = kids.map(k => Object.assign(build(k.id, depth + 1), { edge: k.edge }));
-  return node;
-}
-
-function draw(center) {
-  const roots = MAP.roots.map(r => build(r.id, 0));
-  const data = roots.length === 1 ? roots[0] : { id: "__top", children: roots };
-  const h = d3.hierarchy(data, d => d.children && d.children.length ? d.children : null);
-  d3.tree().nodeSize([W + GAP_X, LEVEL]).separation((a, b) => (a.parent === b.parent ? 1 : 1.15))(h);
-  const nodes = h.descendants().filter(d => d.data.id !== "__top");
-  const links = h.links().filter(l => l.source.data.id !== "__top");
-
-  vp.selectAll("*").remove();
-  vp.append("g").selectAll("path").data(links).join("path")
-    .attr("class", d => "link " + (d.target.data.edge || ""))
-    .attr("d", d => {
-      const sy = d.source.y + (d.source.data.id.startsWith("g:") ? 10 : H), ty = d.target.y - (d.target.data.id.startsWith("g:") ? 10 : 0);
-      const my = (sy + ty) / 2;
-      return `M${d.source.x},${sy} C${d.source.x},${my} ${d.target.x},${my} ${d.target.x},${ty}`;
-    });
-  vp.append("g").selectAll("text").data(links.filter(l => l.target.data.edge === "objection")).join("text")
-    .attr("class", "linklabel").attr("x", d => (d.source.x + d.target.x) / 2 + 4).attr("y", d => (d.source.y + H + d.target.y) / 2)
-    .text("objection");
-
-  const g = vp.append("g").selectAll("g").data(nodes).join("g").attr("transform", d => `translate(${d.x},${d.y})`);
-  g.filter(d => d.data.id.startsWith("g:")).attr("class", "junction").each(function (d) {
-    const s = d3.select(this);
-    s.append("circle").attr("r", 9);
-    s.append("text").attr("x", 13).attr("y", 4).text("together");
-  });
-  g.filter(d => !d.data.id.startsWith("g:")).each(function (d) {
-    const it = item(d.data.id); if (!it) return;
-    const fo = d3.select(this).append("foreignObject").attr("x", -W / 2).attr("y", 0).attr("width", W).attr("height", H);
-    const v = S.verdicts[it.id];
-    const hidden = (!S.expanded[it.id] && d.data.hidden) ? d.data.hidden : 0;
-    fo.append("xhtml:div").attr("class", "card " + it.cls + (S.focus === it.id ? " focus" : ""))
-      .attr("data-id", it.id)
-      .html(`<div class="who">${esc(it.who)}</div><div class="txt">${esc(it.text)}</div>` +
-            (v ? `<span class="verdict v-${v}">${VERDICT_LABEL[v]}</span>` : "") +
-            (hidden ? `<span class="more">+${hidden}</span>` : ""))
-      .on("click", (e) => { e.stopPropagation(); onCardClick(it.id); });
-  });
-  updateLegend();
-  if (center) centreOn(S.focus || mainRoot, h);
-  window.__layout = h;
-}
-
-function centreOn(id, h) {
-  h = h || window.__layout; if (!h) return;
-  const d = h.descendants().find(x => x.data.id === id); if (!d) return;
-  const box = svg.node().getBoundingClientRect();
-  const t = d3.zoomTransform(svg.node());
-  const k = t.k || 0.9;
-  svg.transition().duration(350).call(zoom.transform, d3.zoomIdentity.translate(box.width / 2 - d.x * k, box.height / 3 - d.y * k).scale(k));
-}
-function fit() {
-  const b = vp.node().getBBox(), box = svg.node().getBoundingClientRect();
-  if (!b.width) return;
-  const k = Math.min(1.1, 0.92 * Math.min(box.width / b.width, box.height / b.height));
-  svg.transition().duration(350).call(zoom.transform, d3.zoomIdentity.translate(box.width / 2 - (b.x + b.width / 2) * k, 30 - b.y * k).scale(k));
-}
-
-// ---------------------------------------------------------------- focus and the side panel
-function onCardClick(id) {
-  if (S.focus === id) { S.expanded[id] = !S.expanded[id]; }
-  else { S.focus = id; if (children(id).length) S.expanded[id] = true; }
-  save(); draw(false); panel(); highlightSpeech();
-}
-function focus(id, expand) {
-  S.focus = id;
-  revealPath(id);
-  if (expand) S.expanded[id] = true;
-  save(); draw(true); panel(); highlightSpeech(); showTab("step");
-}
-function parentOf(id) {
-  for (const [pid, n] of Object.entries(N)) {
-    if (n.groups.some(g => g.includes(id)) || n.objections.includes(id) || n.answers.includes(id)) return pid;
+// ---------------------------------------------------------------- verdicts
+const vkey = (id, g) => g == null ? id : `${id}#${g}`;
+function summary(id) {
+  const gs = groupsOf(id);
+  if (gs.length) {
+    const vs = gs.map((_, k) => S.verdicts[vkey(id, k)]);
+    if (vs.some(v => TONE[v] === "warn")) return "warn";
+    if (vs.every(v => TONE[v] === "ok")) return "ok";
+    return vs.some(v => v) ? "unsure" : null;
   }
-  const a = S.added.find(x => x.id === id); if (a) return a.parent;
-  const s = SUG[id]; if (s) return s.parent;
-  return null;
+  const v = S.verdicts[id]; return v ? TONE[v] : null;
 }
-function revealPath(id) { let p = parentOf(id); while (p) { S.expanded[p] = true; p = parentOf(p); } }
 
-function reasonsOf(id) { return N[id] ? N[id].groups.map(g => g.map(x => N[x])) : []; }
-
-function panel() {
-  const el = document.getElementById("pane-step");
-  const id = S.focus || mainRoot;
+// ---------------------------------------------------------------- html: the boxes, and the framing around them
+const W = 280;
+function cardHTML(id, focused) {
   const it = item(id);
-  if (!it) { el.innerHTML = `<p class="muted">Click a box in the tree.</p>`; return; }
-  let h = `<span class="tag">${esc(it.who)}</span><p class="quote ${N[id] && N[id].origin === "unstated" ? "unstated" : ""}">${esc(it.text)}</p>`;
-  if (N[id] && N[id].span) h += `<button class="small" onclick="showInSpeech('${id}')">Show in the speech</button> `;
-  if (N[id] && N[id].origin === "unstated") h += `<p class="muted">The speaker argues for this but never says it; it is written as close to their words as possible.</p>`;
+  let h = `<div class="card ${it.cls}${focused ? " focus" : ""}">`;
+  const tone = summary(id);
+  if (tone) h += `<span class="dot" style="background:var(--${tone})"></span>`;
+  if (it.tag) h += `<div class="tag">${esc(it.tag)}</div>`;
+  h += it.kind === "user" && focused ? `<div class="txt" contenteditable="true" data-edit>${esc(it.text)}</div>` : `<div class="txt">${esc(it.text)}</div>`;
+  const hidden = !focused && !S.open[id] ? kids(id).length : 0;
+  if (hidden) h += `<span class="more">${hidden} below</span>`;
+  return h + `</div>`;
+}
+function adderHTML() {
+  return `<div class="adder"><textarea rows="2" id="draft" placeholder="${ASK.placeholder[UI.kind]}">${esc(UI.draft)}</textarea>
+    <div><div class="seg"><button data-kind="premise" class="${UI.kind === "premise" ? "on" : ""}">Premise</button><button data-kind="question" class="${UI.kind === "question" ? "on" : ""}">Question</button></div>
+    <div class="hint">Enter to add · Esc to close</div></div></div>`;
+}
+function frameHTML(f) {
+  const pills = (f.pills || []).map(([v, label, tone]) => `<button class="pill ${tone}${f.value === v ? " on" : ""}" data-v="${v}">${label}</button>`).join("");
+  const add = f.add ? `<span class="addlink" data-add>${f.add}</span>` : "";
+  const follow = TONE[f.value] === "warn" && f.follow && UI.adding !== f.key ? `<div class="follow">${f.follow}</div>` : "";
+  return `<div class="frame ${f.center ? "center" : ""}"><div class="q">${f.q}</div><div class="row">${pills}${add}</div>${follow}${UI.adding === f.key ? adderHTML() : ""}</div>`;
+}
+function sideHTML(id) {
+  const n = N[id], it = item(id); let h = "";
+  const sameAsText = q => { const a = norm(q), t = norm(n.text); return a.includes(t) || t.includes(a); };
+  if (n && n.quotes && n.quotes.length && !(n.quotes.length === 1 && sameAsText(n.quotes[0].text)))
+    h += `<div class="sect"><div class="lbl">In their words</div>${n.quotes.map(q => `<div class="qt">“${esc(q.text)}”</div>`).join("")}</div>`;
+  if (n && n.origin === "unstated") h += `<div class="sect">Never said outright: this is what the speaker's points add up to.</div>`;
+  if (it.scheme) h += `<div class="sect"><div class="lbl">Argument type</div>${esc(it.scheme)}</div>`;
+  for (const k of ["walton", "ai"]) {
+    if (!S.show[k]) continue;
+    const ms = (MAP.matches[k] || {})[id] || [];
+    if (ms.length) h += `<div class="sect"><div class="lbl">${k === "walton" ? "Matches the argument type" : "Covers, according to the AI"}</div>` +
+      ms.slice(0, 3).map(m => `<div class="match ${k}">✓ ${esc(k === "walton" ? m.premise : m.requirement)}</div>`).join("") +
+      (ms.length > 3 ? `<div class="match ${k}">and ${ms.length - 3} more</div>` : "") + `</div>`;
+  }
+  const qs = S.show.walton ? (MAP.suggestions.walton || []).filter(s => s.parent === id && s.role === "question" && !S.installed[s.id] && !S.dismissed[s.id]) : [];
+  if (qs.length) h += UI.qs
+    ? `<div class="sect"><div class="lbl">Questions this type of argument raises</div>` + qs.map(s => `<div class="sq">${esc(s.text)} <a data-ask="${s.id}">+ add</a></div>`).join("") + `<a data-act="qs">Hide</a></div>`
+    : `<div class="sect"><a data-act="qs">${qs.length} question${qs.length > 1 ? "s" : ""} this type of argument raises</a></div>`;
+  if (isArg(id)) {
+    const note = S.notes[id];
+    if (UI.note) h += `<div class="sect"><div class="lbl">Your note</div><textarea rows="3" id="notebox">${esc(note || "")}</textarea></div>`;
+    else if (note) h += `<div class="sect"><div class="lbl">Your note</div><div class="notetext">${esc(note)}</div><a data-act="note">Edit</a></div>`;
+    else h += `<div class="sect"><a data-act="note">Add a note</a></div>`;
+    if (it.kind === "user") h += `<div class="sect"><a data-act="remove">Remove this</a></div>`;
+  }
+  return h ? `<div class="side">${h}</div>` : "";
+}
 
-  if (it.kind === "speaker") {
-    const n = N[id];
-    if (S.show.walton && MAP.schemes && MAP.schemes[id]) {
-      h += `<div class="match"><b>Argument type:</b> ${esc(MAP.schemes[id].title)}</div>`;
+// what to ask about the focus
+function framesFor(F) {
+  const it = item(F), n = N[F]; if (!it) return [];
+  if (it.kind === "walton" || it.kind === "ai")
+    return [{ key: "sug", where: "below", center: true, pills: PILLS.suggestion,
+              q: it.kind === "walton" ? "Arguments of this type usually need this as well. Is it missing here?" : "An AI suggests this is also needed. Is it?" }];
+  const gs = groupsOf(F);
+  if (gs.length) return gs.map((g, k) => {
+    const key = vkey(F, k);
+    return { key, group: k, where: "hull", pills: PILLS.group, value: S.verdicts[key], follow: ASK.followNo, add: ASK.addInGroup,
+             q: (k > 0 ? ASK.separate : "") + pick(g.length > 1 ? ASK.together : ASK.single, key)(claimText(it.text)) };
+  });
+  if (n && n.role === "objection")
+    return [{ key: F, where: "below", center: true, q: n.answers.length ? ASK.objAnswered : ASK.objOpen,
+              pills: n.answers.length ? PILLS.objection : PILLS.objectionOpen, value: S.verdicts[F] }];
+  if (n && n.speaker) return [{ key: F, where: "below", center: true, q: pick(ASK.leaf, F), pills: PILLS.leaf, value: S.verdicts[F], follow: ASK.followNeeds, add: ASK.addSupport }];
+  if (it.kind === "user") return [{ key: F, where: "below", center: true, q: "", add: ASK.addUnder }];
+  return [];
+}
+
+// ---------------------------------------------------------------- layout and drawing
+const svg = d3.select("#svg"), cam = d3.select("#cam");
+const zoom = d3.zoom().scaleExtent([0.25, 1.8]).on("zoom", e => cam.attr("transform", e.transform));
+svg.call(zoom).on("dblclick.zoom", null);
+const measurer = document.getElementById("measure");
+function measure(html, width) { measurer.style.width = width + "px"; measurer.innerHTML = html; const el = measurer.firstElementChild; return el ? el.getBoundingClientRect().height : 0; }
+const GAPX = 34, BASEGAP = 60, PAD = 16, SIDEW = 250;
+
+function buildTree() {
+  const F = S.focus, open = new Set(pathTo(F));
+  const make = (id, depth, info) => {
+    const d = Object.assign({ id, children: [] }, info || {});
+    if (depth < 40 && (open.has(id) || S.open[id])) d.children = kids(id).map(k => make(k.id, depth + 1, k));
+    return d;
+  };
+  return d3.hierarchy(make(ROOT, 0), d => d.children.length ? d.children : null);
+}
+
+let first = true;
+function render() {
+  const F = S.focus, root = buildTree(), all = root.descendants();
+  all.forEach(d => { d.h = measure(cardHTML(d.data.id, d.data.id === F), W); });
+  const side = sideHTML(F), sideH = side ? measure(side, SIDEW) : 0;
+  d3.tree().nodeSize([W + GAPX, 1]).separation((a, b) => {
+    if ((a.data.id === F || b.data.id === F) && side) return 1 + (SIDEW + 24) / (W + GAPX);  // room for the notes beside the focus
+    if (a.parent !== b.parent) return 1.3;
+    if (a.parent.data.id === F && a.data.group !== b.data.group) return 1.4;                // room between outlined groups
+    return a.data.group != null && a.data.group === b.data.group ? 1 : 1.15;
+  })(root);
+  const fd = all.find(d => d.data.id === F);
+  const kidsF = fd.children || [];
+
+  // the framing around the focus: one question per group of reasons, on that group's outline
+  const frames = framesFor(F);
+  frames.forEach(f => {
+    if (f.where === "hull") {
+      const xs = kidsF.filter(c => c.data.group === f.group).map(c => c.x);
+      const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+      f.width = Math.max(400, Math.max(...xs) - Math.min(...xs) + W) ; f.x = mid; f.hx0 = mid - (f.width + 2 * PAD) / 2; f.hx1 = mid + (f.width + 2 * PAD) / 2;
+    } else { f.width = W; f.x = fd.x; }
+    f.h = measure(frameHTML(f), f.width);
+  });
+  const hullTop = d3.max(frames.filter(f => f.where === "hull"), f => f.h) || 0;
+  const below = d3.max(frames.filter(f => f.where === "below"), f => f.h) || 0;
+
+  // rows: each depth as tall as its tallest box; the gap under the focus holds its framing
+  const depth = d3.max(all, d => d.depth), top = [0], maxH = [];
+  for (let k = 0; k <= depth; k++) maxH[k] = d3.max(all.filter(d => d.depth === k), d => d.h) || 0;
+  const gapF = hullTop ? hullTop + 30 + BASEGAP : below ? below + 26 + (kidsF.length ? 44 : 0) : BASEGAP;
+  const gap = k => k !== fd.depth ? BASEGAP : Math.max(gapF, sideH - maxH[k] + (hullTop ? hullTop + 52 : 24));
+  for (let k = 1; k <= depth + 1; k++) top[k] = top[k - 1] + maxH[k - 1] + gap(k - 1);
+  all.forEach(d => { d.y = top[d.depth]; });
+  const rowF = top[fd.depth + 1], rowH = maxH[fd.depth + 1] || 0;
+  frames.forEach(f => {
+    if (f.where === "hull") {
+      const members = kidsF.filter(c => c.data.group === f.group);
+      f.hy0 = rowF - f.h - 22; f.hy1 = rowF + d3.max(members, c => c.h) + PAD;
+      f.y = f.hy0 + 12; f.left = f.x - f.width / 2;
+    } else { f.y = fd.y + fd.h + 18; f.left = f.x - f.width / 2; }
+  });
+  const hullOf = {}; frames.forEach(f => { if (f.where === "hull") hullOf[f.group] = f; });
+
+  // faint outlines for groups that work together elsewhere in the tree
+  const hulls = frames.filter(f => f.where === "hull").map(f => ({ key: `${F}#${f.group}`, x0: f.hx0, x1: f.hx1, y0: f.hy0, y1: f.hy1, hot: true }));
+  all.forEach(p => {
+    if (p.data.id === F || !p.children) return;
+    groupsOf(p.data.id).forEach((g, k) => {
+      if (g.length < 2) return;
+      const ms = p.children.filter(c => c.data.group === k); if (ms.length < 2) return;
+      hulls.push({ key: `${p.data.id}#${k}`, x0: d3.min(ms, c => c.x) - W / 2 - 10, x1: d3.max(ms, c => c.x) + W / 2 + 10, y0: ms[0].y - 10, y1: ms[0].y + d3.max(ms, c => c.h) + 10, owner: p.data.id });
+    });
+  });
+
+  // focus, near, dim
+  const kidIds = new Set(kidsF.map(c => c.data.id)), parentF = fd.parent ? fd.parent.data.id : null;
+  const state = id => id === F || kidIds.has(id) ? "" : id === parentF ? "near" : "dim";
+  const old = window.__pos || {};
+  window.__pos = Object.fromEntries(all.map(d => [d.data.id, { x: d.x, y: d.y, h: d.h }]));
+  const T = first ? 0 : 550, ease = d3.easeCubicOut;
+  const from = d => { const p = d.parent && (old[d.parent.data.id] || d.parent); return p ? { x: p.x, y: p.y + (p.h || 0) } : { x: d.x, y: d.y }; };
+
+  d3.select("#hulls").selectAll("rect").data(hulls, h => h.key).join(e => e.append("rect").style("opacity", 0), u => u, x => x.transition().duration(T * .5).style("opacity", 0).remove())
+    .attr("class", h => `hull${h.hot ? " hot" : ""} ${h.hot ? "" : state(h.owner) === "" ? "" : "dim"}`).attr("rx", 18)
+    .transition().duration(T).ease(ease).style("opacity", null).attr("x", h => h.x0).attr("y", h => h.y0).attr("width", h => h.x1 - h.x0).attr("height", h => h.y1 - h.y0);
+
+  // links: into the top of an outlined group, or straight to the box
+  const links = [];
+  const seenGroup = new Set();
+  all.forEach(d => {
+    if (!d.parent) return;
+    const p = d.parent, g = d.data.group, pid = p.data.id, s = { x: p.x, y: p.y + p.h };
+    const hull = g != null ? hulls.find(h => h.key === `${pid}#${g}`) : null;
+    const st = pid === F ? "" : state(d.data.id);
+    if (hull) {
+      if (!seenGroup.has(hull.key)) { seenGroup.add(hull.key); links.push({ key: hull.key, edge: "reason", s, t: { x: (hull.x0 + hull.x1) / 2, y: hull.y0 }, hot: pid === F, st: pid === F ? "" : state(pid) === "" ? "" : "dim" }); }
+      return;
     }
-    if (n.role === "objection") {
-      h += `<div class="box"><p class="prompt">${n.answers.length ? T.objection : T.objectionNoAnswer}</p>${verdictButtons(id, "claim")}</div>`;
-    } else if (hasReasons(id)) {
-      h += `<div class="box"><h3>Does it follow?</h3><p class="muted">${T.stepIntro}</p>`;
-      reasonsOf(id).forEach(g => {
-        h += `<ul class="reasons">${g.map(r => `<li><a href="#" onclick="focus('${r.id}');return false">“${esc(r.text)}”</a></li>`).join("")}</ul>`;
-        h += `<p class="prompt">${T.follows(esc(n.text), g.length > 1)}</p>`;
-      });
-      h += `<p class="prompt">${T.counter}</p>${verdictButtons(id, "claim")}</div>`;
-    } else if (n.speaker && n.role !== "aside" && n.role !== "unplaced") {
-      h += `<div class="box"><p class="prompt">${T.noReasons}</p>${verdictButtons(id, "leaf")}</div>`;
-    }
-    for (const kind of ["walton", "ai"]) {
-      if (!S.show[kind]) continue;
-      for (const m of ((MAP.matches[kind] || {})[id] || [])) {
-        h += kind === "walton"
-          ? `<div class="match">This states a premise of <b>${esc(m.scheme)}</b>: ${esc(m.premise)}</div>`
-          : `<div class="match ai">AI: this covers “${esc(m.requirement)}”</div>`;
-      }
-    }
+    links.push({ key: d.data.id, edge: d.data.edge, s, t: { x: d.x, y: d.y }, hot: pid === F, st });
+  });
+  const curve = (s, t) => { const m = (s.y + t.y) / 2; return `M${s.x},${s.y}C${s.x},${m} ${t.x},${m} ${t.x},${t.y}`; };
+  d3.select("#links").selectAll("path").data(links, l => l.key).join(
+    e => e.append("path").attr("d", l => curve(l.s, l.s)), u => u, x => x.transition().duration(T * .5).style("opacity", 0).remove())
+    .attr("class", l => `link ${l.edge}${l.hot ? " hot" : ""} ${l.st}`)
+    .transition().duration(T).ease(ease).attr("d", l => curve(l.s, l.t));
+
+  // boxes
+  const sel = d3.select("#nodes").selectAll("g.node").data(all, d => d.data.id).join(
+    e => { const g = e.append("g").attr("class", "node").style("opacity", 0).attr("transform", d => { const f = from(d); return `translate(${f.x - W / 2},${f.y})`; });
+           g.append("foreignObject").attr("width", W).style("overflow", "visible"); return g; },
+    u => u, x => x.transition().duration(T * .5).style("opacity", 0).remove());
+  sel.attr("class", d => `node ${state(d.data.id)}`)
+    .transition().duration(T).ease(ease).style("opacity", null).attr("transform", d => `translate(${d.x - W / 2},${d.y})`);
+  sel.select("foreignObject").attr("height", d => d.h + 14).each(function (d) {
+    const html = cardHTML(d.data.id, d.data.id === F);
+    if (this.__html !== html) { this.innerHTML = html; this.__html = html; wireCard(this, d.data.id); }
+  });
+
+  // the framing: questions on the outlines or under the box, notes beside the focus
+  const items = frames.map(f => ({ key: "f|" + F + "|" + f.key, x: f.left, y: f.y, w: f.width, h: f.h, html: frameHTML(f), f }));
+  if (side) items.push({ key: "side|" + F, x: fd.x + W / 2 + 22, y: fd.y + 2, w: SIDEW, h: sideH, html: side });
+  d3.select("#frames").selectAll("foreignObject").data(items, i => i.key).join(
+    e => e.append("foreignObject").style("overflow", "visible").style("opacity", 0).call(s => s.transition().delay(T * .5).duration(350).style("opacity", 1)),
+    u => u, x => x.remove())
+    .attr("x", i => i.x).attr("y", i => i.y).attr("width", i => i.w).attr("height", i => i.h + 6)
+    .each(function (i) { if (this.__html !== i.html) { this.innerHTML = i.html; this.__html = i.html; wireFrame(this, i.f); } });
+
+  // camera: the focus, the level below, and the framing
+  const box = [fd, ...kidsF];
+  let x0 = d3.min(box, d => d.x - W / 2), x1 = d3.max(box, d => d.x + W / 2), y0 = fd.y, y1 = d3.max(box, d => d.y + d.h);
+  items.forEach(i => { x0 = Math.min(x0, i.x); x1 = Math.max(x1, i.x + i.w); y1 = Math.max(y1, i.y + i.h); });
+  hulls.filter(h => h.hot).forEach(h => { x0 = Math.min(x0, h.x0); x1 = Math.max(x1, h.x1); y1 = Math.max(y1, h.y1); });
+  if (fd.parent) y0 -= 40;
+  const vw = innerWidth, vh = innerHeight - 52 - 70, pad = 36;
+  const k = Math.max(0.72, Math.min(1.1, (vw - 2 * pad) / (x1 - x0), (vh - 2 * pad) / (y1 - y0)));
+  const core = [fd, ...kidsF.filter(c => isArg(c.data.id))];
+  let c0 = d3.min(core, d => d.x - W / 2), c1 = d3.max(core, d => d.x + W / 2);
+  hulls.filter(h => h.hot).forEach(h => { c0 = Math.min(c0, h.x0); c1 = Math.max(c1, h.x1); });
+  const cx = k * (x1 - x0) <= vw - 2 * pad ? (x0 + x1) / 2 : k * (c1 - c0) <= vw - 2 * pad ? (c0 + c1) / 2
+    : Math.min(fd.x, c0 + (vw - 2 * pad) / (2 * k));
+  const t = d3.zoomIdentity.translate(vw / 2 - k * cx, 52 + pad + Math.max(0, (vh - 2 * pad - k * (y1 - y0)) / 2) - k * y0).scale(k);
+  (first ? svg : svg.transition().duration(650).ease(d3.easeCubicInOut)).call(zoom.transform, t);
+  first = false;
+
+  crumbs(); walkbar(); speechMarks();
+  if (UI.adding) setTimeout(() => { const ta = document.getElementById("draft"); if (ta && document.activeElement !== ta) { ta.focus(); ta.selectionStart = ta.value.length; } }, T ? 450 : 0);
+  if (UI.note) setTimeout(() => { const ta = document.getElementById("notebox"); if (ta) ta.focus(); }, 60);
+}
+
+// ---------------------------------------------------------------- interaction
+function focusOn(id) {
+  if (!item(id)) return;
+  if (S.focus !== id) { UI.adding = null; UI.draft = ""; UI.note = false; UI.qs = false; }
+  S.focus = id; S.open[id] = true; save(); render();
+}
+function wireCard(fo, id) {
+  const card = fo.querySelector(".card"); if (!card) return;
+  card.addEventListener("click", e => { if (!e.target.closest("[contenteditable]")) focusOn(id); });
+  const ed = card.querySelector("[data-edit]");
+  if (ed) ed.addEventListener("blur", () => { const a = S.added.find(x => x.id === id), t = ed.textContent.trim(); if (a && t && t !== a.text) { a.text = t; save(); render(); } });
+}
+function wireFrame(fo, f) {
+  fo.querySelectorAll("[data-ask]").forEach(a => a.addEventListener("click", () => install(a.dataset.ask)));
+  fo.querySelectorAll("[data-act]").forEach(a => a.addEventListener("click", () => {
+    if (a.dataset.act === "note") { UI.note = true; render(); } else if (a.dataset.act === "qs") { UI.qs = !UI.qs; render(); } else removeAdded(S.focus);
+  }));
+  const nb = fo.querySelector("#notebox");
+  if (nb) {
+    nb.addEventListener("keydown", e => { if (e.key === "Escape") nb.blur(); });
+    nb.addEventListener("blur", () => { const t = nb.value.trim(); if (t) S.notes[S.focus] = t; else delete S.notes[S.focus]; UI.note = false; save(); render(); });
   }
-  if (it.kind === "walton" || it.kind === "ai") {
-    const s = SUG[id];
-    h += `<div class="box"><p class="prompt">${it.kind === "walton" ? T.suggestionWalton(esc(s.scheme)) : T.suggestionAI}</p>
-          <div class="verdicts"><button onclick="install('${id}')">Install into my tree</button><button onclick="dismiss('${id}')">Dismiss</button></div></div>`;
-  }
-  if (it.kind === "user") {
-    h += `<p class="muted">${T.userNode}</p>${verdictButtons(id, "claim")}<div class="verdicts"><button class="small" onclick="removeAdded('${id}')">Delete</button></div>`;
-  }
-  if (it.kind !== "walton" && it.kind !== "ai") {
-    h += `<div class="box"><h3>Add to the tree</h3><p class="prompt">${T.missing}</p>
-          <div class="addrow"><input type="text" id="add-premise" placeholder="A premise that still needs to be true"><button onclick="add('premise')">Add</button></div>
-          <p class="prompt">${T.ask}</p>
-          <div class="addrow"><input type="text" id="add-question" placeholder="A question that should be answered"><button onclick="add('question')">Add</button></div></div>`;
-    h += `<div class="box"><h3>Your notes</h3><textarea id="notes" rows="4" placeholder="Anything you want to remember about this">${esc(S.notes[id] || "")}</textarea></div>`;
-  }
-  el.innerHTML = h;
-  const ta = document.getElementById("notes");
-  if (ta) ta.addEventListener("input", () => { S.notes[id] = ta.value; save(); });
-  for (const k of ["premise", "question"]) {
-    const inp = document.getElementById("add-" + k);
-    if (inp) inp.addEventListener("keydown", e => { if (e.key === "Enter") add(k); });
+  if (!f) return;
+  fo.querySelectorAll(".pill").forEach(b => b.addEventListener("click", () => {
+    const v = b.dataset.v;
+    if (v === "install") return install(S.focus);
+    if (v === "dismiss") { const p = parentOf(S.focus); S.dismissed[S.focus] = true; S.focus = p; save(); return render(); }
+    if (S.verdicts[f.key] === v) delete S.verdicts[f.key]; else S.verdicts[f.key] = v;
+    if (TONE[S.verdicts[f.key]] === "warn" && f.add) UI.adding = f.key;
+    save(); render();
+  }));
+  const add = fo.querySelector("[data-add]");
+  if (add) add.addEventListener("click", () => { UI.adding = UI.adding === f.key ? null : f.key; render(); });
+  const ta = fo.querySelector("#draft");
+  if (ta) {
+    ta.addEventListener("input", () => { UI.draft = ta.value; });
+    ta.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); addDraft(f); }
+      if (e.key === "Escape") { UI.adding = null; UI.draft = ""; render(); }
+    });
+    fo.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("mousedown", e => { e.preventDefault(); UI.kind = b.dataset.kind; render(); }));
   }
 }
-function verdictButtons(id, set) {
-  return `<div class="verdicts">${VERDICTS[set].map(([k, l]) => `<button class="${S.verdicts[id] === k ? "on" : ""}" onclick="verdict('${id}','${k}')">${l}</button>`).join("")}</div>`;
-}
-function verdict(id, v) { S.verdicts[id] = S.verdicts[id] === v ? undefined : v; if (!S.verdicts[id]) delete S.verdicts[id]; save(); draw(false); panel(); }
-function add(type) {
-  const inp = document.getElementById("add-" + type); const text = (inp && inp.value || "").trim(); if (!text) return;
-  const parent = S.focus || mainRoot;
-  S.added.push({ id: newId("u"), type, parent, text });
-  S.expanded[parent] = true; save(); draw(false); panel(); renderOutline();
+function addDraft(f) {
+  const text = UI.draft.trim(); if (!text) return;
+  const a = { id: newId(), type: UI.kind, parent: S.focus, text };
+  if (f.group != null && UI.kind === "premise") a.group = f.group;     // a missing premise joins the group it completes
+  S.added.push(a); UI.draft = ""; UI.adding = null; save(); render();
 }
 function removeAdded(id) {
   const drop = new Set([id]); let grew = true;
   while (grew) { grew = false; for (const a of S.added) if (drop.has(a.parent) && !drop.has(a.id)) { drop.add(a.id); grew = true; } }
-  S.added = S.added.filter(a => !drop.has(a.id));
-  S.focus = parentOf(id) || mainRoot; save(); draw(true); panel(); renderOutline();
+  const p = parentOf(id);
+  S.added = S.added.filter(a => !drop.has(a.id)); S.focus = p || ROOT; save(); render();
 }
-function install(id) {
-  const s = SUG[id];
-  // nested AI suggestions hang under another suggestion: install the chain up to a real node
+function install(sid) {
+  const s = SUG[sid];
   let parent = s.parent;
-  if (SUG[parent] && !S.installed[parent]) install(parent);
-  if (SUG[parent]) parent = S.installed[parent];
-  const nid = newId("u");
-  S.added.push({ id: nid, type: s.role === "question" ? "question" : "premise", parent, text: s.text, from: s.kind });
-  S.installed[id] = nid;
-  // re-hang this suggestion's own suggested children under the installed copy
-  S.focus = nid; S.expanded[parent] = true; save(); draw(true); panel(); renderOutline();
+  if (SUG[parent]) { if (!S.installed[parent]) install(parent); parent = S.installed[parent]; }
+  const id = newId(), a = { id, type: s.role === "question" ? "question" : "premise", parent, text: s.text, from: s.kind };
+  if (a.type === "premise" && groupsOf(parent).length) a.group = 0;      // a missing premise of the main group
+  S.added.push(a); S.installed[sid] = id; if (S.focus === sid || SUG[S.focus]) S.focus = parent; S.open[parent] = true; save(); render();
 }
-function dismiss(id) { S.dismissed[id] = true; S.focus = SUG[id].parent; save(); draw(true); panel(); }
 
-// suggestions nested under an installed suggestion follow it
-const _children = children;
-children = function (id) {
-  const out = _children(id);
-  for (const [sid, nid] of Object.entries(S.installed)) {
-    if (nid !== id) continue;
-    for (const kind of ["walton", "ai"]) {
-      if (!S.show[kind]) continue;
-      (MAP.suggestions[kind] || []).filter(s => s.parent === sid && !S.installed[s.id] && !S.dismissed[s.id])
-        .forEach(s => out.push({ id: s.id, edge: kind }));
-    }
-  }
-  return out;
-};
+// ---------------------------------------------------------------- navigation
+function crumbs() {
+  const p = pathTo(S.focus), short = t => { t = String(t); return t.length > 48 ? t.slice(0, 46) + "…" : t; };
+  document.getElementById("crumbs").innerHTML = p.map((id, i) => `${i ? '<span class="sep">›</span>' : ""}<a data-id="${id}" class="${id === S.focus ? "here" : ""}" title="${esc(item(id).text)}">${esc(short(item(id).text))}</a>`).join("");
+  document.querySelectorAll("#crumbs a").forEach(a => a.addEventListener("click", () => focusOn(a.dataset.id)));
+}
+const ORDER = (() => { const out = [], seen = new Set();
+  (function go(id) { if (seen.has(id) || !N[id]) return; seen.add(id); out.push(id); const n = N[id]; n.groups.forEach(g => g.forEach(go)); n.objections.forEach(go); n.answers.forEach(go); })(ROOT);
+  return out; })();
+function stepIndex() { for (const id of pathTo(S.focus).reverse()) { const i = ORDER.indexOf(id); if (i >= 0) return i; } return 0; }
+function walkbar() {
+  const i = stepIndex(), here = ORDER[i] === S.focus;
+  document.getElementById("w-where").textContent = here ? `Step ${i + 1} of ${ORDER.length}` : "Your own branch";
+  document.getElementById("w-prev").disabled = here && i === 0;
+  document.getElementById("w-next").textContent = here && i === ORDER.length - 1 ? "Done" : "Next";
+}
+document.getElementById("w-next").addEventListener("click", () => {
+  const i = stepIndex(), here = ORDER[i] === S.focus;
+  if (here && i === ORDER.length - 1) { const w = document.getElementById("w-where"); w.textContent = ASK.done; setTimeout(walkbar, 3500); return; }
+  focusOn(ORDER[Math.min(i + 1, ORDER.length - 1)]);
+});
+document.getElementById("w-prev").addEventListener("click", () => { const i = stepIndex(), here = ORDER[i] === S.focus; focusOn(ORDER[here ? Math.max(0, i - 1) : i]); });
 
 // ---------------------------------------------------------------- the speech
-function renderSpeech() {
-  const text = MAP.passage, marks = [];
-  for (const n of Object.values(N)) if (n.span) marks.push({ a: n.span[0], b: n.span[1], id: n.id, role: n.role || "statement" });
+function speechMarks() {
+  const el = document.getElementById("speech"), text = MAP.passage, marks = [];
+  for (const n of Object.values(N)) for (const q of n.quotes || []) if (q.span) marks.push({ a: q.span[0], b: q.span[1], id: n.id, cls: n.role === "objection" ? "objection" : (MAP.unplaced || []).includes(n.id) ? "unplaced" : "" });
+  for (const a of MAP.aside || []) for (const s of a.spans || []) marks.push({ a: s[0], b: s[1], cls: "aside", why: a.why });
   marks.sort((x, y) => x.a - y.a);
   let out = "", pos = 0;
-  for (const m of marks) {
-    if (m.a < pos) continue;
-    out += esc(text.slice(pos, m.a)) + `<mark class="k-${m.role}" data-id="${m.id}">${esc(text.slice(m.a, m.b))}</mark>`;
-    pos = m.b;
-  }
-  out += esc(text.slice(pos));
-  const el = document.getElementById("speech");
-  el.innerHTML = out;
-  el.querySelectorAll("mark").forEach(mk => mk.addEventListener("click", () => focus(mk.dataset.id, true)));
-}
-function highlightSpeech() {
-  document.querySelectorAll("#speech mark").forEach(mk => mk.classList.toggle("focus", mk.dataset.id === S.focus));
-}
-function showInSpeech(id) {
-  showTab("speech");
-  const mk = document.querySelector(`#speech mark[data-id="${id}"]`);
-  if (mk) mk.scrollIntoView({ block: "center", behavior: "smooth" });
+  for (const m of marks) { if (m.a < pos) continue; out += esc(text.slice(pos, m.a)) + `<mark class="${m.cls}${m.id === S.focus ? " here" : ""}" ${m.id ? `data-id="${m.id}"` : ""} title="${esc(m.why || "")}">${esc(text.slice(m.a, m.b))}</mark>`; pos = m.b; }
+  el.innerHTML = out + esc(text.slice(pos));
+  el.querySelectorAll("mark[data-id]").forEach(m => m.addEventListener("click", () => { if (!(MAP.unplaced || []).includes(m.dataset.id)) focusOn(m.dataset.id); }));
+  const loose = (MAP.unplaced || []).map(id => N[id]).filter(Boolean);
+  document.getElementById("loose").innerHTML = loose.length ? `<h4>Not placed in the argument</h4>` + loose.map(n => `<div class="loose">${esc(n.text)}</div>`).join("") : "";
 }
 
-// ---------------------------------------------------------------- outline (navigate branches as text)
-function renderOutline() {
-  const el = document.getElementById("pane-outline");
-  const seen = new Set();
-  function li(id, depth) {
-    if (seen.has(id) || depth > 30) return ""; seen.add(id);
-    const it = item(id);
-    let kids = children(id);
-    if (id.startsWith("g:")) return kids.map(k => li(k.id, depth)).join("");
-    if (!it) return "";
-    const v = S.verdicts[id] ? ` <span class="muted">[${VERDICT_LABEL[S.verdicts[id]]}]</span>` : "";
-    const style = it.kind === "walton" ? "color:var(--walton)" : it.kind === "ai" ? "color:var(--ai)" : it.kind === "user" ? "color:var(--user)" : "";
-    return `<li><a href="#" style="${style}" onclick="focus('${id}',true);return false">${esc(it.text)}</a>${v}` +
-      (kids.length ? `<ul>${kids.map(k => li(k.id, depth + 1)).join("")}</ul>` : "") + `</li>`;
-  }
-  let h = `<p class="muted">The whole tree as a list. Click any line to go to it.</p><ul class="reasons">${MAP.roots.map(r => li(r.id, 0)).join("")}</ul>`;
-  const loose = (MAP.unplaced || []).concat(MAP.aside || []);
-  if (loose.length) h += `<p class="muted">Not part of the argument${MAP.unplaced && MAP.unplaced.length ? " (or not placed)" : ""}:</p><ul class="reasons">${loose.map(id => `<li>${esc(N[id].text)}${N[id].aside_why ? ` <span class="muted">— ${esc(N[id].aside_why)}</span>` : ""}</li>`).join("")}</ul>`;
-  el.innerHTML = h;
+// ---------------------------------------------------------------- bar
+for (const k of ["walton", "ai"]) {
+  const lab = document.getElementById("tg-" + k), box = lab.querySelector("input");
+  const has = (MAP.suggestions[k] || []).length || Object.keys(MAP.matches[k] || {}).length;
+  if (!has) { lab.classList.add("off"); box.disabled = true; lab.title = "Not prepared for this speech"; S.show[k] = false; }
+  box.checked = !!S.show[k];
+  box.addEventListener("change", () => { S.show[k] = box.checked; if (!box.checked && SUG[S.focus] && SUG[S.focus].kind === k) S.focus = parentOf(S.focus); save(); render(); });
 }
-
-// ---------------------------------------------------------------- run-through
-let walk = null;
-function walkOrder() {
-  const order = [], seen = new Set();
-  const queue = MAP.roots.slice().sort((a, b) => (b.main ? 1 : 0) - (a.main ? 1 : 0)).map(r => r.id);
-  while (queue.length) {
-    const id = queue.shift(); if (seen.has(id)) continue; seen.add(id);
-    const n = N[id]; if (!n) continue;
-    order.push(id);
-    n.groups.forEach(g => g.forEach(x => queue.push(x)));
-    n.objections.forEach(o => queue.push(o)); n.answers.forEach(a => queue.push(a));
-  }
-  return order;
-}
-function startWalk() {
-  walk = { order: walkOrder(), i: 0 };
-  S.expanded = {};
-  document.getElementById("walkbar").classList.remove("hidden");
-  stepWalk(0);
-}
-function stepWalk(d) {
-  walk.i = Math.max(0, Math.min(walk.order.length, walk.i + d));
-  if (walk.i >= walk.order.length) { endWalk(true); return; }
-  const id = walk.order[walk.i];
-  document.getElementById("walkpos").textContent = ` · step ${walk.i + 1} of ${walk.order.length}`;
-  focus(id, true);
-}
-function endWalk(done) {
-  document.getElementById("walkbar").classList.add("hidden");
-  walk = null;
-  if (done) { document.getElementById("pane-step").insertAdjacentHTML("afterbegin", `<div class="box"><p class="prompt">${T.walkDone}</p></div>`); fit(); }
-}
-
-// ---------------------------------------------------------------- controls
-function showTab(name) {
-  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.pane === name));
-  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "pane-" + name));
-}
-document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.pane)));
-function updateLegend() {
-  document.querySelector(".lg-walton").classList.toggle("hidden", !S.show.walton);
-  document.querySelector(".lg-ai").classList.toggle("hidden", !S.show.ai);
-}
-for (const kind of ["walton", "ai"]) {
-  const sw = document.getElementById("sw-" + kind);
-  sw.checked = !!S.show[kind];
-  const has = (MAP.suggestions[kind] || []).length || Object.keys(MAP.matches[kind] || {}).length;
-  if (!has) { sw.disabled = true; sw.parentElement.title = "Not prepared for this speech"; sw.parentElement.style.opacity = .5; }
-  sw.addEventListener("change", () => { S.show[kind] = sw.checked; save(); draw(false); panel(); renderOutline(); });
-}
-document.getElementById("btn-walk").addEventListener("click", startWalk);
-document.getElementById("walk-next").addEventListener("click", () => stepWalk(1));
-document.getElementById("walk-prev").addEventListener("click", () => stepWalk(-1));
-document.getElementById("walk-end").addEventListener("click", () => endWalk(false));
-document.getElementById("z-fit").addEventListener("click", fit);
-document.getElementById("z-focus").addEventListener("click", () => centreOn(S.focus || mainRoot));
-document.getElementById("z-expand").addEventListener("click", () => { const walkAll = id => { S.expanded[id] = true; children(id).forEach(k => walkAll(k.id)); }; MAP.roots.forEach(r => walkAll(r.id)); save(); draw(false); fit(); });
-document.getElementById("z-collapse").addEventListener("click", () => { S.expanded = {}; save(); draw(false); fit(); });
-document.getElementById("btn-export").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify({ map: MAP.id, saved: new Date().toISOString(), state: S }, null, 1)], { type: "application/json" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `argtree-${MAP.id}-notes.json`; a.click();
+document.getElementById("btn-speech").addEventListener("click", e => { document.getElementById("drawer").classList.toggle("open"); e.currentTarget.classList.toggle("on"); });
+const menu = document.getElementById("menu");
+document.getElementById("btn-menu").addEventListener("click", e => { e.stopPropagation(); menu.classList.toggle("open"); });
+document.addEventListener("click", e => { if (!menu.contains(e.target)) { menu.classList.remove("open"); document.getElementById("m-reset").textContent = "Start over"; } });
+document.getElementById("m-export").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ map: MAP.id, saved: new Date().toISOString(), work: S }, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `argument-tree-${MAP.id}.json`; a.click(); menu.classList.remove("open");
 });
-document.getElementById("btn-import").addEventListener("click", () => document.getElementById("file-import").click());
-document.getElementById("file-import").addEventListener("change", e => {
+document.getElementById("m-import").addEventListener("click", () => document.getElementById("file").click());
+document.getElementById("file").addEventListener("change", e => {
   const f = e.target.files[0]; if (!f) return;
-  f.text().then(t => { try { const d = JSON.parse(t); Object.assign(S, d.state || {}); save(); draw(true); panel(); renderOutline(); } catch (err) { alert("That file could not be read."); } });
+  f.text().then(t => { try { S = Object.assign(blank(), JSON.parse(t).work || {}); save(); menu.classList.remove("open"); render(); } catch (err) { document.getElementById("m-import").textContent = "That file could not be read"; } });
 });
-svg.on("click", () => {});
-
-// ---------------------------------------------------------------- start
-document.getElementById("title").textContent = "Argument tree";
-document.getElementById("subtitle").textContent = `${MAP.speaker} · ${MAP.id}`;
-if (!S.focus || !item(S.focus)) S.focus = mainRoot;
-renderSpeech(); renderOutline();
-draw(false); panel(); highlightSpeech();
-setTimeout(() => { if (Object.keys(S.expanded).length) fit(); else centreOn(mainRoot); }, 60);
+document.getElementById("m-reset").addEventListener("click", e => {
+  const b = e.currentTarget;
+  if (b.textContent !== "Click again to clear everything") { b.textContent = "Click again to clear everything"; return; }
+  S = blank(); save(); menu.classList.remove("open"); b.textContent = "Start over"; render();
+});
+document.title = "Argument tree · " + MAP.id;
+addEventListener("resize", () => render());
+if (!item(S.focus)) S.focus = ROOT;
+render();
 </script>
 </body>
 </html>

@@ -22,7 +22,7 @@ YOUR JOB, for each step:
    Only list a reason if it really says what the premise says.
 
 Return:
-{"steps": [{"claim": "s3", "scheme": "<id or none>", "bindings": {"W": "<phrase>", "S": "<phrase>"},
-            "premises": [{"i": 1, "stated_by": ["s1"]}, {"i": 2, "stated_by": []}]}]}
+{"steps": [{"claim": "p3", "scheme": "<id or none>", "bindings": {"W": "<phrase>", "S": "<phrase>"},
+            "premises": [{"i": 1, "stated_by": ["p1"]}, {"i": 2, "stated_by": []}]}]}
 
 $feedback

@@ -112,7 +112,7 @@ def steps_of(m: dict) -> list[dict]:
     """Every claim of the speaker's that has reasons, plus each root (a step with no reasons given)."""
     out, roots = [], {r["id"] for r in m["roots"]}
     for nid, n in m["nodes"].items():
-        if n.get("speaker") and (n["groups"] or nid in roots):
+        if n.get("speaker") and n.get("role") not in ("objection", "unplaced") and (n["groups"] or nid in roots):
             out.append({"claim": nid, "text": n["text"], "reasons": [x for g in n["groups"] for x in g]})
     return out
 

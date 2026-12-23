@@ -23,8 +23,13 @@ def add_ai(m: dict, points: list[dict], pdir: Path, agents: dict, retries: int =
     nodes, main = m["nodes"], next((r["id"] for r in m["roots"] if r.get("main")), m["roots"][0]["id"])
     m["suggestions"]["ai"], m["matches"]["ai"] = [], {}
 
-    def stated(item):
-        return [f"s{n}" for n in (item.get("answered_by") or item.get("from") or []) if f"s{n}" in nodes]
+    def stated(item):                                   # the points holding the statements it names
+        out = []
+        for n in item.get("answered_by") or item.get("from") or []:
+            pid = m["statement_node"].get(str(n))
+            if pid and pid not in out:
+                out.append(pid)
+        return out
 
     def walk(owner, anchor):
         for r in owner.get("requirements") or []:
@@ -35,8 +40,7 @@ def add_ai(m: dict, points: list[dict], pdir: Path, agents: dict, retries: int =
                 walk(r, covered[0])
             else:
                 sid = f"ai-{r['id']}"
-                parent = anchor if not anchor.startswith("ai-") else anchor
-                m["suggestions"]["ai"].append({"id": sid, "kind": "ai", "role": "premise", "parent": parent,
+                m["suggestions"]["ai"].append({"id": sid, "kind": "ai", "role": "premise", "parent": anchor,
                                                "text": r["text"], "type": r.get("kind")})
                 walk(r, sid)
 

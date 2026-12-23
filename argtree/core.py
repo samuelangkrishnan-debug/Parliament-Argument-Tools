@@ -1,4 +1,4 @@
-"""Stages 1-3: the speaker's statements, how they fit together, and the map file."""
+"""Stages 1-3: the speaker's statements, grouped into points and fitted together, and the map file."""
 from __future__ import annotations
 
 import json
@@ -43,235 +43,314 @@ def stage1(passage: str, pdir: Path, agents: dict, retries: int = 1) -> dict:
                                        "problems_after_retry": problems, "fixed_by_code": notes}}
 
 
-# ------------------------------------------------------------------ stage 2: links
+# ------------------------------------------------------------------ stage 2: points and how they fit
 
-def _ref(x):
-    """A claim reference: a statement number (int) or an unstated conclusion id ("U1")."""
-    if isinstance(x, bool):
-        return None
-    if isinstance(x, int):
-        return x
-    if isinstance(x, str) and re.fullmatch(r"U\d+", x.strip()):
-        return x.strip()
-    if isinstance(x, str) and x.strip().isdigit():
-        return int(x.strip())
-    return None
+STOP = set("""about above after again against also because been before being below between both could does
+doing down during each even every from further have having here into just like made make many more most much
+must only other ought over same should since some such than that their them then there these they this those
+through under until very want were what when where which while whom will with would your yours ours also
+said says yeah well really going thing things""".split())
 
 
-def check_links(raw: dict, points: list[dict], speaker: str) -> list[str]:
+def stems(text: str) -> set:
+    return {w[:5] for w in re.findall(r"[a-z]+", text.lower()) if len(w) >= 4 and w not in STOP}
+
+
+def faithful(gist: str, source: str) -> tuple[float, list[str]]:
+    """Share of the gist's content words found in the source, and the words that are not."""
+    src = stems(source)
+    words = [w for w in re.findall(r"[A-Za-z]+", gist) if len(w) >= 4 and w.lower() not in STOP]
+    if not words:
+        return 1.0, []
+    new = [w for w in words if w.lower()[:5] not in src]
+    return 1 - len(new) / len(words), new
+
+
+GIST_MIN, UNSTATED_MIN, GIST_WORDS = 0.6, 0.5, 30
+JOINERS = re.compile(r"\b(because|since|therefore|thus|hence)\b|, so\b|\bso that\b", re.I)
+
+
+def _pid(x):
+    return x.strip().upper() if isinstance(x, str) and re.fullmatch(r"\s*[Pp]\d+\s*", x) else None
+
+
+def _nums(xs):
+    out = []
+    for x in xs if isinstance(xs, list) else []:
+        if isinstance(x, bool):
+            continue
+        if isinstance(x, int) or (isinstance(x, str) and x.strip().isdigit()):
+            out.append(int(x))
+    return out
+
+
+def check_structure(raw: dict, statements: list[dict], speaker: str, passage: str) -> list[str]:
     """Everything code can check. Empty list = passes."""
     if not isinstance(raw, dict):
         return ["the answer is not a JSON object"]
-    by_n = {p["n"]: p for p in points}
+    by_n = {p["n"]: p for p in statements}
     own = {n for n, p in by_n.items() if same_name(p["by"], speaker)}
-    problems, placed = [], {}
+    own_text = " ".join(by_n[n]["quote"] for n in own)
+    problems, seen, points = [], {}, {}
 
-    def place(n, role):
+    def take(n, where):
         if n not in by_n:
-            problems.append(f"{role} uses {n!r}, which is not a statement number")
-        elif n in placed:
-            problems.append(f"statement {n} is used twice ({placed[n]} and {role}); use each statement once")
+            problems.append(f"{where} has statement {n!r}, which does not exist")
+        elif n in seen:
+            problems.append(f"statement {n} is in both {seen[n]} and {where}; put each statement in one place")
         else:
-            placed[n] = role
+            seen[n] = where
 
-    roots = raw.get("roots") if isinstance(raw.get("roots"), list) else []
-    if not roots:
-        problems.append('there is no "roots" list, or it is empty')
-    unstated = set()
-    for r in roots:
-        if not isinstance(r, dict):
-            problems.append("a root is not an object")
+    for p in raw.get("points") or []:
+        pid = _pid((p or {}).get("id"))
+        if not pid or pid in points:
+            problems.append(f"point id {p.get('id')!r} is missing, malformed or used twice; use P1, P2, ...")
             continue
-        if r.get("unstated"):
-            rid = _ref(r.get("id"))
-            if not isinstance(rid, str) or not (r.get("text") or "").strip():
-                problems.append('an unstated root needs an id like "U1" and a text')
-            else:
-                unstated.add(rid)
+        ns = _nums(p.get("statements"))
+        gist = (p.get("gist") or "").strip()
+        points[pid] = {"ns": ns, "unstated": bool(p.get("unstated")), "gist": gist}
+        for n in ns:
+            take(n, pid)
+        if not gist:
+            problems.append(f"{pid} has no gist")
+        elif len(gist.split()) > GIST_WORDS:
+            problems.append(f"{pid}'s gist is {len(gist.split())} words; keep it to at most 25")
+        if p.get("unstated"):
+            if ns:
+                problems.append(f"{pid} is marked unstated but has statements; an unstated point has none")
+            ok, new = faithful(gist, own_text)
+            if ok < UNSTATED_MIN:
+                problems.append(f"{pid}'s gist goes beyond what {speaker} said (words not in the passage: "
+                                f"{', '.join(new)}); keep to what their statements point to")
+            continue
+        if not ns:
+            problems.append(f"{pid} has no statements; only the unstated conclusion may have none")
+            continue
+        people = {by_n[n]["by"] for n in ns if n in by_n}
+        if len({x.lower() for x in people}) > 1:
+            problems.append(f"{pid} mixes statements by {' and '.join(sorted(people))}; a point holds one person's statements")
+        ok, new = faithful(gist, own_text if set(ns) <= own else " ".join(by_n[n]["quote"] for n in ns if n in by_n))
+        if ok < GIST_MIN:
+            problems.append(f"{pid}'s gist uses words the speaker did not ({', '.join(new)}); say only what "
+                            f"statements {', '.join(map(str, ns))} say, in their words")
+        if JOINERS.search(gist):
+            problems.append(f"{pid}'s gist joins a claim and its reason (\"{JOINERS.search(gist).group(0).strip()}\"); "
+                            "make the reason its own point")
+    for a in raw.get("aside") or []:
+        for n in _nums((a or {}).get("statements")):
+            take(n, "an aside")
+    missing = [n for n in by_n if n not in seen]
+    if missing:
+        problems.append("these statements are in no point or aside: " + ", ".join(map(str, missing)))
+
+    is_own = lambda pid: pid in points and (points[pid]["unstated"] or (points[pid]["ns"] and set(points[pid]["ns"]) <= own))
+    role = {}
+
+    def give(pid, r):
+        if pid not in points:
+            problems.append(f"{r} names {pid!r}, which is not a point")
+        elif pid in role:
+            problems.append(f"{pid} is both {role[pid]} and {r}; a point has one place in the argument")
         else:
-            n = _ref(r.get("n"))
-            place(n, "a root")
-            if n in by_n and n not in own:
-                problems.append(f"root {n} is not {speaker}'s statement; only {speaker}'s statements can be roots")
-    claims = set(placed) | unstated
+            role[pid] = r
+
+    c = _pid(raw.get("conclusion"))
+    if not c:
+        problems.append('"conclusion" must name one point')
+    else:
+        give(c, "the conclusion")
+        if c in points and not is_own(c):
+            problems.append(f"the conclusion {c} is not {speaker}'s")
+    unstated = [pid for pid, p in points.items() if p["unstated"]]
+    if [u for u in unstated if u != c]:
+        problems.append("only the conclusion may be unstated: " + ", ".join(u for u in unstated if u != c))
     parent = {}
     for s in raw.get("supports") or []:
-        c = _ref((s or {}).get("claim"))
+        claim = _pid((s or {}).get("claim"))
         groups = (s or {}).get("groups")
-        if c is None or (isinstance(c, int) and c not in by_n) or (isinstance(c, str) and c not in unstated):
-            problems.append(f"supports: claim {s.get('claim')!r} is not a statement number or an unstated root id")
+        if claim not in points:
+            problems.append(f"supports: claim {s.get('claim')!r} is not a point")
             continue
         if not isinstance(groups, list) or not groups or not all(isinstance(g, list) and g for g in groups):
-            problems.append(f"supports for claim {c}: groups must be a non-empty list of non-empty lists")
+            problems.append(f"supports for {claim}: groups must be a non-empty list of non-empty lists")
             continue
         for g in groups:
             for x in g:
-                n = _ref(x)
-                place(n, f"a reason for {c}")
-                if n in by_n and n not in own:
-                    problems.append(f"statement {n} is not {speaker}'s; another person's statement can only be an objection")
-                if n is not None:
-                    parent[n] = c
+                pid = _pid(x)
+                give(pid, f"a reason for {claim}")
+                if pid in points and not is_own(pid):
+                    problems.append(f"{pid} is not {speaker}'s; another person's point can only be an objection")
+                if pid:
+                    parent[pid] = claim
     for o in raw.get("objections") or []:
-        n, a = _ref((o or {}).get("n")), _ref((o or {}).get("against"))
-        place(n, "an objection")
-        if a is None or (isinstance(a, int) and a not in by_n) or (isinstance(a, str) and a not in unstated):
-            problems.append(f"objection {n}: 'against' {o.get('against')!r} is not a claim")
-    objections = {_ref(o.get("n")) for o in raw.get("objections") or [] if isinstance(o, dict)}
+        pid, against = _pid((o or {}).get("point")), _pid((o or {}).get("against"))
+        give(pid, "an objection")
+        if against not in points:
+            problems.append(f"objection {pid}: 'against' {o.get('against')!r} is not a point")
+    objections = {_pid((o or {}).get("point")) for o in raw.get("objections") or []}
     for a in raw.get("answers") or []:
-        n, t = _ref((a or {}).get("n")), _ref((a or {}).get("answers"))
-        place(n, "an answer")
-        if n in by_n and n not in own:
-            problems.append(f"answer {n} is not {speaker}'s statement")
-        if t not in objections:
-            problems.append(f"answer {n}: 'answers' {a.get('answers')!r} is not one of the objections")
-    for s in raw.get("aside") or []:
-        place(_ref((s or {}).get("n")), "an aside")
-    missing = [n for n in by_n if n not in placed]
-    if missing:
-        problems.append("these statements are not placed; put each one somewhere (a reason, an objection, an answer "
-                        "or an aside): " + ", ".join(map(str, missing)))
-    for n in parent:                                   # a reason cannot (indirectly) support itself
-        seen, cur = {n}, parent.get(n)
+        pid, target = _pid((a or {}).get("point")), _pid((a or {}).get("answers"))
+        give(pid, "an answer")
+        if pid in points and not is_own(pid):
+            problems.append(f"answer {pid} is not {speaker}'s")
+        if target not in objections:
+            problems.append(f"answer {pid}: 'answers' {a.get('answers')!r} is not an objection")
+    loose = [pid for pid in points if pid not in role]
+    if loose:
+        problems.append("these points have no place: make each the conclusion, a reason, an objection or an "
+                        "answer, or merge it into the point it describes: " + ", ".join(loose))
+    for pid in parent:
+        seen_, cur = {pid}, parent.get(pid)
         while cur is not None:
-            if cur in seen:
-                problems.append(f"statement {n} ends up supporting itself (a loop); every chain must end at a root")
+            if cur in seen_:
+                problems.append(f"{pid} ends up supporting itself (a loop)")
                 break
-            seen.add(cur)
+            seen_.add(cur)
             cur = parent.get(cur)
     return problems
 
 
-def repair_links(raw: dict, points: list[dict], speaker: str) -> tuple[dict, list[str]]:
-    """Keeps what is valid after the retry; anything left over goes to 'unplaced' (shown, never dropped)."""
-    by_n = {p["n"]: p for p in points}
+def repair_structure(raw: dict, statements: list[dict], speaker: str) -> tuple[dict, list[str]]:
+    """After the retry: keep what is valid. Statements left over become single-statement points shown as
+    'not placed' (never dropped); a gist that strays from its statements is replaced by the quotes."""
+    by_n = {p["n"]: p for p in statements}
     own = {n for n, p in by_n.items() if same_name(p["by"], speaker)}
-    notes, placed = [], set()
-    out = {"roots": [], "supports": [], "objections": [], "answers": [], "aside": [], "unplaced": []}
-
-    def take(n, need_own=False):
-        if n not in by_n or n in placed or (need_own and n not in own):
-            return False
-        placed.add(n)
-        return True
-
-    unstated = {}
-    for r in raw.get("roots") or []:
-        if not isinstance(r, dict):
+    own_text = " ".join(by_n[n]["quote"] for n in own)
+    notes, used, points = [], set(), {}
+    raw = raw if isinstance(raw, dict) else {}
+    for p in raw.get("points") or []:
+        pid = _pid((p or {}).get("id"))
+        if not pid or pid in points:
             continue
-        if r.get("unstated") and isinstance(_ref(r.get("id")), str) and (r.get("text") or "").strip():
-            unstated[_ref(r["id"])] = r["text"].strip()
-            out["roots"].append({"id": _ref(r["id"]), "text": r["text"].strip(), "unstated": True, "main": bool(r.get("main"))})
-        elif take(_ref(r.get("n")), need_own=True):
-            out["roots"].append({"n": _ref(r.get("n")), "main": bool(r.get("main"))})
+        gist = (p.get("gist") or "").strip()
+        if p.get("unstated"):
+            if gist:
+                ok, _ = faithful(gist, own_text)
+                points[pid] = {"ns": [], "unstated": True, "gist": gist, "weak": ok < UNSTATED_MIN}
+            continue
+        ns = [n for n in _nums(p.get("statements")) if n in by_n and n not in used]
+        if not ns:
+            continue
+        first = by_n[ns[0]]["by"]
+        ns = [n for n in ns if same_name(by_n[n]["by"], first) or by_n[n]["by"] == first]
+        used.update(ns)
+        source = own_text if set(ns) <= own else " ".join(by_n[n]["quote"] for n in ns)
+        if not gist or faithful(gist, source)[0] < GIST_MIN or len(gist.split()) > GIST_WORDS:
+            notes.append(f"{pid}: gist replaced by the speaker's first statement")
+            gist = by_n[ns[0]]["quote"]
+        points[pid] = {"ns": ns, "unstated": False, "gist": gist}
+    asides = []
+    for a in raw.get("aside") or []:
+        ns = [n for n in _nums((a or {}).get("statements")) if n in by_n and n not in used]
+        used.update(ns)
+        if ns:
+            asides.append({"ns": ns, "why": str(a.get("why") or "").strip()})
+    is_own = lambda pid: points[pid]["unstated"] or set(points[pid]["ns"]) <= own
+    role, out = {}, {"conclusion": None, "supports": [], "objections": [], "answers": []}
+    c = _pid(raw.get("conclusion"))
+    if c in points and is_own(c):
+        out["conclusion"], role[c] = c, "conclusion"
     for s in raw.get("supports") or []:
-        c = _ref((s or {}).get("claim"))
-        if c is None or (isinstance(c, int) and c not in by_n) or (isinstance(c, str) and c not in unstated):
+        claim = _pid((s or {}).get("claim"))
+        if claim not in points:
             continue
         groups = []
         for g in (s or {}).get("groups") or []:
-            kept = [_ref(x) for x in (g if isinstance(g, list) else []) if take(_ref(x), need_own=True)]
+            kept = [_pid(x) for x in (g if isinstance(g, list) else []) if _pid(x) in points and _pid(x) not in role
+                    and is_own(_pid(x)) and _pid(x) != claim]
+            for x in kept:
+                role[x] = "reason"
             if kept:
                 groups.append(kept)
         if groups:
-            out["supports"].append({"claim": c, "groups": groups})
+            out["supports"].append({"claim": claim, "groups": groups})
     for o in raw.get("objections") or []:
-        n, a = _ref((o or {}).get("n")), _ref((o or {}).get("against"))
-        valid_target = (isinstance(a, int) and a in by_n) or (isinstance(a, str) and a in unstated)
-        if valid_target and take(n):
-            out["objections"].append({"n": n, "against": a})
-    objections = {o["n"] for o in out["objections"]}
+        pid, against = _pid((o or {}).get("point")), _pid((o or {}).get("against"))
+        if pid in points and pid not in role and against in points:
+            role[pid] = "objection"
+            out["objections"].append({"point": pid, "against": against})
+    objections = {o["point"] for o in out["objections"]}
     for a in raw.get("answers") or []:
-        n, t = _ref((a or {}).get("n")), _ref((a or {}).get("answers"))
-        if t in objections and take(n, need_own=True):
-            out["answers"].append({"n": n, "answers": t})
-    for s in raw.get("aside") or []:
-        if take(_ref((s or {}).get("n"))):
-            out["aside"].append({"n": _ref(s.get("n")), "why": str(s.get("why") or "").strip()})
-    out["unplaced"] = [n for n in by_n if n not in placed]
-    if out["unplaced"]:
-        notes.append("not placed after the retry: " + ", ".join(map(str, out["unplaced"])))
-    if not out["roots"]:                                # always something to start from
-        first = next((n for n in by_n if n in own and n not in placed), None) or next(iter(own), None)
-        if first is not None:
-            out["roots"].append({"n": first, "main": True})
-            if first in out["unplaced"]:
-                out["unplaced"].remove(first)
-            notes.append(f"no valid root; statement {first} used as the root")
-    if out["roots"] and not any(r.get("main") for r in out["roots"]):
-        out["roots"][0]["main"] = True
-    # a claim that ended up unplaced loses its supports' anchor: reattach those reasons as unplaced
-    claims = {r.get("n", r.get("id")) for r in out["roots"]} | {x for s in out["supports"] for g in s["groups"] for x in g} \
-        | {o["n"] for o in out["objections"]} | {a["n"] for a in out["answers"]}
+        pid, target = _pid((a or {}).get("point")), _pid((a or {}).get("answers"))
+        if pid in points and pid not in role and target in objections and is_own(pid):
+            role[pid] = "answer"
+            out["answers"].append({"point": pid, "answers": target})
+    if not out["conclusion"]:
+        cand = [p for p in points if p not in role and is_own(p)] or [p for p in points if is_own(p)]
+        if cand:
+            out["conclusion"] = cand[0]
+            role.setdefault(cand[0], "conclusion")
+            notes.append(f"no valid conclusion; {cand[0]} used")
+    # claims must reach the conclusion: supports of a claim with no place are kept but flagged
+    placed = set(role)
     for s in list(out["supports"]):
-        if s["claim"] not in claims:
-            out["supports"].remove(s)
-            for g in s["groups"]:
-                out["unplaced"] += g
-            notes.append(f"reasons for {s['claim']} kept as unplaced: their claim is not in the tree")
+        if s["claim"] not in placed:
+            notes.append(f"reasons for {s['claim']} kept, but {s['claim']} has no place")
+    k = max([int(p[1:]) for p in points] + [0])
+    unplaced = []
+    for pid in [p for p in points if p not in role]:
+        unplaced.append(pid)
+    for n in by_n:
+        if n not in used:
+            k += 1
+            points[f"P{k}"] = {"ns": [n], "unstated": False, "gist": by_n[n]["quote"]}
+            unplaced.append(f"P{k}")
+    if unplaced:
+        notes.append("not placed: " + ", ".join(unplaced))
+    out.update(points=points, aside=asides, unplaced=unplaced)
     return out, notes
 
 
-def stage2(passage: str, speaker: str, points: list[dict], pdir: Path, agents: dict, retries: int = 1) -> dict:
-    statements = "\n".join(f'{p["n"]}. [{p["by"]}] "{p["quote"]}"' for p in points)
-    raw, problems, tries = _with_retry(agents["links"], pdir, "a2_links",
-                                       lambda r: check_links(r, points, speaker), retries,
-                                       passage=passage, speaker=speaker, statements=statements)
-    links, notes = repair_links(raw, points, speaker)
-    links["meta"] = {"model": agents["links"].model, "attempts": tries, "problems_after_retry": problems,
-                     "fixed_by_code": notes}
-    return links
+def stage2(passage: str, speaker: str, statements: list[dict], pdir: Path, agents: dict, retries: int = 1) -> dict:
+    listing = "\n".join(f'{p["n"]}. [{p["by"]}] "{p["quote"]}"' for p in statements)
+    raw, problems, tries = _with_retry(agents["structure"], pdir, "a2_structure",
+                                       lambda r: check_structure(r, statements, speaker, passage), retries,
+                                       passage=passage, speaker=speaker, statements=listing)
+    st, notes = repair_structure(raw, statements, speaker)
+    st["meta"] = {"model": agents["structure"].model, "attempts": tries, "problems_after_retry": problems,
+                  "fixed_by_code": notes}
+    return st
 
 
 # ------------------------------------------------------------------ stage 3: the map file
 
-def node_id(ref) -> str:
-    return f"s{ref}" if isinstance(ref, int) else ref.lower()
-
-
-def stage3(item: dict, speaker: str, points: list[dict], links: dict) -> dict:
+def stage3(item: dict, speaker: str, statements: list[dict], st: dict) -> dict:
     passage = item["intervention"]
-    by_n = {p["n"]: p for p in points}
+    by_n = {p["n"]: p for p in statements}
+    nid = lambda pid: pid.lower()
     nodes = {}
-    for p in points:
-        i = passage.find(p["quote"])
-        nodes[node_id(p["n"])] = {"id": node_id(p["n"]), "n": p["n"], "text": p["quote"], "by": p["by"],
-                                  "speaker": same_name(p["by"], speaker), "origin": "speaker",
-                                  "span": [i, i + len(p["quote"])] if i >= 0 else None,
-                                  "groups": [], "objections": [], "answers": []}
-    roots = []
-    for r in links["roots"]:
-        if r.get("unstated"):
-            nid = node_id(r["id"])
-            nodes[nid] = {"id": nid, "text": r["text"], "by": speaker, "speaker": True, "origin": "unstated",
-                          "span": None, "groups": [], "objections": [], "answers": []}
-        else:
-            nid = node_id(r["n"])
-        nodes[nid]["role"] = "conclusion"
-        roots.append({"id": nid, "main": bool(r.get("main"))})
-    for s in links["supports"]:
-        c = node_id(s["claim"])
+    for pid, p in st["points"].items():
+        quotes = []
+        for n in p["ns"]:
+            q = by_n[n]["quote"]
+            i = passage.find(q)
+            quotes.append({"n": n, "text": q, "span": [i, i + len(q)] if i >= 0 else None})
+        by = by_n[p["ns"][0]]["by"] if p["ns"] else speaker
+        nodes[nid(pid)] = {"id": nid(pid), "text": p["gist"], "quotes": quotes, "by": by,
+                           "speaker": same_name(by, speaker), "origin": "unstated" if p["unstated"] else "speaker",
+                           "groups": [], "objections": [], "answers": [], "role": "unplaced"}
+    c = nid(st["conclusion"]) if st["conclusion"] else next(iter(nodes))
+    nodes[c]["role"] = "conclusion"
+    for s in st["supports"]:
         for g in s["groups"]:
-            ids = [node_id(x) for x in g]
-            nodes[c]["groups"].append(ids)
-            for x in ids:
-                nodes[x]["role"] = "reason"
-    for o in links["objections"]:
-        nodes[node_id(o["against"])]["objections"].append(node_id(o["n"]))
-        nodes[node_id(o["n"])]["role"] = "objection"
-    for a in links["answers"]:
-        nodes[node_id(a["answers"])]["answers"].append(node_id(a["n"]))
-        nodes[node_id(a["n"])]["role"] = "answer"
-    for a in links["aside"]:
-        nodes[node_id(a["n"])]["role"] = "aside"
-        nodes[node_id(a["n"])]["aside_why"] = a["why"]
-    for n in links["unplaced"]:
-        nodes[node_id(n)]["role"] = "unplaced"
+            nodes[nid(s["claim"])]["groups"].append([nid(x) for x in g])
+            for x in g:
+                nodes[nid(x)]["role"] = "reason"
+    for o in st["objections"]:
+        nodes[nid(o["against"])]["objections"].append(nid(o["point"]))
+        nodes[nid(o["point"])]["role"] = "objection"
+    for a in st["answers"]:
+        nodes[nid(a["answers"])]["answers"].append(nid(a["point"]))
+        nodes[nid(a["point"])]["role"] = "answer"
+    statement_node = {str(q["n"]): n["id"] for n in nodes.values() for q in n["quotes"]}
+    asides = [{"text": " … ".join(by_n[n]["quote"] for n in a["ns"]), "why": a["why"],
+               "spans": [[passage.find(by_n[n]["quote"]), passage.find(by_n[n]["quote"]) + len(by_n[n]["quote"])]
+                         for n in a["ns"] if passage.find(by_n[n]["quote"]) >= 0]} for a in st["aside"]]
     return {"id": item.get("intervention_id") or "passage", "speaker": speaker, "passage": passage,
-            "roots": roots, "nodes": nodes,
-            "aside": [node_id(a["n"]) for a in links["aside"]], "unplaced": [node_id(n) for n in links["unplaced"]],
+            "roots": [{"id": c, "main": True}], "nodes": nodes, "statement_node": statement_node,
+            "aside": asides, "unplaced": [nid(p) for p in st["unplaced"] if nid(p) != c],
             "suggestions": {"walton": [], "ai": []}, "matches": {"walton": {}, "ai": {}},
-            "meta": {"built": time.strftime("%Y-%m-%d %H:%M:%S"), "links": links.get("meta", {})}}
+            "meta": {"built": time.strftime("%Y-%m-%d %H:%M:%S"), "structure": st.get("meta", {})}}
 
 
 def build_map(item: dict, pdir: Path, agents: dict, walton: bool = True, ai: bool = False, retries: int = 1) -> dict:
@@ -281,8 +360,8 @@ def build_map(item: dict, pdir: Path, agents: dict, walton: bool = True, ai: boo
     passage = item["intervention"]
     speaker = name_of(split_passage(passage)[0])
     s1 = stage1(passage, pdir, agents, retries)
-    links = stage2(passage, speaker, s1["points"], pdir, agents, retries)
-    m = stage3(item, speaker, s1["points"], links)
+    st = stage2(passage, speaker, s1["points"], pdir, agents, retries)
+    m = stage3(item, speaker, s1["points"], st)
     m["meta"]["statements"] = s1["meta"]
     for on, name, step in ((walton, "schemes", lambda: W.add_walton(m, pdir, agents, retries)),
                            (ai, "ai", lambda: AI.add_ai(m, s1["points"], pdir, agents, retries))):
