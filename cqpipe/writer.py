@@ -22,6 +22,7 @@ from .structuring import _with_retry
 
 BENCHMARK = 3
 LABEL = {"dangling end": "NEEDED BUT NOT ARGUED", "not broken down": "STATED BUT NOT SUPPORTED",
+         "stated claim": "STATED CLAIM",
          "unclear term": "UNCLEAR TERM", "unclear conclusion": "UNCLEAR CONCLUSION"}
 
 
@@ -54,7 +55,7 @@ def describe(t: dict) -> str:
         said = f' (said: "{n["said"]}")' if n.get("said") else ""
         lines.append(f'     needed for: "{n["text"]}"{said}')
     if t.get("rules_out"):
-        lines.append(f'     possibility to ask about: "{t["rules_out"]}"')
+        lines.append(f'     what it rules out: "{t["rules_out"]}"')
     if t.get("readings"):
         lines.append(f"     reading 1: {t['readings'][0]}")
         lines.append(f"     reading 2: {t['readings'][1]}")

@@ -1,0 +1,114 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2023.22-913_pet ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: The Question Presented in this case is resolved by the text of the Fifth Amendment, which, unlike any other provision of the Constitution, imposes on the government a --an explicit duty to pay money.
+S1. It's also answered by this Court's decision in First English, which holds that the just compensation remedy is mandatory and that the Fifth Amendment itself furnishes a basis on which a court can award just compensation in an inverse condemnation case.
+S2. And this right of property owners to sue in inverse condemnation to obtain just compensation for an alleged taking is at the heart of modern American takings law.
+S3. It's at the heart of inverse condemnation claims filed against state and local governments nationwide.
+S4. And it's also at the heart of every takings claim filed against the federal government under the Tucker Act.
+S5. The Tucker Act provides no cause of action, no substantive entitlement to a remedy.
+S6. The cause of action, the substantive entitlement to a remedy, in every Tucker Act takings case is the self- executing Fifth Amendment, the same cause of action recognized in First English, the same cause of action pled here.
+S7. To reject that cause of action now is to upend the way lower courts, both state and federal, understand the Takings Clause to work and also to abandon this Court's consistent explanations of that clause not just in First English but in more recent cases like Knick v. Township of Scott.
+S8. And there's no reason to make that kind of drastic change.
+S9. This Court has already recognized that money- mandating legal obligations logically come along with the right to file a lawsuit to enforce those obligations.
+S10. That's true as to statutes, which is what this Court held in Maine Community Health Options.
+S11. It should be at least as true as to the Constitution, and this Court's precedents consistently teach that it is.
+S12. I welcome the Court's questions.
+Questions:
+Q0. (clarence_thomas) In your reply brief, you say that the 19th Century federal courts were faced with a bedrock property right and no way to enforce it directly. Doesn't that seem to be at odds -- the fact that the courts there had to resort to extra- constitutional causes of action, isn't that at odds with your argument now?
+Q1. (neil_gorsuch) Well, that -- that establishes at most, it seems to me, that the Fifth Amendment envisioned some remedial mechanism would be available. And the common law trespass, as you point out, might have been it, or conversion might have been it. It -- it doesn't necessarily mean that there is itself an independent cause of action under the Fifth Amendment.
+Q2. (neil_gorsuch) Why? You've just conceded that the cause of action that -- that the Framers would have understood would have been in trespass.
+Q3. (neil_gorsuch) Well, no. But we're talking about the original meaning, and you're asking us to appeal to the original meaning and say they would have understood there would have been a cause of action. Perhaps, but what would that cause of action look like?
+Q4. (neil_gorsuch) Fair enough. That doesn't necessarily mean there's a federal cause of action. It could mean it happens under state 25 -- common law, right?
+Q5. (neil_gorsuch) I mean, you -- you would admit that a state common law cause of action did and could fully vindicate the Fifth Amendment?
+Q6. (neil_gorsuch) And that that would -- that would be enough. No -- nothing more would be required.
+Q7. (neil_gorsuch) And, in fact, that's how it operated for a long time.
+Q8. (neil_gorsuch) Ah. Okay. I understand that argument. That's not the argument you're -- you're pressing, though.
+Q9. (neil_gorsuch) Well, maybe that's because you -- you -- you -- you allowed this case to be removed, which I -- and -- and, you know, I'm -- I'm surprised you didn't oppose removal on that ground and said there's no federal question that we need to resolve here because it's really a state common law cause of action we're pursuing. That would have been one option. Or maybe in federal court you might have said we want a declaratory judgment, which everyone concedes you can get under the Fifth Amendment, and take pendent jurisdiction over our state common law cause of action, which would adequately vindicate our
+Q10. (neil_gorsuch) Well, but it -- it then pleads state causes of action to do so.
+Q11. (neil_gorsuch) Well, maybe that's another problem you face is it -- if you had an adequate common law --do you dispute that Texas has an adequate common law remedy to -- for -- for your problem?
+Q12. (neil_gorsuch) Is that argument in your brief, that -- that the -- that the common law of Texas or state law has no mechanism to enforce the Fifth Amendment?
+Q13. (neil_gorsuch) If it did, I'd -- that one I'd take seriously, but I didn't see it.
+Q14. (neil_gorsuch) Fair enough. I get all of that now. All right. That's clarifying. But you -- you --the -- the nature of the argument before us isn't that Texas lacks a common law cause of action. It's whether or not Texas has such a thing, we're entitled to another remedy under federal law.
+Q15. (neil_gorsuch) Let --let -- let -- let's suppose we -- it did create a cause of action. Would --would it also waive sovereign immunity? And what would the statute of limitations be?
+Q16. (neil_gorsuch) Ah, they look to state law, don't they, yeah?
+Q17. (amy_coney_barrett) If we don't read First English the way you do --I mean, I think that footnote's pretty difficult to decipher -- do you lose?
+Q18. (sonia_sotomayor) Can I have just a small point of information? Your case was dismissed in federal court. Did you ask for a remand on your claims under the Texas Constitution?
+Q19. (sonia_sotomayor) So you -- you have a pending suit on the state law claim?
+Q20. (sonia_sotomayor) Well, then First English comes in too because First English was about a state court claim and when it started, whether a temporary claim was a taking or not, and we said yes, it's a taking, and so the state court had to pay for that taking. How is it different than First English in that respect?
+Q21. (sonia_sotomayor) Oh, I -- I --I don't disagree with you, but First English is about what the substantive law of Texas is and what Texas has to pay. And so that issue should be resolved even in the district court, correct?
+Q22. (sonia_sotomayor) No, the backstop in the Fifth --yes, it's the Fifth Amendment that provides the substantive law, but not necess arily -- we didn't address whether it provides a cause of action.
+Q23. (sonia_sotomayor) All right. We're -- we're going to -- we're going to go into --
+Q24. (ketanji_brown_jackson) Can I just ask -- I -- I mean, this is similar to what Justice Sotomayor was just getting into. Are you saying that we don't have three separate concepts, right, remedy, and cause of action? I thought those were three different things, and perhaps First English only covered two of them?
+Q25. (ketanji_brown_jackson) I thought it had to do with the forum, that you have a cause of action that is recognized in the judicial forum as opposed to, say, going to the legislature through -- through private bills.
+Q26. (ketanji_brown_jackson) Not --not the history. I guess I'm just trying to understand, is there --does it make sense to think about the Fifth Amendment as providing the right and the remedy but not speaking to where you're going to get that remedy from or what is the enforcement mechanism? That's how I sort of am conceptualizing this, and -- and I think we differ about that, so I'd like to hear your opinion on it.
+Q27. (amy_coney_barrett) Mr. McNamara, can I go back to Justice Sotomayor's question and just ask for a point of clarification? I understood Texas law to provide a cause of action for vitiating the federal Fifth Amendment right. I took your answer to Justice Sotomayor to be saying that Texas courts say -- you were talking about how Texas courts define a taking for purposes of the Texas Constitution. So am I wrong in thinking that Texas allows you to bring a state cause of action for the federal Fifth Amendment claim?
+Q28. (amy_coney_barrett) Okay. Well, let me just --just --it's important for me to be able to understand this procedural point. Does Texas have --provide a state cause of action to vitiate the state takings right from the Texas Constitution?
+Q29. (amy_coney_barrett) Okay. It seems to me then it can't discriminate against the federal claim anyway.
+
+=== CASE SCOTUS_2020.19-863_res ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: The Board of Immigration Appeals adopted the best reading of the INA in concluding that Section 1229(a)'s written notice requirement permits written notice to be provided in two documents: an NTA form and a notice of hearing.
+S1. That conclusion flows directly from the statutory text.
+S2. Section 1229(a)(1)'s operative text specifies both the content and the form of the required notice.
+S3. The content is listed in the subparagraphs of paragraph 1.
+S4. And with respect to form, the statute specifies that it must be in writing and must be served personally or by mail.
+S5. Congress otherwise left the form of the notice up to the government, and there is no dispute here that Petitioner received written notice in that manner conveying all of the relevant information.
+S6. No sound reason exists for precluding the use of a separate document to specify the time and date of an initial hearing.
+S7. The government's rule treats similarly situated aliens similarly.
+S8. If an alien receives all the required notice at the same time as another, it does not matter if the form of that notice is in one document or two.
+S9. It reflects the standard rule of notice provisions, the purpose of which is simply to provide adequate notice.
+S10. Petitioner, by contrast, would treat differently two aliens who receive notice of all the required categories of information at the same time based now on whether it's on one envelope or two.
+S11. That rule is nonsensical, and it is wholly out of step with the result in the design of IIRIRA.
+S12. This Court in Pereira rejected the idea that the form of a notice document labeled "notice to appear" should control, holding instead that the proper focus is on the substance of the information required by statute.
+S13. The Court should do the same here by holding that the statutory text shows the substance of the notice, not its form as one or two documents, controls.
+Questions:
+Q0. (john_g_roberts_jr) Mr. Yang, you can fix this whole problem or at least moot the dispute simply by sending a copy of the notice to appear when you send a notice of when the new hearing date is or when a hearing date is?
+Q1. (john_g_roberts_jr) But why -- why would that -- I'm sure you understand the intricacies more than I do, but whoever is sending out the updated notice to appear or the original notice to appear, you know, just has to attach what they've -- someone has already sent, which is the original notice, notice to appear. Now, if it's the fact that the immigration office has to -- to take the prosecutorial information and staple it together or the other way around, it doesn't seem to me that that should be terribly administratively burdensome.
+Q2. (john_g_roberts_jr) Thank you. Thank you for that information. Do you argue that the error is harmless here or at least will be harmless in many cases?
+Q3. (clarence_thomas) Thank you, Mr. Chief Justice. Mr. Yang, can you give me an example of other places in the U.S. Code or in your practices where you send multiple notices?
+Q4. (clarence_thomas) So, Mr. Yang, the -- I understand the logistical problems, but the -- could you -- are you limited to just sending two or three documents? Could you send seven or eight or nine different documents?
+Q5. (stephen_g_breyer) As far as I understand this, there's a statute and it says that written notice, which means a notice to appear, a notice to appear, shall be sent to the alien, containing a number of things, and one of them is the time and the place of hearing. It seems to me, if you read it, it says send a notice, a notice, not four notices, a notice to appear which contains the following. All right? And if you look at it practically, you say, well, if you -- if you have more than one document with some of this information, people are going to get mixed up. The aliens might get mixed up. On the other hand, it
+Q6. (samuel_a_alito_jr) Mr. Yang, I gather that the decision in this case will be important for a number of cases that arose before Pereira and maybe for some time after that, but what is the importance of a question for cases going forward? Mr. Zimmer says that the government is now providing time and place in the notice to appear. So what is the significance of this case for future cases?
+Q7. (samuel_a_alito_jr) Well, Mr. Zimmer says you have an easy solution. You could just ascertain what is the average time between the serve -- between the service of a notice to appear and the date and the time and place and put that on the notice to appear, and that would invoke the stop-time rule. If it turns out to be inaccurate even 99 percent of the time, that doesn't bother him.
+Q8. (sonia_sotomayor) Well, that's the point. Isn't that the point, though? Wouldn't it -- that's exactly what your adversary's saying.
+Q9. (sonia_sotomayor) They still -- they -- they still have that remedy. But, if you give them that information all at once, they no longer have a defense if they fail to show up at the specified hearing date. That's what your adversary's saying.
+Q10. (sonia_sotomayor) Congress was intending to cut that argument off.
+Q11. (elena_kagan) No, but the definition doesn't have the article "a," but the stop-time rule does have the article "a." In other words, the definition -- the defined phrase is simply "notice to appear," and notice -- and so then you would put in written notice specifying the following. You already have the article "a" in the defined term, the -- in -- in the -- in the operative statute. Then the definition comes after that "a." But, if you read it as a whole, it's a written notice specifying the following.
+Q12. (elena_kagan) It is not. I mean, it -- the -- the quotation marks are only around "notice to appear." That's the --
+Q13. (elena_kagan) Whatever the Petitioner is making, that's the right way to read this definition.
+Q14. (elena_kagan) "Notice to appear" is the thing in quotes. That's what you're substituting written notice specifying the following for.
+Q15. (elena_kagan) -- I mean -- I mean, it seems to me this is perfectly clear. The way you want us to read it, you would say, well, you could -- when the alien is served a -- "a" notice to appear. But, anyway, I -- I -- I think it's pretty clear, Mr. Yang. But I'll -- I'll -- let me -- if you said a notice of appeal, right, do you think that you could -- let -- let's say that there was language that said that the losing party in a lawsuit has to provide written notice appealing a decision within 30 days. If -- and -- and even that, so this is without the parenthetical, and suppose somebody said: Okay, I'm going
+Q16. (neil_gorsuch) The government -- the government, Mr. Yang, doesn't have to argue every -- every possible jot and tittle of -- of a statute. It -- it can -- it -- it has discretion here. It's just interesting to me that it's chosen to exercise it the way it has. Let me ask you this: What if -- what if I had a law clerk and I said in my manual -- in my law clerk manual I want a bench memorandum analyzing the facts, the law, and your proposed disposition, and instead of providing that, my law clerk provided three separate memos, each detailing various views of the facts, four more on the law, and then, I don't 
+Q17. (neil_gorsuch) -- ordinary speaker of the English language think that's a bench memorandum?
+Q18. (neil_gorsuch) Let me ask you this about -- the government has actually mustered the courage to make a Chevron step 2 argument here, which is interesting to me. Why should the government get -- if there's ambiguity here at the end of the day, after we exhaust everything, why should the government presumptively win? What about Saint Cyr and the deportation canon that suggests that ambiguity should be resolved in favor of a presumptively free individual?
+Q19. (neil_gorsuch) Okay. Last -- last -- last question then, from -- arises from that is how much ambiguity do we need to have, in the government's view, before we resort to Chevron step 2? A tie? You know, do you want us to use some adjectives? Grievous?
+Q20. (neil_gorsuch) Irreconcilable? What's the government's view on when Chevron step 2 is triggered?
+Q21. (brett_m_kavanaugh) Good morning, Mr. Yang. I just want to make sure I understand the ramifications here of each side's position. If you were to lose, the IJ, the immigration judge, could still reject cancellation of removal and remove the non-citizen; it would just be discretionary rather than mandatory. Is that correct?
+Q22. (brett_m_kavanaugh) To follow up on something Justice Thomas raised and then Justice Kagan followed up on, and just to make sure I understand your answer on the six or seven notices point, I understood you to say, but correct me if I'm wrong, that the actual operation of the system and the structure of the overall statute operates as a -- a deterrent on the government doing any such thing because it just makes no sense for the government to do that. I think that's what I understood you to say. And I want to make --
+Q23. (brett_m_kavanaugh) I'm sorry. One last thing, Mr. Yang. I think Justice Kagan was suggesting that if your textual argument were right, the quote mark should be around "a notice to appear," not just around "notice to appear." Can you follow up on that?
+Q24. (amy_coney_barrett) Mr. Yang, I want to go back to the difficulty that you described when aliens are detained by border agents. You were talking about this in response to some questions by Justice Thomas. And you said, in that case, you have to issue the NTA immediately, or within 48 hours, but you don't necessarily know at that point where the detention facility will be. So here's my question. I mean, presumably, now you're handling that by, within 48 hours, issuing a notice to appear that has all information except the time and the place of the hearing. Why can't you then, once the alien is put in a detention f
+Q25. (amy_coney_barrett) No, no, no. I'm not saying you rely on the immigration court setting a date. I'm saying that once a non-citizen is put in a detention facility, can't DHS at that point -- you know, Justice Alito talked about issuing notices to appear that maybe have estimated dates. I mean, couldn't you do that at that point?
+Q26. (amy_coney_barrett) Counsel, before my time expires, let me ask you one other question. You said that part of the problem in having the immigration court issue the complete notice to -- to appear that would have the time and date is that the immigration court doesn't like issuing the charges. So part of this seems to derive from the separation between DHS and then having the immigration courts housed within DOJ. But is that just reluctance on the part of the immigration court? Couldn't the immigration court simply include a copy of what you've already sent to the non-citizen, and then on a separate document notic
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

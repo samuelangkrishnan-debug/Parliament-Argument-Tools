@@ -1,0 +1,106 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2020.19-1257_res ===
+Opening:
+S0. Thank you, Mr. Chief Justice, and may it please the Court: The Ninth Circuit applied the correct test to determine that Arizona's policy of entirely disenfranchising voters who cast out-of-precinct ballots and its criminal ban on non-fraudulent ballot collection violates Section 2 of the Voting Rights Act.
+S1. The test is rooted in the plain text of Section 2, clear congressional intent, and this Court's long-standing precedents.
+S2. It has proven workable over many years in vote denial cases in the circuit courts.
+S3. This test has resulted neither in the rejection of all manner of common-sense voting regulations nor in the impermissible consideration of race in the adoption of voting laws.
+S4. Far from it.
+S5. Using this test, courts have done the intensely localized analysis called for by the Act and have struck laws only with clear discriminatory effects.
+S6. Applying the right test, the Ninth Circuit also reached the correct result in this case.
+S7. I welcome your questions.
+Questions:
+Q0. (john_g_roberts_jr) Counsel, I want to touch on an issue that Justice Sotomayor raised with -- with your friend about legislative intent. Let's say that you have 49 legislators who speak and give good reasons for adopting, say, a law against ballot harvesting. They -- they quote the Carter-Baker Commission, 49 of the legislatures don't say anything, legislators don't say anything at all, and two legislators have a clear racial motivation. And the law passes 80 to 20. Was race a motivating factor in that case so that the legislation would be suspect?
+Q1. (john_g_roberts_jr) Well, I thought -- I thought the evidence of racial intent was really quite limited in this case.
+Q2. (john_g_roberts_jr) -- how many -- how many -- how much evidence did you have? Is it -- is there any evidence of other legislators other than Mr. Shooter?
+Q3. (john_g_roberts_jr) Well, with respect to this -- this legislation, the only racial motivation I -- I thought on the record was Mr. Shooter, one of the legislators.
+Q4. (clarence_thomas) Thank you, Mr. Chief Justice. Counsel, the -- again, the legislative intent is interesting, and I don't know how much weight we should put on it, but the -- the Ninth Circuit did put somewhat -- some weight on that. I'm wondering how you would analyze that if, in addition to what was said that was somewhat of a pejorative nature about minorities, if someone said the opposite or something similar or countervailing about whites, and you had both sets of pejoratives in the legislative history, how would you analyze that and how would it change the way you would analyze this case?
+Q5. (clarence_thomas) The -- there have been some questions raised about the RNC roles or participation in this case. If there are doubts about the RNC, if those prevail, should that also undermine your standing in this case too?
+Q6. (stephen_g_breyer) Listen, because I -- I just appreciate your comments. You've listened to the same argument I have here, and it seems to me lots of the parties on both sides are pretty close on the standards. So you take the Title VII or these other title standards. You might have to modify it a little. I think you do have to use the word "significant" harm because you have to out -- you have to some way or other get rid of this happening just by chance. Maybe you'd say it was reasonably foreseeable that minorities would be impacted negatively. And there's room there for, who has the burden of proof of showing
+Q7. (samuel_a_alito_jr) I -- I think what concerns me is that your position is going to make every voting rule vulnerable to attack under Section 2 to the same extent that the out-of-precinct policy is -- was found to -- to violate Section 2 by the Ninth Circuit, because people who are poor and less well educated on balance probably will find it more difficult to comply with just about every voting rule than do people who are more affluent and have had the benefit of more education. Explain to me why that is not so. Will it not be possible to show with respect to just about every voting rule that there is the kind of
+Q8. (samuel_a_alito_jr) No, not -- not whether it has up to this point. This is a new area of litigation. Tell -- explain to me why it will not result in that.
+Q9. (samuel_a_alito_jr) All right. Thank you. My -- my time is up. Thank you.
+Q10. (sonia_sotomayor) Counsel, should there be a different burden between changing a long-established voting requirement and imposing a new one? Let's go back to the two questions -- the two practices at issue here. The out-of-precinct voting is not a new law. It's always been in effect. And so where is that fact considered in the totality of circumstances as you define it? And I have an easier time understanding how the ballot collection is a change in law and one in which the information provided to the legislature and the voters -- a lot of it was racially tinged and false, correct?
+Q11. (sonia_sotomayor) All right. So answer -- tell me how those factors get considered in your -- in your views.
+Q12. (sonia_sotomayor) -- why don't you have the difficulty of that burden with respect to the out-of-precinct voting here? That's been around, working imperfectly, but it's been around for a long time.
+Q13. (sonia_sotomayor) -- what makes your circumstances compelling enough to justify interference?
+Q14. (elena_kagan) Mr. Spiva, you -- you -- you spoke with Justice Breyer about the Stephanopoulos test. I would like to ask you about the old SG test. If -- if you look at the SG brief that was filed in this case, what do you think is right with what the SG said and what do you think is wrong with it?
+Q15. (elena_kagan) And what's -- what's right with it? What don't you disagree with?
+Q16. (neil_gorsuch) Good morning, Mr. Spiva. Did you have a chance to comment on the Solicitor General's causation test? What do you think of that?
+Q17. (neil_gorsuch) Well, the law sometimes uses proximate cause and other times it uses but-for cause. That was a Title VII case. This, obvious Section 2 case. Any -- any thoughts on why a proximate cause test would be inappropriate given the language of the statute?
+Q18. (neil_gorsuch) Well, what evidence you use to -- is one question and what -- what test you apply that evidence against is another. So I'm not sure that that explains it.
+Q19. (neil_gorsuch) What explains the need for a but-for rather than a proximate cause test --
+Q20. (neil_gorsuch) -- as opposed to what evidence you look at?
+Q21. (brett_m_kavanaugh) Good morning, counsel. Section 2's language is elusive in the wake of the Dole compromise, which created murkiness because it was a compromise that generated then overwhelming support in Congress and from President Reagan, but the statute after the Dole compromise, I think you agree, creates something of a gray area between a pure results and pure opportunity. And you look at the totality of the circumstances, several counsel have said, including, I think you said, the Senate factors. One of those factors is, is there a good justification for these rules? And then, on the ballot collection, I'
+Q22. (brett_m_kavanaugh) I mean, out-of-precinct is common in other states, correct, 26 states?
+Q23. (amy_coney_barrett) Mr. Spiva, I want to pick up where you left off with Justice Kavanaugh. You said there were a number of factors in Arizona that caused the out-of-precinct policy to discriminate on the basis of race, including the, you know, the fact that Arizona changes its precincts often. Let's assume that we adopt a but-for standard of causation, as you propose. I want to ask you a question that Judge O'Scannlain raised in his dissent to the Ninth Circuit's en banc decision, which is why isn't it the precinct system itself rather than the policy of discounting votes that causes the disparity? Because, as y
+Q24. (amy_coney_barrett) -- what causes them, as opposed to the ballot collection, where the argument is the inability to vote by relying on a third party actually reduces the opportunity to vote. Here, it's not the -- the discounting of the votes. It's the inability to locate and show up at the right precinct that causes the disparity, correct?
+
+=== CASE SCOTUS_2019.18-6135_res ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: Petitioner asked this Court to define a rule of insanity and to require the states to implement that rule in its criminal justice proceedings.
+S1. But, as this Court indicated in Powell, nearly 50 years ago, nothing would be less fruitful than for this Court to select a rigid rule of constitutional law of insanity.
+S2. And that admonition rings as true today as it did 50 years ago.
+S3. The first thing I'd like to talk about is that it's not deeply rooted.
+S4. The right versus wrong test is a relatively recent vintage.
+S5. The historical basis for it started somewhere around the 1800s; and, therefore, it's not deeply rooted.
+S6. In addition, the states have had historical and traditional discretion to both define the elements of the criminal law, the defenses that are available in those criminal justice proceedings, and the substantive rules at which those defenses and elements are met.
+S7. And consistent with that discretion, the State of Kansas has a holistic approach to the mental illness problem starting at the time the criminal justice proceeding is initiated, throughout the guilt phase, as well as in the punishment phase, and continuing on even with regard to the sentence as it's carried out, whether being in a prison or in a mental hospital.
+S8. These factors confirm that Petitioner has not carried the heavy burden to identify a single rule that is clearly established and required by the fundamental elements of due process.
+S9. And for that reason, we believe that the state supreme court judgment in Kansas should be affirmed.
+S10. And so unless there are additional questions this Court would have, I'd -- I'd like to first turn to the answer of Justice Alito's question, and the answer is the right-and-wrong test has multiple components.
+S11. There is no consistent element or definition of how that's applied in any of the 46 jurisdictions.
+S12. As our brief points out, there are a host of different factions and different ways in which those elements would be met, and we think that, in and of itself, undermines the constitutional floor that Petitioner seeks --
+Questions:
+Q0. (sonia_sotomayor) I -- I understand what you're saying, but I have a problem because, as I understand the mens rea test, it takes away excusing a person who, from the 15 -- 1400s, would have been considered a lunatic, a person who hears voices and the voices tell him or her what to do, and they have no volition to fight back. They -- many of them know they're killing somebody. So intent under your mens rea test is met. They absolutely know they're killing someone; they just have no ability to say no. They -- they don't -- they can't because of their either mental illness -- lunacy, all of the wild beast things,
+Q1. (sonia_sotomayor) But that's not how I read your charge. I mean, when I read the charge here, it doesn't talk -- you're talking the very language that your adversary is suggesting you should adopt.
+Q2. (sonia_sotomayor) But it's not part of the mens rea test. The strict mens rea test now is do you intend to -- do you know what you're doing?
+Q3. (sonia_sotomayor) -- there's not -- yes, you're -- you're adding a volition. But what I'm saying is your -- this test standing alone doesn't do that.
+Q4. (sonia_sotomayor) Well, but that's the point, which is that issue, which is after conviction. What she's been arguing is that since the beginning of time, both under English law and at the time of the founding, all the states then -- and, frankly, until I think the 1970s -- all 50 states didn't make it a subject of sentencing. They made it a reason for why you should be excused from your conduct -- for your conduct. You're saying the same thing with something like duress: I intend to kill someone, but it's because somebody is holding a gun to my head. All 50 states would let you off. But you're now saying it's 
+Q5. (elena_kagan) So, General Crouse, could you assume for a moment that I disagree with you on the reading of the historical record? And just let's say that the historical record actually -- that there's much more evidence than you are suggesting that a defendant had to have a guilty mind, meaning an understanding that what he was doing was immoral, as well as the inability to form specific criminal intent. And if -- if that's the case, if you look at the -- all the cases and say, you know, case after case after case what they're talking about is something more than criminal intent, what they're talking about 
+Q6. (elena_kagan) You know, I guess I -- I understand that there are some variations in the historical record and even in states now, but -- but there are some number of states, a great number, 46 states, 48 states, whatever it is, that go further than you do in terms of saying something more is -- is required than the mere capacity to -- to formulate criminal intent, and that that something more in large measure is some ability to -- to -- to make moral judgments and to distinguish between right and wrong. And, again, let's just assume that -- that that's what the historical record said. I know you don't agree
+Q7. (john_g_roberts_jr) But it seems that by its nature, if the principle is, as Justice Kagan suggests, hypothetically, if it's historically established that you cannot punish people who don't know the difference between right and wrong, that certainly sounds like something that is rooted in the conscience and would be ranked as fundamental.
+Q8. (stephen_g_breyer) You're not going to get it exactly. I mean, it is a -- it is a nightmare trying to figure out exact standards. I agree with that. But my question, which I just hope you would clarify, because it's -- I'm stumbling on it, imagine two defendants. Both defendants, 1 and 2, are certified by whatever board of psychiatrists you want as totally insane. All right? The first defendant shoots and kills Smith. The second defendant shoots and kills Jones. The first defendant thinks that Smith is a dog. The second defendant knows it's a person but thinks the dog told him to do it. Okay? What's the differen
+Q9. (stephen_g_breyer) I -- I -- I know these are words, you see, I want it looking for something in terms of criminal law or legal purpose or human purpose or whatever that would treat the two -- why treat them differently? One answer you've given, you said it's so hard to figure out. I agree it's hard to get a definition. That's going to be true in both cases. You say criminal, corporate criminal liability, and regulatory offenses. I agree with you, you'd have to carve out exceptions and that is not easy to do. Okay? I've got those points. But I'm looking for something different between the two defendants. The dog
+Q10. (stephen_g_breyer) -- what the cases say at this moment. I've read cases, my law clerk has found 40 instances, going back to Bracton, you know, where it seems to be against you, but I'm not interested in that. I'm interested in a practical, pragmatic purpose, in why the law should treat those two cases differently. Same question, I've just now repeated it three times, and I am listening for your answer.
+Q11. (stephen_g_breyer) -- that states -- and you're right, particularly Kansas, do, in fact, treat he's a dog, the dog told me to do it, differently. But my question was why?
+Q12. (elena_kagan) Do you think, General Crouse, that you could also eliminate consideration of the moral understanding at sentencing, in other words, take the Justice Breyer example and the dog told me to do it, would it be unconstitutional if your state did not have a procedure for considering that at sentencing?
+Q13. (elena_kagan) Well, let's put the Eighth Amendment to the side. Let's say that this isn't a capital case. All right? Does a state just have to have a way to consider at sentencing somebody's complete lack of understanding of the morality of his actions?
+Q14. (neil_gorsuch) How about -- how about the mens rea aspect of that? I -- I -- I just want to follow up on Justice Breyer's question as well, and Justice Kagan. If -- would you -- would you accept that at least that is required as a matter of due process, that some inquiry into mens rea is required in these cases? And if so, why? And if not, why?
+Q15. (neil_gorsuch) Why? And how do you reconcile that with our strict liability cases?
+Q16. (neil_gorsuch) So you -- you accept that there is a constitutional minimum floor below which the state -- states cannot proceed with respect to mental capacity and insanity; you just suggest that you've met that standard.
+Q17. (neil_gorsuch) Is that the -- the nub of the argument, then?
+Q18. (sonia_sotomayor) I'm not sure I understand. You accept that states can define strict liability crimes. I don't know if you've answered Justice Gorsuch's --
+Q19. (sonia_sotomayor) -- question which is could -- could you do away with the mens rea defense? Could you simply say we in Kansas believe if you kill someone, regardless of the reasons, if you've done the act, you've committed murder? Period, end of story. No mens rea defense, no nothing.
+Q20. (elena_kagan) -- General Crouse? Could you get rid of other defenses? You know, duress. Could you get rid of the duress defense?
+Q21. (samuel_a_alito_jr) You seem very reticent about answering these questions. Has there ever been -- can you cite any -- any state or any legal system, I'll even just limit it to English-speaking countries, that have ever said that killing another person is a strict liability offense?
+Q22. (brett_m_kavanaugh) On the history that Justice Kagan was asking about, I think your primary answer was that there's been no particular test that is historically rooted. But isn't there a baseline that is historically rooted, above which there have been a variety of tests that have been accepted by the states until, as Justice Sotomayor said, until the end of the 20th century?
+Q23. (brett_m_kavanaugh) Well, since the early 1800s, at least, to the late 20th century in the United States, didn't every state allow some form of a separate insanity defense at the guilt phase?
+Q24. (brett_m_kavanaugh) But all separate -- let me just focus on my question. All -- all the states had something separate from the mens rea approach at the guilt phase through the end of the 20th century; isn't that correct as a matter of historical practice? You can still win the case, as Justice Kagan noted, but just to make sure we're on the same page.
+Q25. (samuel_a_alito_jr) I mean, you're saying all states had a separate insanity defense in 1791?
+Q26. (samuel_a_alito_jr) Some of them handled it through mens rea, did they not?
+Q27. (samuel_a_alito_jr) Does mens rea for murder or for any other criminal defense vary from case to case? Is it not the same in every case regardless of whether the person claims to be mentally ill or not?
+Q28. (samuel_a_alito_jr) So if the mens rea element traditionally incorporated a requirement of moral capability -- of moral culpability, that would apply across the board, would it not? Not just to cases where the person says this is -- I -- I had this lack of capacity due to mental illness, but I have it due to political brainwashing or religious fanaticism or any other reason?
+Q29. (samuel_a_alito_jr) I mean, is that -- was was that the traditional understanding of mens rea?
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

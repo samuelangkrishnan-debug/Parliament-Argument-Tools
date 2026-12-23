@@ -1,0 +1,112 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2020.19-1155_pet ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: Under the plain text of the INA, an alien has the burden of establishing eligibility for asylum and withholding of removal.
+S1. An alien may sometimes meet that burden through his credible testimony but only when, among other things, the testimony is persuasive and outweighs other evidence of record.
+S2. Accordingly, it is now common ground that the absence of an adverse credibility determination does not entitle an alien to a presumption of truth.
+S3. Rather, a reviewing court should consider whether the agency's noncredibility-related reasoning is supported by substantial evidence.
+S4. These now undisputed principles demonstrate that the Ninth Circuit erred.
+S5. In Dai, the agency pointed to ample evidence undermining the persuasiveness of Dai's testimony regarding his family's persecution, including undisputed evidence of his wife's voluntary return to China.
+S6. The Ninth Circuit rejected the agency's reasoning because it concluded that the absence of an adverse credibility determination entitled a reviewing court to disregard some record evidence and to treat the alien's allegations of persecution as fact.
+S7. Similarly, in Alcaraz, the court of appeals expressly relied on the erroneous principle that the absence of an adverse credibility determination permits a presumption of truth, and it applied that presumption to justify ignoring the ample evidence underlying the agency's determination that Alcaraz committed a particularly serious crime when he willfully inflicted corporal injury on the 17-year-old mother of his child.
+S8. The Ninth Circuit therefore subverted the statutory scheme that Congress created.
+S9. Rather than placing the burden on the alien, the court presumed the truth of the alien's testimony, and rather than deferring to the agency's reasonable fact-finding, it supplanted the agency's judgment with its own.
+S10. Accordingly, the court of appeals' decisions cannot stand.
+Questions:
+Q0. (john_g_roberts_jr) Counsel, the -- the -- the BIA has to apply the rebuttable presumption of credibility, right?
+Q1. (john_g_roberts_jr) Okay. So then the court of appeals, in conducting the substantial evidence review, should, it seems to me, do that through the lens of that presumption or take that presumption into account in concluding whether the evidence is substantial. Why -- why isn't that true?
+Q2. (john_g_roberts_jr) Well, then you said explicitly or implicitly. If it's implicitly, I think that raises the Chenery objection that your friends on the other side have stressed quite a bit, and I'd like you to talk about it because, you know, there was one stray cite to Chenery in your opening brief, and then you had I would say the bulk of the argument on the other side in both of the briefs or at least a big chunk of it, and it wasn't cited at all in your reply belief. So I'd like to give you a chance to respond to their Chenery argument, which is that you rely on saying there can be an implicit finding, and y
+Q3. (john_g_roberts_jr) Well, how much of an -- an explanation is required for you to conclude that this was an implicit determination that the alien was not credible? It's --
+Q4. (john_g_roberts_jr) -- it's not enough, I take it, that they just have, oh, here's some credible evidence on the other side and we're going to follow that. Is that enough?
+Q5. (clarence_thomas) Thank you, Mr. Chief Justice. Counsel, would you take a few minutes to walk through the evidence or the findings that you thought in these two cases was either persuasive or undermined the credibility of the Respondents?
+Q6. (clarence_thomas) Judge Trott seems to think that there isn't much difference, it's not worth even making a distinction between credibility and persuasiveness. What do you think of that?
+Q7. (clarence_thomas) Well, it -- it would seem to me that if you saw the crumbs, it would undermine credibility.
+Q8. (clarence_thomas) Well, it would seem as though, if the crumbs were on his -- around his mouth, you would think that that wasn't quite credible, so it seems that the existence of the crumbs could be both, go to credibility and to persuasiveness.
+Q9. (stephen_g_breyer) Well, I -- I -- my question here is -- reflects my concern with the legal mind. The legal mind loves to make distinctions, but sometimes that should be resisted. So we have a simple rule that treats pretty much all agency cases roughly alike -- sometimes there are exceptions -- that what a court of appeals does with a factual matter or some matter like this really is look for substantial evidence, end of matter. So, if, in fact, there's a finding he's credible, then you take that finding and you say is there, with that finding, substantial evidence. And if it's the opposite, you say the opposi
+Q10. (stephen_g_breyer) Doesn't it say, though -- doesn't it say presumption of credibility?
+Q11. (stephen_g_breyer) Well, it may be common ground on all of the parties, but it isn't common ground with me, because I would be quite worried about introducing into administrative law, with thousands of agency decisions, some kind of distinction between credible and truthful. I haven't seen that in administrative law cases, but even were it there, I would be afraid of getting everybody mixed up.
+Q12. (stephen_g_breyer) Well, it depends on what it is. What he says is, my wife told me that she wanted to see her dying mother in China. And now it's credible or not?
+Q13. (stephen_g_breyer) But I don't get the between distinguish -- my point I don't get right now is the distinction between credible and true.
+Q14. (stephen_g_breyer) See, my wife told me her mother was dying in China and that's why she went back, she said. Okay? That's the testimony. And you say it's credible. Now how could it not be true if it's credible?
+Q15. (stephen_g_breyer) -- that testimony means I think the light was red. I saw it as red. And some other people could see it as blue. That depends on the issue in the case. Let's start working this through the court of -- there are millions of issues that can come up with substantial evidence.
+Q16. (stephen_g_breyer) Do you see what's worrying me? I'm worrying about this Court writing some kind of opinion and saying "credible" is different than "true," and before you know it, who knows what will happen.
+Q17. (stephen_g_breyer) So I think we stay to substantial evidence, period, and we get as close to that as we can, reading into it the part -- well, it may be too long to explain in a question, but I've made -- I've made my point.
+Q18. (samuel_a_alito_jr) Well, I think you have an argument. The Ninth Circuit said in both cases, as I read their opinions, that the -- the BIA must explicitly say that the alien's testimony is not credible or else there is a presumption of credibility. I think that's incorrect as to the BIA as a matter of law. But, beyond that, I will be truthful. I -- I found the way that you have briefed this case to be extraordinarily baffling. "Credible" means capable of being believed, worthy of belief. It doesn't mean that the testimony is accurate. A person -- it may turn out that it's inaccurate. But this distinction that yo
+Q19. (samuel_a_alito_jr) Well, if I don't agree with you about that distinction, does that mean you lose these cases?
+Q20. (samuel_a_alito_jr) -- before my time expires, one last question, what should we make of the hospital records? Are they something that we should not consider at all?
+Q21. (sonia_sotomayor) Could you clarify that last point? The medical records were before the IJ, correct?
+Q22. (sonia_sotomayor) Counsel, can I -- I'm going to stop you there because I don't want you eating up my time, okay? I -- I am very confused, and if I'm confused, I -- I think the rest of the world is confused and so are my colleagues to some extent. Evidence can be credible but not adequate to meet a burden. People can say certain things and you can still say, yes, I believe he encountered the police. Yes, I believe they did something to him. But, no, I don't think it rises to the level of persecution. That's a form of a lack of persuasiveness. There are situations in which people can be credible about one aspect
+Q23. (elena_kagan) Ms. Sinzdak, you said that the Board had not relied on credibility reasoning in these cases. That's -- that's your principal submission. And you said instead there were these three pieces of evidence in Dai, there was the probation report on Alcaraz. But, as you listed those pieces of evidence, they all seemed to me to go to credibility. So let's just take the Dai case, and one of the pieces of evidence that you cited was, you know, he started stammering when he talked about his wife's return and he was very hesitant to tell the truth and he looked uncomfortable and like that is classic demean
+Q24. (elena_kagan) If -- if you would just answer the main -- main question, Ms. Sinzdak.
+Q25. (elena_kagan) In -- in the end, Ms. Sinzdak, did the Board believe that Mr. Dai was lying?
+Q26. (elena_kagan) Well, how would the facts not be established if he was telling the truth?
+Q27. (elena_kagan) -- the -- the question in the Dai case is all about whether he got beat up because of his opposition to the, you know, so-called family planning policies of China, and, if he did get beat up for that reason, then he has a well-founded fear of persecution under the regulations. And are you saying that the Board said that he was mistaken as to whether he got beat up?
+Q28. (elena_kagan) I know, but how did the Board reach that determination unless the Board decided that he was lying?
+Q29. (elena_kagan) Well, then that suggests that his other testimony was a lie, was false, and that is inconsistent with a presumption of credibility. There's no extraneous evidence in this case at all. It all relies on whether Dai is telling the truth or not. And there's a presumption that kicks in, and you're saying, well, we -- you're -- you're not grounding your argument on whether that presumption was overturned by the Board. Instead, you're saying that the Board presumed he was credible and then did something else. But there's nothing else to be done in the Dai case.
+
+=== CASE SCOTUS_2022.21-1052_pet ===
+Opening:
+S0. Thank you, Mr. Chief Justice, and may it please the Court: The government lacks the statutory authority to dismiss a False Claims Act case after declining to proceed with the action, and that conclusion follows directly from the Act's plain text, structure, history, and purpose.
+S1. Respondents' contrary view reads the Act's dismissal authority in isolation.
+S2. It makes nonsense of the Act's deliberate structure.
+S3. It renders key clauses superfluous, which Respondents concede.
+S4. And it requires limiting the relator's status and rights where the Act unambiguously says the court may not limit the relator's status and rights.
+S5. When the FCA was enacted in 1863, the government could not intervene at all.
+S6. It was not until -- in 1943 that the government even had the option to take over the case at the outset.
+S7. If Congress truly intended the government to have a global right to dismiss a declined case at any time, this is not remotely how the statute would read.
+S8. Nor can Respondents escape their weak textual position with a plea to constitutional avoidance, especially one requiring an unprecedented holding that an ancient practice predating the founding by centuries is somehow unconstitutional.
+S9. Because the government lacked the power to dismiss, the judgment below should be reversed.
+S10. I welcome the Court's questions.
+Questions:
+Q0. (clarence_thomas) Mr. Geyser, would you spend just a few minutes on the constitutional problems that we -- that could be anticipated from your -- taking your approach on the separation of powers problems that -- suggested in the briefs on the other side?
+Q1. (clarence_thomas) Beyond that, could you point to a constitutional basis for it? The -- the country was quite different then. You -- the Attorney General until the mid-19th century did not -- was not really an institution, was probably part time. So it was different. And I understand that you would like to rely on that history, but I think we need a little bit more. You at least would need a constitutional hook, a statute -- or a textual hook of some sort.
+Q2. (clarence_thomas) And what was the argument there? That was an assignment, though, right?
+Q3. (brett_m_kavanaugh) But things can change, as the other side points out. The discovery could reveal new facts. There could be a new administration that comes in. There could be burdens on the agency that were not apparent at the outset. So to bind the government to its initial decision strikes me as just increasing the Article II concerns that Justice Thomas asked about with the statute. First of all, do you agree that things can change after the first 60 days?
+Q4. (brett_m_kavanaugh) -- related to the -- go ahead, Chief.
+Q5. (john_g_roberts_jr) I -- I was just going to say, however many times it comes up in general, this was a specific case in which the government makes a strong argument that the facts did change and changed dramatically. The United States jumped in when they -- when the extent of the burden in terms of the documents they would have to review became clear and when also the -- at least some questionable conduct of your client with respect to discovery came to light.
+Q6. (elena_kagan) But the government was also concerned about privilege, wasn't it?
+Q7. (sonia_sotomayor) But didn't they also think that there was not substance to the claim, that there were real problems with the claim?
+Q8. (elena_kagan) Well, Mr. Geyser, I'm -- I'm sure there are two sides to this question, but why isn't -- why shouldn't it be -- you know, it's -- it's the government's action. Why shouldn't the government have the ability to say things have changed, we think the merits are less strong, we think the discovery burdens are greater than we initially did, and -- and so we want to essentially reverse our prior decision?
+Q9. (ketanji_brown_jackson) But I think that actually cuts against you because you suggest that the government -- or that Congress channeled the government's authority to the initial stage, and I'm wondering how you can say that given the history. It seems as though the history of the statute is pretty clear that Congress only amended it to allow for later intervention because it was concerned that the government didn't have an opportunity to intervene after the initial period. So this is sort of in line with my colleagues suggesting that they wanted the government to be able to come back in and take over the case if thi
+Q10. (ketanji_brown_jackson) I'm sorry, so what's the purpose of the intervention then if they can't then take over the action and -- and proceed?
+Q11. (amy_coney_barrett) But, Mr. Geyser, specifically, Justice Jackson's point is the same question that I have. I guess I'm not sure what the government then is doing there. If you let the government in and you're saying -- you -- you responded to Justice Jackson by saying, well, the government can then be a full litigant. Well, litigants can move to dismiss, so what can the government do?
+Q12. (amy_coney_barrett) But they're kind of the same claim here.
+Q13. (brett_m_kavanaugh) But the -- the -- the text of the dismissal provision is the key, right, (c)(2)(A), and that provision is straightforward. It's unqualified. The government may dismiss the action notwithstanding the objections of the person initiating the action if the person's been notified and there's a hearing. Just full stop.
+Q14. (brett_m_kavanaugh) But in -- I -- just on its own, and that's the provision that refers to dismissal, it doesn't qualify it in any way other than the notice and hearing. It doesn't say you have to meet the standards of the federal rules. It's -- and it reflects the backdrop, again of, as Justice Thomas alluded to, of the Article II concern that would exist if the government's power to control prosecution of a case or pursuit of a civil action were somehow removed from the government's power.
+Q15. (brett_m_kavanaugh) So why shouldn't we read the statute, given the Article II concern, read that provision for what it says?
+Q16. (elena_kagan) -- doesn't the intervention kick you back to where the government proceeds with the action under (1) and then (2)(A)?
+Q17. (ketanji_brown_jackson) But why isn't that part of the statute better read to reflect the point that I made earlier, which is that Congress was concerned that if the government was conducting this action, the -- the relator wouldn't have any role, so it's not so much saying that the relator is not subject to the government's determination when it is proceeding with the action but that the relator still gets notice, still gets to make his argument before the court as to why the case should not be dismissed, but it doesn't work in the way that you've suggested?
+Q18. (ketanji_brown_jackson) -- what do you with 2 -- well, with 4? Sorry, with 4. So here's a situation in which the government has determined -- or it says whether or not the government proceeds with the action, the government can make a showing about the person initiating the action's interference with the government's investigation. So we have a world in which Congress has envisioned that the government is still going to have some control and, you know, limit the other person's right to conduct discovery or whatever else, even though they haven't intervened in that situation. So how is that consistent with your theory
+Q19. (brett_m_kavanaugh) Now the -- on the (c)(4), the "whether or not" as I read it means, if it hasn't been dismissed, there are two tracks the case could be going down. The government could be in control or the relator could be in control. And what (c)(4) is making clear, as I read it, whether or not the government proceeds with the action, whether the government's in control or the relator is in control, the government can still come in either way and say the discovery is interfering with the government investigation or prosecution. To me, that's -- doesn't detract at all from the straightforward language of (c)(2
+Q20. (brett_m_kavanaugh) -- slow down a minute for me. On (c)(1), you said the last clause of (c)(1) would be redundant?
+Q21. (brett_m_kavanaugh) But I -- I guess you could call it redundant. You could also call it just making crystal clear that even if the government takes over the action, the relator's still a party. But just to be clear, that "subject to" clause, let's just make crystal clear, if it's dismissed, you're gone. Like you can't continue it if it's dismissed. That's what I read the "subject to" to -- to kind of underscore so there would be no confusion about that.
+Q22. (elena_kagan) So, Mr. Geyser, your arguments are better for the government's first argument. But, if you go to the government's backup argument and say that they can only dismiss once they're -- they've intervened, even if that intervention follows an initial declining of the opportunity, then most of your arguments fall away. On that theory, you know, it makes perfect sense to, well, the intervention kicks you back to (1), which gets you into (2)(A).
+Q23. (elena_kagan) Well, it says the court shouldn't limit the status and rights. That's a different thing.
+Q24. (samuel_a_alito_jr) Mr. Geyser, perhaps you've said everything that you have to say on this point, but just to be clear, what do you think -- if the government intervenes belatedly, what do you think it can do that would not constitute a limitation of the debtor's status and rights?
+Q25. (neil_gorsuch) Mr. Geyser, let -- let -- let's -- I just want to give you an opportunity to discuss the standard. Suppose we disagree with you and we think the government can intervene at this stage and seek to dismiss the case. There's a hearing that's called for under (c)(2)(A). What's that supposed to look like in your view?
+Q26. (neil_gorsuch) I've actually been to one of those. (Laughter.)
+Q27. (neil_gorsuch) But I'd agree with you it's exceedingly rare.
+Q28. (neil_gorsuch) So -- so -- so what -- what is the standard? Is it -- do we borrow from 41? Your -- your -- your kind of net -- net benefit -- cost/benefit analysis argument, I don't know where that comes from. Help me out.
+Q29. (brett_m_kavanaugh) You're -- you're requiring the government to prove to a court that it has some basis for dismissing the government's own case. That's -- I mean, that's -- the -- the Article II starting point of all this seems in great tension with your answer of how the government should be held to the -- the proof. The government controls the litigation. That's part of Article II.
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

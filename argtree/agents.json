@@ -1,0 +1,7 @@
+{
+  "_comment": "Models for argtree. Small models where the job is mechanical; Pro only for stage 5 (the old regression). thinking: low | medium | high.",
+  "points":     {"provider": "gemini", "model": "gemini-3.1-flash-lite", "thinking": "low",    "prompt": "s1a_points.md"},
+  "links":      {"provider": "gemini", "model": "gemini-3.1-flash-lite", "thinking": "medium", "prompt": "links.md"},
+  "schemes":    {"provider": "gemini", "model": "gemini-3.1-flash-lite", "thinking": "medium", "prompt": "schemes.md"},
+  "regression": {"provider": "gemini", "model": "gemini-3.1-pro-preview", "thinking": "high",  "prompt": "s1b_regression_v1.md"}
+}

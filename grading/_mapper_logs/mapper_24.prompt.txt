@@ -1,0 +1,128 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2020.19-546_res ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court.
+S1. Through the text of the FTCA, Congress provides two independent and easily administrable rules that control the application of the judgment bar.
+S2. First, the judgment bar does not apply to claims brought together in a single action.
+S3. As Will and Simmons explained, the text of Section 2676 imports common law res judicata.
+S4. In the history of American law, res judicata has never been applied to claims brought together in a single action.
+S5. Section 2676's requirement of the judgment in an action, not a judgment on a claim, demonstrates that Congress did not intend a judgment bar to depart from that common law history.
+S6. Second, the judgment bar does not apply to claims dismissed for lack of jurisdiction.
+S7. Because Section 1346 restricts FTCA jurisdiction to actions on claims that satisfy six elements, the dismissal of an FTCA claim under Rule 12(b)(6) does not trigger the judgment bar.
+S8. As Meyer explained, a claim does not come within the FTCA's jurisdiction unless a plaintiff has alleged facts sufficient to state a cause of action under the statute.
+S9. Thus, a court's holding that a plaintiff has failed to state a claim under the FTCA is not the judgment in an action under Section 1346; it is a holding that the court lacks jurisdiction to enter such a judgment.
+S10. Both the same claims rule and the jurisdictional rule honor the language Congress enacted in the FTCA.
+S11. Both present simple, predictable standards that courts and parties can follow, and neither results in duplicative litigation.
+S12. Under either rule, the judgment bar does not apply to this case.
+S13. This Court should affirm the decision below and allow King to pursue his meritorious constitutional claims in this action, which is the one and only lawsuit King has ever filed.
+S14. I welcome this Court's questions.
+Questions:
+Q0. (john_g_roberts_jr) Well, I guess I don't really understand. I think, under your view, a -- a -- a favorable decision for the government would never satisfy the elements of the judgment bar because of the lack of jurisdiction. What -- what am I missing in that?
+Q1. (clarence_thomas) Thank you, Mr. Chief Justice. Counsel, why should we even consider your argument that the judgment bar doesn't apply when the claims are brought together?
+Q2. (clarence_thomas) Well, I have one unrelated question, brief question. Should it matter in deciding this case that Bivens was -- didn't exist at the time the judgment bar was enacted?
+Q3. (stephen_g_breyer) Well, if we did reach this other question, what is your -- what will you say to what your opposing colleague said? Look, he said, if you read 1346(b)(1), if you read -- it says the judgment in any action shall constitute a complete bar. Now, to any government claimant -- against the employee of the government, that's the point of this statute. Go sue the United States; don't sue the employee. But, if you're right, what you could do as a plaintiff is you sue under the statute against the government, you win, and then you go sue against the employee, the very thing that the statute was passed to
+Q4. (stephen_g_breyer) No, you bring the same action. What you do is you have a couple of defendants.
+Q5. (stephen_g_breyer) Well, that's my problem, the disposition of one against the other. So you win against the employer, the government, and then you go sue the employee. Well, I think, if there was one thing this statute was passed to stop, it was that. It was that the United States should take the liability and the employee wouldn't.
+Q6. (stephen_g_breyer) Look, take my point. I'm not interested in exactly how you do it.
+Q7. (stephen_g_breyer) But if you can get -- Claim 1, we sue the government, give us some money. Claim 2, employee, you're involved in this lawsuit too, give us some money. Okay? Now that's what I'm worried that your argument here would lead to. And from what you said so far, you say that's just what it would lead to, and that's a good thing.
+Q8. (stephen_g_breyer) No, not duplicative. He said extra damages, for example.
+Q9. (stephen_g_breyer) Okay. Then your answer is he's right, you could do this, and you're saying Congress did not want to stop all the recoveries against the employee?
+Q10. (samuel_a_alito_jr) If a district court rejects a claim under the FTCA for failure to proof -- failure of proof, does the judgment bar apply to that, or is that a jurisdictional determination?
+Q11. (samuel_a_alito_jr) Well, that wasn't my question. How about if you answer the question I actually asked?
+Q12. (samuel_a_alito_jr) The case would have to proceed beyond trial. What does that mean?
+Q13. (samuel_a_alito_jr) Why are the elements of the FTCA satisfied up to the -- not satisfied up to 12(b)(6) but are satisfied after that point?
+Q14. (samuel_a_alito_jr) Why was the decision here in essence a 12(b)(6) decision?
+Q15. (samuel_a_alito_jr) What is the breakout of the circuits on the question that you would like us to decide?
+Q16. (samuel_a_alito_jr) In light of those -- what is it -- six circuits that have decided the issue the other way, do you still think the question is so clear that we should decide it even though it was not the question that we were asked to decide in this case?
+Q17. (sonia_sotomayor) Counsel, I want to separate out the two arguments, the jurisdictional argument, which was the government's -- which was the Sixth Circuit's conclusion and the basis of the -- most of the government's argument. Your alternative argument, I call, the same case argument. Can you -- Justice Kavanaugh asked this question earlier, and I posed the same one. Given that it is one circuit against others, has there been sufficient percolation before the court below, the Sixth Circuit, for us to jump in and decide this question now?
+Q18. (sonia_sotomayor) As a matter of policy, why should we do that? Meaning it's up to us to decide whether to take a -- to address a ground not decided upon by the court below.
+Q19. (sonia_sotomayor) Counsel, I -- I do have some practical difficulties with the government's position on the same action, meaning that what the government is encouraging plaintiffs to do is to file their Bivens claims first, win or lose, then file their FTCA claims, and -- and hope that they've won and that we don't put a bar in like the one that Justice Kagan referred to earlier. That seems somewhat time-confuse -- consuming. It also makes a difference whether a district court decides whether it's going to decide the Bivens claims first and just say, I don't need to decide the FTCA claims, or try both claims to
+Q20. (sonia_sotomayor) And that's the answer to Justice Breyer, isn't it, that Congress in both -- in both -- in both the FTCA and in Westfall have agreed that Bivens claims can and should be brought, correct?
+Q21. (sonia_sotomayor) Unless there's been a bar of a judgment previously?
+Q22. (elena_kagan) Yes, Mr. Jaicomo, just to continue in this same vein, I mean, what the government is saying about this provision, you know, makes sense in a way. I mean, the government is saying this reflects a broad remedial compromise. Plaintiffs can sue the United States, but, in exchange for that, they give up certain remedies against federal employees, and that that's the way we should read the provision. And you can well imagine how Congress might have thought that that would be a good thing to do. So why shouldn't we read the provision that way?
+Q23. (elena_kagan) And if you were just to look at the -- at the language of the provision, what would you say about the language of the provision with respect to this question?
+Q24. (elena_kagan) If I understood Mr. Huston's argument, it was that, you know, you might think that we're taking the word "action" and making it mean "claim" and, in fact, you might think that the two words are different, but, in fact, they're not, because Mr. Huston said an action is just a demand for relief in court, you know, when this statute was written. So why isn't that true?
+Q25. (neil_gorsuch) Good morning, counsel. I -- I'd like to just return to the -- I guess your alternative argument in the same action simultaneously pending position. What do we do about the fact that your client chose not to pursue his FTCA claim on appeal? And so the judgment there would seem to be in an action and it's final. There doesn't appear to be any simultaneously pending action under the FTCA at this point.
+Q26. (neil_gorsuch) So -- so we go back to the question whether "any" means any, any judgment in an action, which seems to contemplate the possibility of multiple judgments.
+Q27. (neil_gorsuch) What -- what about the "any action by the claimant" language?
+Q28. (neil_gorsuch) I -- I guess what I'm trying to get at is we have "the" judgment in an action under the FTCA, and that would seem to bar any other action like Bivens later.
+Q29. (neil_gorsuch) And your way around that is to say that they're simultaneously pending, but "the" judgment under the FTCA seems to be final in this case.
+
+=== CASE SCOTUS_2023.23-5572_res ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: On January 6th, 2021, a violent mob stormed the United States Capitol and disrupted the peaceful transition of power.
+S1. Many crimes occurred that day, but in plain English, the fundamental wrong committed by many of the rioters, including Petitioner, was a deliberate attempt to stop the joint session of Congress from certifying the results of the election.
+S2. That is, they obstructed Congress's work in that proceeding.
+S3. The government accordingly charged Petitioner with violating Section 1512(c)(2), an obstruction offense that directly reads onto his conduct.
+S4. The case as it comes to this Court presents a straightforward question of statutory interpretation: Did Petitioner obstruct, influence, or impede the joint session of Congress?
+S5. The answer is equally straightforward.
+S6. Yes, he obstructed that official proceeding.
+S7. The terms of the statute unambiguously encompass his conduct.
+S8. Petitioner doesn't really argue that his actions fall outside the plain meaning of what it is to obstruct.
+S9. Instead, he asks this Court to impose an atextual limit on the actus reus.
+S10. In his view, because Section 1512(c)(1) covers tampering with documents and other physical evidence, the separate prohibition in Section 1512(c)(2) should be limited to acts of evidence impairment.
+S11. But that limit has no basis in the text or tools of construction.
+S12. His reading hinges on the word "otherwise," but that word means in a different manner, not in the same manner.
+S13. And the two prohibitions in Section 1512(c)(2) aren't unified items on a list where you could apply associated words canons.
+S14. They're separate provisions.
+S15. They have their own sets of verbs and their own nouns.
+S16. They each independently prohibit attempts, which would be duplication that makes no sense on Petitioner's reading.
+S17. And Congress included a distinct mental state requirement in (c)(1) that it chose not to repeat in (c)(2).
+S18. Section 1512(c)(2) by its terms is not limited to evidence impairment.
+S19. Instead, it's a classic catchall.
+S20. (c)(1) covers specified acts that obstruct an official proceeding, and (c)(2) covers all other acts that obstruct an official proceeding in a different manner.
+S21. The Court should say so and allow this case to proceed to trial.
+S22. I welcome the Court's questions.
+Questions:
+Q0. (clarence_thomas) General, there have been many violent protests that have interfered with proceedings. Has the government applied this provision to other protests in the past, and has this been the government's position throughout the lifespan of this statute?
+Q1. (clarence_thomas) Have you -- so have you -- have you enforced it in that manner?
+Q2. (clarence_thomas) So what role does (c)(1) play in your analysis?
+Q3. (clarence_thomas) Well, I mean, in the way you're reading it, (c)(1) -- (c)(2) almost exists in isolation, certainly not affected by (c)(1).
+Q4. (john_g_roberts_jr) But it explained how to apply the doctrine of ejusdem generis, and it -- what it said is you had specific terms, a more general catchall, if you will, term at the end, and it said that the general phrase is controlled and defined by reference to the terms that precede it. The "otherwise" phrase is more general, and the terms that precede it are "alters, destroys, mutilates, or conceals a record and document." And applying the doctrine as was set forth in that opinion, the specific terms "alters, destroy, and mutilate" carry forward into (2), and the terms "record, document, or other object" ca
+Q5. (john_g_roberts_jr) --so I could put out exactly what --and -- and the "otherwise" means in other ways. It alters, destroys, and mutilates record, document, or other objects that impede the investigation and otherwise, in other ways, accomplishes the same result.
+Q6. (john_g_roberts_jr) Well, they're just applying the same doctrine to different aspects of it. And I think you do that as -- as well. What are the common elements? Alters, destroy, and mutilates a record or document. You have the first few, what you're doing, and what you're doing it to. And you -- and you apply both of those in -- as it said in Bissonnette, controlling and defining the term that follows so that it should involve something that's capable of alteration, destruction, and mutilation and with respect to a record or a document. That -- that's how you -- that's why --
+Q7. (john_g_roberts_jr) -- when you -- when you apply that doctrine, again, as we did on Friday, it -- it responds to some of the concer ns that have been raised about how broad (c)(2) is. You can't just tack it on and say look at it as if it's standing alone because it's not.
+Q8. (neil_gorsuch) -- if that's -- if that's -- if that's the case, what work does "otherwise" do on your theory? Because I think I -- I might, as I'm hearing you, think that "whoever corruptly obstructs, influences, or impedes any official proceeding or attempts to do so" stands alone. And the "otherwise" -- I'm not hearing what work it does. Can you explain to me what work it does on your view?
+Q9. (neil_gorsuch) Beyond that -- beyond that, beyond saying, okay, (c)(1) does some things and the whole rest of the universe of obstructing, impeding, or --or influencing is conducted by (c)(2). Is that a fair summary of your view?
+Q10. (neil_gorsuch) Y eah, I understand that. I -- I -- I --
+Q11. (neil_gorsuch) If I might, so -- so what --what does that mean for the breadth of this statute? Would a sit -in that disrupts a trial or access to a federal courthouse qualify? Would a heckler in today's audience qualify, or at the state of the union address? Would pulling a fire alarm before a vote qualify for 20 years in federal prison?
+Q12. (neil_gorsuch) -- my -- my outbursts require the Court to -- to reconvene after -- after the proceeding has been brought back into line, or the -- the pulling of the fire alarm, the vote has to be rescheduled, or the protest outside of a courthouse makes it inaccessible for a period of time. Are those all federal felonies subject to 20 years in prison?
+Q13. (neil_gorsuch) -- I can -- I think -- I think I've shown --
+Q14. (neil_gorsuch) Yeah, they were trying to stop the proceeding.
+Q15. (neil_gorsuch) -- that actually obstructs and impedes an --an official proceeding for an indefinite period would not be covered?
+Q16. (neil_gorsuch) Oh, no, they -- I -- I'm --
+Q17. (samuel_a_alito_jr) General, let me give you a -- a specific example which picks up but provides a little bit more detail with respect to one of the -- the examples that Justice Gorsuch provided. So we've had a number of protests in the courtroom. Let's say that today, while you're arguing or Mr. Green is arguing, five people get up, one after the other, and they shout either "Keep the January 6th insurrectionists in jail" or "Free the January 6th patriots." And as a result of this, our police officers have to remove them forcibly from the courtroom and let's say we have to delay -- it delays the proceeding for f
+Q18. (samuel_a_alito_jr) Well, it doesn't say -- I'm sorry. (c)(2) does not refer just to obstruct. It says "obstructs, influences, or impedes." Impedes is something less than -- 55 obstructs.
+Q19. (samuel_a_alito_jr) You're -- you're preaching the plain meaning interpretation of this provision. The -- the plain meaning of "impede" in Webster's is "to interfere with or get in the way of the progress of, to hold up." In the OED, it is "to retard in progress or action by putting obstacles in the way." So it doesn't require obstruction. It requires the causing of delay.
+Q20. (samuel_a_alito_jr) So, again, why wouldn't that fall within -- now you can say, well, we're not going to prosecute that. And, indeed, for all the protests that have occurred in this Court, the Justice Department has not charged any serious offenses, and I don't think any one of those protestors has been sentenced to even one day in prison. But why isn't that a violation of 512 -- of 1512(c)(2)?
+Q21. (samuel_a_alito_jr) Well, that's not a corrupt intent? They --they --it's wrongful. Do you think it's not wrongful to --
+Q22. (samuel_a_alito_jr) Yes indeed, absolutely. What happened on January 6th was very, very serious, and I'm not equating this with that. But we nee d to find out what -- what are the outer reaches of this statute under your interpretation. Let me give you another example. Yesterday protestors blocked the Golden Gate Bridge in San Francisco and disrupted traffic in San Francisco. What if something similar to that happened all around the Capitol so that members -- all the bridges from Virginia were blocked, and members from Virginia who needed to appear at a hearing couldn't get there or were delayed in getting there?
+Q23. (samuel_a_alito_jr) -- why would it not satisfy the proceeding? Let's say they want to get to the Capitol to vote.
+Q24. (samuel_a_alito_jr) They want to get to the Capitol --
+Q25. (samuel_a_alito_jr) One more example. An attorney is sanctioned under Rule 11 of the Federal Rules of Civil Procedure by filing pleadings, written motions, or other papers for the purpose of causing unnecessary delay or needlessly increasing the cost of litigation. And in a particular case, the judge imposes article -- Rule 11 sanctions and says, this caused a lot of trouble. I can tell you it -- it --it cost at least five work days with -- for me personally, all of t his unnecessary paper, and it delayed the progress of this litigation, so I'm imposing Rule 11 sanctions. Why doesn't that fall within your interpr
+Q26. (samuel_a_alito_jr) It falls within -- but it falls --
+Q27. (elena_kagan) What kind of evidence do you typically present in these January 6th cases to prove the "corruptly" element?
+Q28. (elena_kagan) So how do you make that decision? How do you decide which defendants get charged under this statute as opposed to not?
+Q29. (ketanji_brown_jackson) -- can I ask you, would the -- would the government necessarily lose in the sense that they would not be able to bring charges against some of the people that you have described with Justice Kagan if we looked at (c)(2) as being more limited, perhaps not all the way, to evidence, but related to conduct that prevents or obstructs an official proceeding insofar as it is directed to preventing access to information or documents or records or things that the official proceeding would use? I --I explored with Mr. Green, and as -- as did Justice Barrett, the idea that, to the extent that there were 
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

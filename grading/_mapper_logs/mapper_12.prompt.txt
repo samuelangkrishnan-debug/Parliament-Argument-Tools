@@ -1,0 +1,102 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2019.18-1584_res ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: I want to go directly to the question of whether there's an easy out in this case by saying it's 600 feet under the ground, so it doesn't count.
+S1. I'll call the Court's attention to 1248(a), which specifically says that rights of ways are to be granted by the Secretary of the Interior in this case for anything, "rights-of-ways upon, over, under, across, or along any components" of the Appalachian Trail.
+S2. So "under" counts, as Justice Kagan pointed out, the Mineral Leasing Act itself talks about who has jurisdiction over the surface lands.
+S3. Obviously the pipeline is going to go under those lands, but it's the one who administers the surface of the lands.
+S4. And we know that the Park Service administer these lands because Congress made that very clear in the three interlocking statutes at issue here.
+S5. The Trails Act in 1968 says, without any equivocation, the Appalachian Trail shall be administered by the Secretary of the Interior who has delegated that to the Park Service.
+S6. The General Authorities Act two years later said all areas administered by the Park Service, without limitation, are part of one National Park System.
+S7. If it's administered by the Park Service, it is an area of land or water.
+S8. Whether it's a historic building, whether it's a monument, whether it's a parkway, or whether it's a trail, it is -- if it's administered, it counts as an area of land, which the Court in the Sturgeon case pointed out it's up to Congress to decide how broadly to use the term "land" in a statute.
+S9. And, finally, the Mineral Leasing Act makes it absolutely clear that it extends the rights for oil and gas pipelines to all federal lands, except lands in the National Park System.
+Questions:
+Q0. (john_g_roberts_jr) -- if you have an easement over land, is there anything unusual about that that someone, a separation, in other words, before traversing over the land and recognition that the land itself belongs to somebody else?
+Q1. (john_g_roberts_jr) No, no, I know, I'm not talking -- I'm speaking --
+Q2. (john_g_roberts_jr) I'm thinking more, there seems to be a debate on some metaphysical level about whether you can have a trail, whether you can have land under it, or interests in land that are different. I just -- it doesn't strike me as that unusual a concept that there are property rights that are distinct from rights in the land. But that still -- I mean, if I give somebody an easement to walk across my backyard to get somewhere, I -- I don't think that I'm giving up the land. It's still my land.
+Q3. (samuel_a_alito_jr) When the -- when the trail crosses private land, what property rights do you think the Park Service has with respect to those private lands?
+Q4. (samuel_a_alito_jr) Well, I don't think that answers my question. Do they have any property rights over the private land?
+Q5. (samuel_a_alito_jr) Can the Trail Act take any property rights away from private landowners, other than the -- essentially an easement?
+Q6. (samuel_a_alito_jr) If you have only an easement over private land, do you have anything more over land that is administered by the Forest Service?
+Q7. (elena_kagan) Once the trail is the trail, who regulates its use and who takes care of it?
+Q8. (elena_kagan) And -- and -- and what -- what actually is the case here? Suppose there were a regulation that said there shall be no snowmobiling on the trail. Where would that regulation come from?
+Q9. (sonia_sotomayor) -- let's go back to -- let's go back to what the other side argued was the nightmare of this case. I'm not sure you have quite answered Justice Alito and getting to what you're asking -- answering to Justice Kagan. It runs through cities, the trail. It runs through downtown Selma. I think we were told in downtown somewhere else. Can the -- does the Park Service, can it regulate the use of that area? Can it put, at -- at a halt, everything that happens in downtown Selma?
+Q10. (neil_gorsuch) So is downtown Selma an in-holding in the Park Service?
+Q11. (neil_gorsuch) Is downtown Selma an in-holding on the Park Service in your theory of the case?
+Q12. (neil_gorsuch) There is. We know that to be true.
+Q13. (stephen_g_breyer) Just take the same question and apply it to one of these kinds of trails.
+Q14. (stephen_g_breyer) I mean, maybe it's not Selma. Maybe it's Hanover, New Hampshire, exactly the same question.
+Q15. (stephen_g_breyer) Kansas City. Is there like a barrier across -- I mean, that's what's a little bit tough on your side. The statutes, you know, it's like ping pong, you know, they have this, you have that. But the thing that I -- is worrying me the most is just what was asked. So all you have to do is take the same question, okay, you got it?
+Q16. (stephen_g_breyer) Not the sidewalks. What happened is this is a -- a national -- a state park, and under the ground are some Native American remains, you know, and they would like to have access to those. It isn't going to affect the trail and so forth, and they don't want to ask anybody. They just want to do it. All right? So -- so what now?
+Q17. (stephen_g_breyer) As far as the statute is concerned, can they do it? We get a Park Service that doesn't like X. They don't want to do it. Can they do it? I mean, and it's underground. In other words --
+Q18. (stephen_g_breyer) No, no. What it is, it's more like an easement. If you see it more like an easement, more like an easement, or covering the surface, then, of course, if it goes across private land or it goes across a state park or goes across a city, then the state or the city or the -- whatever it is, has a right to use their land as they wish. If it's part going down into the earth a thousand feet or to the center of the earth, I don't know where these things go, but if that's the case, maybe they can do it, but only if the Park Service agrees. See, is that -- that's --
+Q19. (neil_gorsuch) Well, I -- I think that's right. I mean, I think -- the easement is very easy to understand how this would work, but if it's -- property actually belongs to the Park Service, is in the Park Service system, then I think Justice Breyer has an interesting point. And, relatedly, I'm -- I'm having -- I'm struggling with understanding how -- what the answer to this question is: Congress, when it -- when it set out who's going to administer these trails, said that the Park Service gets to administer the ones in the east, where the Forest Service owns the land, and the Forest Service gets to administe
+Q20. (neil_gorsuch) I -- I -- I knew you were going to say that. (Laughter.)
+Q21. (brett_m_kavanaugh) What about the -- excuse me. What about the argument that there's -- you have textual arguments, the other side has textual arguments, but your position has significant consequences to it, enormous consequences. And Congress did not use language in this Act like it did in the Rivers Act passed on the same day. And the argument goes, you would expect to see clear language like that to generate the significant consequences that your position has.
+Q22. (samuel_a_alito_jr) Is there any reason why the Secretary of the Interior had to delegate this to the Park Service?
+Q23. (samuel_a_alito_jr) So if Congress really wanted to bring about the result that you think the statutes commands, why wouldn't it leave that option? Why wouldn't it require that it be administered by the Park Service, rather than by the Secretary of the Interior?
+Q24. (neil_gorsuch) But the Secretary of the Interior could have done so?
+Q25. (neil_gorsuch) And why isn't that a strike against your interpretation? Because if Congress had wanted to ensure that these trails were left undisturbed, it could have simply made that assignment directly.
+Q26. (stephen_g_breyer) So do you -- is this right that you think that -- think of Yosemite. I think that belongs to the federal government, and I think it belongs to the federal government down to the center of the earth. I mean, I don't know how far you go down when you have property. Maybe you go to the center of the earth. Is your position that that's true of all the trails too?
+Q27. (stephen_g_breyer) And if -- that's -- that's really what I'm -- yeah, okay. Go ahead, answer.
+Q28. (john_g_roberts_jr) -- really does -- it really does erect a impermeable barrier to any pipeline from the area where the natural gas, those resources are located and to the area east of it where there's more of a need for them?
+Q29. (john_g_roberts_jr) I guess maybe -- maybe I'm not entirely incorrect, but that seems to suggest if it is not the Appalachian Trail land that runs through private property or were preexisting, that to the extent it is, I'll call, regular Appalachian Trail land, it does operate as a barrier?
+
+=== CASE SCOTUS_2020.19-511_pet ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: The TCPA defines an Automatic Telephone Dialing System as equipment with the capacity to store or produce telephone numbers to be called, using a random or sequential number generator, and to dial such number.
+S1. The statute prohibits calls using an ATDS to emergency and cellular lines but not to residential lines.
+S2. Under well-established rules of grammar and statutory construction, the entire phrase "telephone numbers to be called, using a random or sequential number generator" applies to both disjunctive verbs, "store" or "produce." The contrary reading covers any device that can store and dial numbers even without the use of a random or sequential number generator.
+S3. That reading creates a statute of impossible breadth and a fundamental mismatch between the ATDS definition and the targeted ATDS prohibitions.
+S4. Under ordinary rules of grammar, a restrictive modifier that follows two disjunctive verbs modifies both, not just the second one.
+S5. Three features of the statutory text here reinforce that conclusion.
+S6. First, the punctuation.
+S7. The modified phrase here is set off by a comma, which indicates that the phrase modifies both verbs.
+S8. Second, the shared direct object.
+S9. The direct object that follows "produce," "telephone numbers to be called," concededly applies equally to "store" as well as "produce." Having some but not all of the text that follows "produce" refer back to "store" requires a significant judicial rewrite.
+S10. Third, the scope of the ATDS prohibitions.
+S11. They do not prevent ATDS calls to the residential landlines used by most Americans in 1991.
+S12. Instead, they target only the specialized lines -- emergency, cellular, and multiple business lines -- that were distinctly vulnerable to random and sequential dialing.
+S13. That limited scope makes sense as a targeted response to the problems of random or sequential dialing.
+S14. But, if Congress were really aiming at annoying calls from devices that could store and dial numbers, its failure to protect the home front would be inexplicable.
+Questions:
+Q0. (john_g_roberts_jr) Mr. Clement, your friend on the other side says that we ought to look to the sense of the passage and not to rules of -- of syntax. I know you have a dispute about what the sense of the passage is. But, as a general matter, he's right, isn't he? I mean, the drafters here weren't following the rule of reddendo singula singulis or diagramming these sentences, so why -- why should we focus on -- on syntax to the extent that I think both parties do?
+Q1. (john_g_roberts_jr) Well, it's clear that they didn't have in mind the modern ills, as -- as you say, and the modern ills, at least according to your friend, would lead to a disaster if his interpretation weren't -- weren't adopted. Is that something we should consider at all?
+Q2. (clarence_thomas) The -- the -- when you -- when we talk about a number generator under the TCPA, are we talking about a device as a number generator or a process? It would seem that perhaps it would -- makes more sense it would be a device, but what's your thought on that?
+Q3. (stephen_g_breyer) Well, my only question from your answer to -- was in light of your answer to the Chief Justice. I think you say in your brief, and it seems right to me, that if we take your friend's -- your opponent's definition, then it would be unlawful for a person to use a cell phone, yes, that stores numbers, like an emergency hospital number, to make a call for -- to the emergency line of the hospital. Now that's -- that -- I think you say something like that. Is that right?
+Q4. (stephen_g_breyer) And are you really telling the Chief Justice that's irrelevant?
+Q5. (stephen_g_breyer) Wouldn't you say it's fairly important? I mean, if it produces a very peculiar or weird result, it does have something to do with interpretation, doesn't it?
+Q6. (stephen_g_breyer) -- I'm making a general point that both consequences and purposes and text are all relevant, and in this case, you have a pretty strong claim in my opinion -- and I'll ask your -- your colleague, your friend -- you have a pretty strong case on the consequences and purposes.
+Q7. (stephen_g_breyer) -- realize you think that. I -- I realize it. Thank you.
+Q8. (samuel_a_alito_jr) Sorry. Mr. Clement, the statutory phrase that we have to interpret in this case has a structure that is fairly common. It lists two activities, "storing or producing telephone numbers," followed by a modifying phrase, "using a random or sequential number generator." People make statements like that all the time, and, you know what, those who hear them or read them understand what they mean without looking at treatises on grammar syntax, usage, or interpretation. And the way they do that is to ask, what makes sense? I can give you lots of examples, but I have very little time for questioning, s
+Q9. (sonia_sotomayor) Mr. Clement, with your parade of horribles that, if read the way the other side wants, it would cover devices, too many devices, I'm wondering if the issue is less with Respondents' interpretation and more so with the TCPA being outdated. When the Act was passed nearly 30 years ago, smartphones didn't even exist. Even today, it still references pagers, the TCPA. But you are right to note that today almost all phones have the ability to store and dial telephone numbers. If what Congress wanted to do was stop a call that was automatic and that's what it accomplished, wouldn't it be its job, not 
+Q10. (elena_kagan) Mr. Clement, I'd like to give you a hypothetical along the lines that Justice Alito was talking about. So here is the sentence: It is illegal to stab or shoot another person using a firearm. And what I want to know is, would I be covered if I stabbed somebody with a knife?
+Q11. (elena_kagan) And, quickly, Mr. Clement, could you comment on the surplusage problem that your reading creates?
+Q12. (neil_gorsuch) Good morning, Mr. Clement. You -- you pressed what Judge Barrett in her opinion on -- for the Seventh Circuit called the first potential reading. But the problem that it generates, as everybody's recognized, so to speak, is that it's awkward to speak of -- of equipment storing anything using a random number generator. That's what Justice Alito and Justice Kagan have pointed out. One potential response to that might be that what -- what Judge Barrett called the fourth potential reading, which is to say that the phrase "using a random or sequential number generator" modifies the object rather th
+Q13. (brett_m_kavanaugh) Thank you, Chief Justice. Good morning, Mr. Clement. I want to touch on what you talked about what Congress was getting at in 1991 and just make sure I understand the structure of the statute. Your point about calls to the home, only artificial or prerecorded calls to the home were prohibited, why didn't Congress also prohibit live calls, live telemarketing calls, to the home do you think?
+Q14. (brett_m_kavanaugh) Okay. And then, when you get to the other category of calls we're talking about, to the specialized numbers, Congress again prohibits the artificial or prerecorded voice calls but then also prohibits calls which would, presumably, be live caller calls using an ATS -- an ATS -- ATDS. What was, in your view, Congress getting at with those calls? Am I right in thinking those are live caller calls that would necessarily be covered by the ATDS prohibition?
+Q15. (brett_m_kavanaugh) -- the artificial or prerecorded calls to those lines would have been already prohibited, though, so the ATDS must be getting -- and I don't know which way this cuts; I'm just trying to understand it -- would have been -- using that, an ATDS, for a live caller call would have been the only thing separately covered?
+Q16. (amy_coney_barrett) So you think it would have some utility -- I mean, I -- I guess what I'm getting at here is I'm wondering whether, in an abundance of caution, you can imagine why Congress wouldn't want any call that was placed for emergency purposes or a call that was placed with express consent to give rise to liability. However, I mean, it -- it may not be that there's very wide applicability for either one of those exceptions, including the one for emergency services, which I think would deprive the objection of some of its force, that your interpretation renders the prior consent of not great utility.
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

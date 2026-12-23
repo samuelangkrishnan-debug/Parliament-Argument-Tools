@@ -1,0 +1,121 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2023.23-14_pet ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: The Ninth Circuit holds that Rule 704(b) prohibits only explicit opinions that the "particular defendant had the state of mind required to convict." The government appears unwilling to endorse that full test.
+S1. It seems to agree, contrary to Ninth Circuit precedent, that Rule 704(b) forbids an expert from testifying that people in the defendant's position always have the requisite mens rea.
+S2. Such testimony never explicitly mentions the defendant, of course, but as the government seems to recognize, it is clearly in the rules of --in the words of Rule 704(b) an opinion about whether the defendant had the requisite state of mind.
+S3. In other words, it establishes a class of individuals, including the defendant, and it assigns a mens rea to that class.
+S4. Agent Flood's testimony here was no different.
+S5. He testified that in "most circumstances," people like the defendant know they have drugs in the car when they cross the border.
+S6. The only difference between that testimony and absolute class-wide testimony is that he posited that people like the defendant usually, instead of always, have the requisite mens r ea.
+S7. But any such distinction is immaterial.
+S8. Imagine an expert took the stand and said: I believe the defendant in this case probably or maybe 80 percent of the time -- or maybe there's an 80 percent likelihood had the requisite mens rea.
+S9. Obviously, Rule 704(b) would prohibit that testimony.
+S10. And the testimony here is exactly the same.
+S11. It expresses an opinion, a probabilistic opinion instead of an absolute opinion, but an opinion about whether the defendant had the requisite -- requisite mens rea.
+S12. So that leaves the government's final objection, that Rule 704(b) should not be construed to prohibit what the government calls inferentially relevant testimony.
+S13. And we agree with that proposition.
+S14. The rule that I'm advocating today has been employed by the F ifth Circuit for over 20 years, and it makes clear that modus operandi evidence, for example, things like drug traffic organizations use couriers to transport drugs across the bord er, that they -- that drugs are extremely valuable, are perfectly legitimate.
+S15. The rule in the Fifth Circuit is that testimony from which a jury might infer mens rea is perfectly permissible, but testimony that assigns a mens rea to the defendant or people in her class is not okay.
+S16. And that's what Agent Flood did here, and for that reason, we'd ask the Court to reverse.
+Questions:
+Q0. (clarence_thomas) Mr. Fisher, you put quite a bit of weight -- of -- of weight in your argument on the preposition -- on "about." And that was a stylistic change, certainly non-substantive. Do we normally put that much emphasis or that much weight on sty listic changes to statutes?
+Q1. (clarence_thomas) Okay. So, even with that, it says "about defendant." It doesn't say "about" someone else. So you're saying that even if it's indirect, it's about this defendant?
+Q2. (clarence_thomas) Well, I thought the argument there was that if you say "all defendants," all people in this class do this, then it obviously would include the defendant.
+Q3. (john_g_roberts_jr) I was just going to ask, but the defense counsel would, of course, know that this witness is going to testify, right?
+Q4. (john_g_roberts_jr) And could make appropriate inquiries about the nature of his testimony before. And so, after he has testified, he could presumably stand up and ask the expert, Mr. Expert, are you saying that in every case, someone knows that the drugs are in the car? He, presumably, woul d say no. And are you saying -- are you stating an opinion about whether this individual had -- knew she had drugs in the car? He would have to say no, right? So I don't understand --I mean, obviously, you would like a case in which this was a very rare occurrence, but all he's saying is that it's not. It's whatever he wants 
+Q5. (john_g_roberts_jr) I --I certainly don't have experience in -- in trials, but -- but I don't know that -- could he really say there's an 80 percent chance that this individual had drugs? I think he would have to say more generally that 80 percent of the people that I've studied or whatever have drugs. I don't know that he can ascribe -- maybe he shouldn't be able to ascribe a number to this individual.
+Q6. (john_g_roberts_jr) Because there may well be situations where -- and, again, the defense counsel can bring them up -- why this person would not be like the typical individual that the expert --
+Q7. (samuel_a_alito_jr) -- Mr. Fisher, your -- the -- the Ninth Circuit's rule is clear. Your rule, to my mind, is unclear. I still don't understand it. If you don't think that anything from which the jury could infer mens rea is barred by 704, then I don't know where you draw the line.
+Q8. (samuel_a_alito_jr) Well, just give me what the rule should be.
+Q9. (samuel_a_alito_jr) -- if it's relevant -- all right. Suppose the -- suppose the --the expert is -- is asked, how many cases do you have personal familiarity with in which a person drove across the border with a large quantity of drugs hidden in the car? Eighty-three cases. And how many of those cases did the person driving the car know that the drugs were there? Eighty -three. Is that barred?
+Q10. (samuel_a_alito_jr) Well, it's just a statement of fact about his -- about his -- what he has personal knowledge of.
+Q11. (samuel_a_alito_jr) Okay. So it would be okay if it's not opinion evidence?
+Q12. (elena_kagan) -- that question about inference? So suppose that the expert gets on the stand and says: In my experience, drug traffickers always inform their carriers before they head out about the nature of the scheme.
+Q13. (elena_kagan) Would that come under your rule or would it not?
+Q14. (elena_kagan) -- very much like -- I -- I sort of expected --
+Q15. (elena_kagan) -- because it's very much like the example in your reply brief --
+Q16. (elena_kagan) -- taught something. So this is drug couriers are being informed --
+Q17. (elena_kagan) If you say that, I don't really understand what the point of your rule is.
+Q18. (elena_kagan) I mean, it just suggests that all the expert has to do is, you know, tweak the way he says something and the exact same testimony can come in.
+Q19. (elena_kagan) -- how about if I said something like, in my experience, the --the -- the organization always informs the courier of the nature of the scheme and doesn't allow the courier to set off until she verbally assents?
+Q20. (elena_kagan) I guess what I'm suggesting -- and it's really the same point that Justice Alito was making, I think -- is that it just seems at that point a -- a kind of game as to how you frame the testimony so that it falls just over the line, you know, or, instead, you can argue that it's just inside the line, but in the end, the government is going to get this testimony in.
+Q21. (amy_coney_barrett) -- what about your own -- oh, sorry.
+Q22. (ketanji_brown_jackson) Why is it a statement about the defendant's mens rea? That's the part that I'm not understanding. So, you know, the Chief says if the expert in a situation says 80 percent of the time, you know, when these conditions exist, the person knows. Why isn't there still an inference to be drawn as to whether or not the defendant is in the 80 percent or the 20 percent?
+Q23. (ketanji_brown_jackson) No, the question is whether the defendant is in the class. That's what I'm saying. The inference that remains from a testimony that is not a hundred percent
+Q24. (ketanji_brown_jackson) -- is whether or not the defendant is in the class that the expert has identified.
+Q25. (ketanji_brown_jackson) But couldn't you characterize it as the expert is speaking to the class of people who have drugs in their car and know about it?
+Q26. (ketanji_brown_jackson) And they say -- and -- and -- and if you characterize the class as that, then the question is still whether the defendant is in that class, right?
+Q27. (samuel_a_alito_jr) -- how that --I -- I don't know how that testimony, every single person who drives a car across the border with a large quantity of drugs knows that there are drugs in there, how that gets in under 702. They --an expert's testimony is admissible under 702 if it is the product of reliable principles and methods. I don't know what reliable principles and methods could lead anybody to conclude that every single person who does that knows what's in the car.
+Q28. (samuel_a_alito_jr) So there are other rules that take care of the extreme cases. You have --the expert has to satisfy 702 and then there's always 403 if some -- if in some case the trial judge thinks this is -- this goes too far. I don't know why you have to try to make an exception in 704.
+Q29. (samuel_a_alito_jr) Well, I mean, the - - the fact testimony, 83 out of 83, is one thing. Whether it's permissible to draw from that experience the inference that they always know, I think that's dubious under 702.
+
+=== CASE SCOTUS_2023.23-411_res ===
+Opening:
+S0. Good morning, Mr. Chief Justice, and may it please the Court: Government censorship has no place in our democracy.
+S1. That is why this 20,000 -page record is stunning.
+S2. As the Fifth Circuit put it, the record reveals unrelenting pressure by the government to coerce social media platforms to suppress the speech of millions of Americans.
+S3. The district court, which analyzed this record for a year, described it as arguably the most massive attack against free speech in American history, including the censorship of renowned scientists opining in their areas of expertise.
+S4. And the government's levers of pressure are anathema to the First Amendment.
+S5. Behind closed doors, the government badgers the platforms 24/7, it abuses them with profanity, it warns that the highest levels of the White House are concerned, it ominously says that the White House is considering its options, and it accuses platforms both of playing total Calvinball and of hiding the ball, all to get the platforms to censor more speech.
+S6. Under this onslaught, the platforms routinely cave.
+S7. Now, last month, in the NetChoice cases, the platforms told you that it's incredibly important that they create their own content moderation policies.
+S8. But this record shows that they continually depart from those policies because of unrelenting government pressure.
+S9. Indeed, as Facebook recently disclosed in an internal email to former UK Deputy Prime Minister Nick Clegg, the reason Facebook did that was "because we were under pressure by the administration.
+S10. We shouldn't have done it." Now my friend says all this is constitutional because the government has the right to persuade using the bully pulpit.
+S11. But the government has no right to persuade platforms to violate Americans' constitutional rights, and pressuring platforms in back rooms shielded from public view is not using the bully pulpit at all.
+S12. That's just being a bully.
+S13. I welcome the Court's questions.
+Questions:
+Q0. (clarence_thomas) Counsel, the -- I know your argument is basically a Bantam Book argument, but do you need coercion in order to -- do you think that's the only way you could make your case, or could coordination accomplish the same thing; that is, the government is censoring by joint actions with the platforms as opposed to coercing the platforms?
+Q1. (sonia_sotomayor) I --I'm sorry. The reason we were asking about coercion is because the private parties could have chosen on their own to censor that speech. They could have said we think it's obscene, I'm not going to be involved in this. The only issue became when that choice was overridden by the government. And so I --I don't -- I think you're -- you're cite -- you're mixing sort of situations and -- and confusing legal doctrines.
+Q2. (ketanji_brown_jackson) But whether or not the government can do this -- this is something I took up with Mr. Fletcher --depends on the application of our First Amendment jurisprudence, and there may be circumstances in which the government could prohibit certain speech on the Internet or otherwise. I mean, do you -- do you --do you disagree that we would have to apply strict scrutiny and determine whether or not there is a compelling interest in how the government has tailored its regulation?
+Q3. (ketanji_brown_jackson) All right. So -- so -- so not every situation will -- in which the government engages in conduct that ultimately has some effect on free --on -- on speech necessarily becomes a First Amendment violation, correct?
+Q4. (ketanji_brown_jackson) But that's not the test for First Amendment violations.
+Q5. (ketanji_brown_jackson) No, I understand. But we have a -- we have a test for a determination of whether or not the First Amendment is actually violated. So, in certain situations, you know, the government can actually require that speech be suppressed if there's a compelling interest, right?
+Q6. (ketanji_brown_jackson) It's the coercion, it's the state action, right? That's the question in this case?
+Q7. (elena_kagan) I mean, can I just understand because it seems like an extremely expansive argument, I must say, encouraging people basically to suppress their own speech. So, like Justice Kavanaugh, I've had some experience encouraging press to suppress their own speech. You just wrote a bad editorial. Here are the five reasons you shouldn't write another one. You just wrote a story that's filled with factual errors. Here are the 10 reasons why you shouldn't do that again. I mean, this happens literally thousands of times a day in the federal government.
+Q8. (john_g_roberts_jr) I was just going to say, first, I have no experience coercing anybody. (Laughter.)
+Q9. (john_g_roberts_jr) But -- but, second, I mean, the government is not monolithic either. I suspect, when there's pressure put on one of the platforms or certainly one of the other media outlets, they have people they go to, probably in the government, to say: Hey, they're trying to get me to do this, and that person may disagree with what the government's trying to do. It's not monolithic. And that has to dilute the concept of coercion significantly, doesn't it?
+Q10. (john_g_roberts_jr) Well, but how do you -- I mean, how do you analyze a situation where, you know, maybe EPA is trying to coerce a platform about something, and the Army Corps of Engineers is trying to coerce them the other way? I mean, you can't just sort of pick and choose which part of the government you're concerned about.
+Q11. (john_g_roberts_jr) I mean, obviously, it's different when you're talking about what the president is saying in particular, but other than that, I think it's a very --more a fluid situation than anything else.
+Q12. (elena_kagan) So, I mean, what about that? I mean, you know, take a --an example where -- I mean, these platforms, they're compilers of speech, and some part of the government, let's call it part of the law enforcement arm of the government, says you might not realize it, but you are hosting a lot of terrorist speech, which is going to increase the chances that there's going to be some terrible harm that's going to take place, and we want to give you this information, we want to try to persuade you to take it down. Are -- are --the government can't do that?
+Q13. (elena_kagan) -- they're -- they're asking them to take down the speech.
+Q14. (elena_kagan) Well, that might -- might be protected speech. I mean, terrorists engage in, you know, things that come under the First Amendment. I mean, let's say they're just recruiting people for their organizations.
+Q15. (elena_kagan) So back in -- this -- this --this still happens now -- decades ago, it happened all the time, which is somebody from the White House got in touch with somebody from The Washington Post and said this will -- this will just harm national security, and The Washington Post said, okay, whatever you say. I mean, that was all -- we didn't know enough, but that was -- that was coercion?
+Q16. (elena_kagan) I guess what I'm just trying to suggest is that there's all kinds of things that can appear on these platforms that do all kinds of different harms, and -- and the inability of government that you're suggesting to -- to reach out to these platforms and say we want to give you information that you might not know about on this, an d we want to give you our perspective on what harms this is doing, and -- and, you know, we want to be able to answer questions that you have because we really do think that it would be a good thing if you on your own chose to take this speech down.
+Q17. (elena_kagan) Well, now I don't know what your standard is. You just told me that that was --that was good enough for you.
+Q18. (sonia_sotomayor) I'm sorry. Tell me where --where you have in the record that - - the 39 accounts that were taken out, that any of them related to any of the Petitioners here.
+Q19. (sonia_sotomayor) Not that they've taken down any of their posts but that they took down someone else's posts? That's what this is saying?
+Q20. (sonia_sotomayor) That, I'm not sure how that shows traceability or redressability.
+Q21. (sonia_sotomayor) And I don't think we've ever dispensed standing on the basis of injury to another, injury to you but not to another.
+Q22. (sonia_sotomayor) I'm sorry, the RFK tweet, the -- there's only a record of the White House asking Twitter to remove a tweet on -- and not particularly this one from R -- RFK. That doesn't help Hines's claim that the White House asked Facebook to remove anything.
+Q23. (sonia_sotomayor) You know, I --I have such a problem with --with your brief, counselor. You omit information that changes the context of some of your claims. You attribute things to people who it didn't happen to. At least in one of the defendants, it was her brother that something happened to, not her. I don't know what to make of all this because you're -- you have a --I'm not sure how we get to prove direct injury in any way.
+Q24. (amy_coney_barrett) I -- I want to go back to actually your interchange with Justice Kagan about the standards because I have to confess it left me very confused. It sounded like you were articulating different standards depending on --a different legal standard depending on different factual circumstances. For example, when Justice Kagan gave you the hypothetical of pressure being placed on The New York Times or The Washington Post not to run a particular op-ed, it seemed like you backed off and said, well, significant encouragement wouldn't be enough there because the person who wrote the op-ed can go to anothe
+Q25. (amy_coney_barrett) Just plain vanilla encouragement, or does it have to be some kind of, like, significant encouragement? Because encouragement would sweep in an awful lot.
+Q26. (amy_coney_barrett) Well, let me just -- let me just ask you then, let me give you a hypothetical. Let's say that you get doxed and so do numerous other members in Louisiana state government. You're doxed, and somebody is posting online about how people should really rally and do something about this. People should rally and you should be harmed, okay? The FBI sees these posts and calls the social media outlet, like X, Facebook, whatever, and says we really encourage you to take these down because these are significantly threatening and we see some people may be responding to them. That's -- that's a problem?
+Q27. (amy_coney_barrett) Okay. Let's just assume -- let's assume that everything that's said, I was trying to make it so that they --
+Q28. (amy_coney_barrett) -- stop short of actually being illegal in and of themselves.
+Q29. (amy_coney_barrett) So the FBI can't make --do you know how often the FBI makes those kinds of calls?
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

@@ -1,0 +1,126 @@
+[SCOTUS_2022.21-1052_pet] Q11 (amy_coney_barrett): But, Mr. Geyser, specifically, Justice Jackson's point is the same question that I have. I guess I'm not sure what the government then is doing there. If you let the government in and you're saying -- you -- you responded to Justice Jackson by saying, well, the government can then be a full litigant. Well, litigants can move to dismiss, so what can the government do?
+    -> S0: Thank you, Mr. Chief Justice, and may it please the Court: The government lacks the statutory authority to dismiss a False Claims Act case after declining to proceed with the action, and that conclusion follows directly from the Act's plain text, structure, history, and purpose.
+    -> S9: Because the government lacked the power to dismiss, the judgment below should be reversed.
+
+
+[SCOTUS_2022.21-1449_res] Q16 (sonia_sotomayor): -- the complaint says that if you keep the truck running, that the concrete won't spoil?
+    -> S4: The 12(b) record shows the union instructed the drivers to return their trucks to Glacier's facility, which all the drivers did, thereby putting Glacier in a position to use its ordinary tools for handling leftover concrete, such as reclaimers, ecology block forms, and retardants.
+    -> S5: The union also told drivers to return their trucks with the drums running.
+    -> S6: As Glacier itself observes -- and this is paragraphs 3.8 and 3.9 of the complaint -- the concrete does not even begin to harden until the drums stop turning.
+
+
+[SCOTUS_2023.23-250_pet] Q0 (clarence_thomas): Are there limitations on how the tribe can use the outside income --
+    -> S6: ISDA deals with that separate income stream in other provisions, including one instructing that such income shall be treated as supplemental funding to that in the contract.
+
+
+[SCOTUS_2023.23-175_res] Q22 (neil_gorsuch): -- play with that for a minute. The more natural home for a necessity-type argument is due process. That's where it's always historically been understood to lie, not the -- not an amendment having to do with punishments, right? One has to do with what you can criminalize. The other has to do with the punishments that follow. And you're not really attacking the punishments here. You're saying any punishment is impermissible.
+    -> S0: Mr. Chief Justice and may it please the Court: Robinson v. California holds that status -based punishment schemes are categorically cruel and unusual under the Eighth Amendment.
+    -> S1: The challenged ordinances inflict status -based punishment in both effect and purpose.
+
+
+[SCOTUS_2022.21-454_pet] Q1 (clarence_thomas): And how is that, if it's purely intrastate?
+    -> S6: Second, the water has to be of the United States, that is, for all practical purposes, a navigable in fact water.
+
+
+[SCOTUS_2020.19-1414_pet] Q10 (sonia_sotomayor): Mr. Feigin, basically, in your briefs, you've argued that this Court should look to whether the exercise of tribal sovereignty would be consistent with the overriding interests of the federal government. I'm not quite sure what that has to do with much. Shouldn't we be looking at what rights the Indians, the tribal Indians, have been given? And, here, it seems to me that inherent in a detention-and-hold right is the right to investigation. The Ninth Circuit basically said that they can investiga
+    -> S0: Thank you, Mr. Chief Justice, and may it please the Court: Indian tribes, like other sovereigns, have the core inherent authority to investigate and detain suspects within their borders for the violation of another sovereign's law.
+
+
+[SCOTUS_2022.22-381_pet] Q14 (brett_m_kavanaugh): When you say primary argument, are you making a first argument and then saying, even if we lose on the first argument, we have an alternative argument just to make --
+    -> S1: Considering the plain text, the Court's precedents, and the common law, it is clear that a civil RICO plaintiff is injured at its domicile.
+    -> S8: And, regardless, the common law instructs that the nature of the property here being intangible, it's a judgment and a debt, it follows the person of the plaintiff creditor, and that is where it is located.
+
+
+[SCOTUS_2019.18-328_res] Q22 (brett_m_kavanaugh): -- you'd need something akin to a plain statement to get rid of the equitable doctrines in the statute. You probably are going to frown on the phrase "plain statement" but something clearer.
+    -> (nothing in the opening)
+
+[SCOTUS_2020.19-5410_pet] Q9 (samuel_a_alito_jr): Well, you know, I was -- I was on a court of appeals at the time, and I acknowledged that I had to follow Supreme Court opinions, and the latest opinion there was -- was Leocal. Let me see if I can sneak in one more question. Suppose a statute referred to the reckless use of force against the person of another. Would that be an incoherent statement? Would that be gibberish?
+    -> S1: The most natural reading of that clause is that it reaches only uses of force that are intentionally or knowingly aimed at another person.
+    -> S2: The force clause, therefore, does not reach a person who uses force recklessly because such a person is indifferent as to whether the force used falls on another person or on no one at all.
+
+
+[SCOTUS_2023.22-846_pet] Q18 (neil_gorsuch): Well, no, that -that -- no, I appreciate that. And -- and that's -- that's my question too. So, please.
+    -> (nothing in the opening)
+
+[SCOTUS_2019.18-6135_res] Q7 (john_g_roberts_jr): But it seems that by its nature, if the principle is, as Justice Kagan suggests, hypothetically, if it's historically established that you cannot punish people who don't know the difference between right and wrong, that certainly sounds like something that is rooted in the conscience and would be ranked as fundamental.
+    -> S3: The first thing I'd like to talk about is that it's not deeply rooted.
+    -> S4: The right versus wrong test is a relatively recent vintage.
+    -> S5: The historical basis for it started somewhere around the 1800s; and, therefore, it's not deeply rooted.
+
+
+[SCOTUS_2020.19-309_pet] Q25 (neil_gorsuch): But let me -- let me -- let me -- let me interrupt you there, and I'm sorry for doing so, but with our limited time. That -- that -- that's what I thought the answer would be, and -- and -- and that raises for me the following question. That's the reason for the first question. The major party provision prohibits Independents from service, serving as -- as judges. That -- that's quite a -- quite a sweeping rule. And I -- as I understand you, you've -- you've indicated that you'd agree that that 
+    -> S4: But even if we're wrong about that, the Delaware provisions serve a compelling interest in creating a uniquely balanced and nonpartisan judiciary.
+
+
+[SCOTUS_2019.19-635_res] Q16 (sonia_sotomayor): All right. Tell me why the heightened standard would interfere with the grand jury process.
+    -> S10: Given those allegations, our office would have been remiss not to follow up.
+
+
+[SCOTUS_2021.21-248_res] Q16 (john_g_roberts_jr): Justice Breyer, anything further? Justice Alito? Justice Sotomayor? Justice Kagan? Justice Gorsuch? Justice Barrett, no? Thank you, counsel.
+    -> (nothing in the opening)
+
+[SCOTUS_2022.21-1195_res] Q8 (john_g_roberts_jr): Now I know your position is that you dispute that this is a tax statute, but --
+    -> (nothing in the opening)
+
+[SCOTUS_2019.17-1712_pet] Q22 (brett_m_kavanaugh): Is that -- MR. STRIS -- clear --
+    -> (nothing in the opening)
+
+[SCOTUS_2023.22-500_pet] Q23 (samuel_a_alito_jr): -- something that would cover a situation like this.
+    -> S13: On our approach, a federal court would ask, does a choice-of-law clause offend federal admiralty policy?
+    -> S14: The answer to that question will almost always be no.
+
+
+[SCOTUS_2022.22-174_res] Q18 (neil_gorsuch): But -- but -- but do we need to do -- I have the pressure point, okay. So I guess I would just wonder whether the Court needs to get into that today. If there is so much common ground here between the parties and really between the parties and Hardison that, you know, some courts -- and it's been a serious misunderstanding -- not all courts, but some courts have taken this "de minimis" language and run with it and say anything more than a trifling will -- will -- will get the employer out of any
+    -> S13: So there is no justification now to dispense with Hardison and discard all of that precedent.
+
+
+[SCOTUS_2023.22-500_pet] Q24 (sonia_sotomayor): Why does Wilburn Boat even apply here or to this question at all? I'm not sure it does. So --
+    -> S0: Mr. Chief Justice, and may it please the Court: In The Bremen and Carnival, this Court held that forum-selection clauses in maritime contracts are enforceable as a matter of federal law, except in the rare circumstances when they violate federal maritime policy.
+    -> S1: Almost all federal courts, including all of the major maritime courts, have taken the same approach for choice-of-law clauses.
+
+
+[SCOTUS_2022.21-1449_res] Q11 (ketanji_brown_jackson): Yes, I appreciate that, but can I quickly just ask you this, because I -- I -- I understand that there are problems with perhaps focusing on intent, as Justice Kagan points out, you know, that -- but you've said that there are circumstances in which there are certain intents that we can identify and say are inappropriate. I want to focus on the problems that at least I see with respect to the aggravated nature of the harm. I'm actually trying to understand the difference between the union walkin
+    -> S2: Applying that test, the Board has never found a forfeiture merely because perishables spoil.
+
+
+[SCOTUS_2023.23-14_pet] Q22 (ketanji_brown_jackson): Why is it a statement about the defendant's mens rea? That's the part that I'm not understanding. So, you know, the Chief says if the expert in a situation says 80 percent of the time, you know, when these conditions exist, the person knows. Why isn't there still an inference to be drawn as to whether or not the defendant is in the 80 percent or the 20 percent?
+    -> S11: It expresses an opinion, a probabilistic opinion instead of an absolute opinion, but an opinion about whether the defendant had the requisite -- requisite mens rea.
+
+
+[SCOTUS_2020.19-357_res] Q17 (samuel_a_alito_jr): All right. Let me ask you -- let me ask you a different question. Before 1984, would a creditor's refusal to turn over property have violated 362(a)(3)?
+    -> S2: First, the automatic stay in Section 362(a)(3) of the Bankruptcy Code provides that a creditor may not act to exercise control over a debtor's property.
+    -> S3: The critical language is "exercise control." Unlike action to obtain possession of property, a future event that the stay also prohibits, exercising control over property is ongoing action, and the stay expressly stops it.
+
+
+[SCOTUS_2023.22-976_res] Q16 (ketanji_brown_jackson): Sorry. Eight hundred -- 800 bullets -- the conversation with Justice Kagan suggested that, through a bump stock, you can achieve the same kinds of result in terms of the amounts of bullets that are being ejected.
+    -> S7: Second, a bump stock equipped rifle does not and cannot fire more than one shot automatically by a single function of the trigger because the shooter, in addition to causing the trigger to function, must also undertake additional manual actions to ensure a successful round of bump firing.
+    -> S8: Everything about the bump firing process is manual.
+    -> S10: The process depends entirely on human effort and exertion as the shooter must continually and repeatedly thrust the forestock of the rifle forward with his non -shooting hand while simultaneously maintaining backward pressure on the weapon with his shooting ha nd.
+
+
+[SCOTUS_2020.19-968_res] Q14 (samuel_a_alito_jr): Let -- let me pick up exactly where you left off. So let's say Congress amends 1983. It says whenever a violation of the First Amendment is proven, a past violation, plaintiffs shall be awarded statutory damages of one dollar. You would say there is no -- there is no standing there because that's -- that sum is too low, is that right?
+    -> S6: They're an indeterminate and trivial sum precisely because they're given as a symbol that, although the plaintiff proved a legal violation, they're entitled to exactly zero compensation for it.
+
+
+[SCOTUS_2023.23-124_res] Q23 (john_g_roberts_jr): Thank you, counsel. Justice Thomas, anything further? Justice Alito? Justice Sotomayor? Justice Kagan? Justice Gorsuch? Justice Kavanaugh?
+    -> (nothing in the opening)
+
+[SCOTUS_2023.23-719_pet] Q24 (samuel_a_alito_jr): -- to decide whether it's congruent and proportional.
+    -> (nothing in the opening)
+
+[SCOTUS_2020.20-366_res] Q8 (stephen_g_breyer): That's not what I'm thinking of. I'm thinking of, suppose this 141(b) report has both the number of illegal immigrants, the illegal aliens, and also the total census. Okay. What do you use?
+    -> (nothing in the opening)
+
+[SCOTUS_2021.20-1472_pet] Q7 (samuel_a_alito_jr): Were you finished? What do you make of the fact that this reference to jurisdiction is in a parenthetical?
+    -> S1: Section 6330(d)(1) does not have the needed clarity.
+    -> S4: The second clause does speak to jurisdiction, but the only reference back to the first is through the two words "such matter." Now we think "such matter" refers to a petition to the Tax Court for review of a CDP determination.
+    -> S9: If nothing else, it is far from clear.
+
+
+[SCOTUS_2023.22-913_pet] Q8 (neil_gorsuch): Ah. Okay. I understand that argument. That's not the argument you're -- you're pressing, though.
+    -> (nothing in the opening)
+
+[SCOTUS_2019.18-6135_res] Q21 (samuel_a_alito_jr): You seem very reticent about answering these questions. Has there ever been -- can you cite any -- any state or any legal system, I'll even just limit it to English-speaking countries, that have ever said that killing another person is a strict liability offense?
+    -> S4: The right versus wrong test is a relatively recent vintage.
+    -> S5: The historical basis for it started somewhere around the 1800s; and, therefore, it's not deeply rooted.
+

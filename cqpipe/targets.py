@@ -10,6 +10,8 @@ target its context, so later stages can each read one on its own:
   unstated conclusion an unstated claim that is still clear from the passage (listed, but Stage 3
                       does not pick it)
   not broken down     a requirement the speaker answers but that Stage 1 did not take further (rare)
+  stated claim        a requirement the speaker asserts and Stage 1 did break down: still questioned
+                      itself, besides its parts (change 28)
   unclear term        a word the argument depends on that can be read two ways (one AI call, "terms"
                       agent: both readings required; code checks the word is in the speaker's point)
   set aside           a point Stage 1 said was not part of any argument: anything asserted can be
@@ -166,6 +168,10 @@ def compile_targets(s1: dict, points: list[dict], terms: list[dict], speaker: st
             elif r.get("answered_by") and not r.get("requirements"):
                 out.append({"type": "not broken down", "kind": r["kind"], "at": r["id"], "text": r["text"],
                             "quote": r.get("quote"), "context": context(idx, r["id"])})
+            else:
+                if r.get("answered_by"):   # change 28: every assertion is questioned, not only its parts
+                    out.append({"type": "stated claim", "kind": r["kind"], "at": r["id"], "text": r["text"],
+                                "quote": r.get("quote"), "context": context(idx, r["id"])})
             walk(r)
 
     for t in s1["trees"]:

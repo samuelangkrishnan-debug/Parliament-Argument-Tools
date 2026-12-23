@@ -1,0 +1,95 @@
+# Which schemes of walton.yml go into which category file. The category files
+# are generated from walton.yml and this file by tools/build_category_files.py;
+# the grouping follows Walton, Reed & Macagno (2008), Argumentation Schemes.
+# Every scheme of walton.yml must be listed exactly once.
+
+A_reasoning/1_deductive-reasoning.yml:
+  title: Reasoning - Deductive Reasoning
+  schemes: [group_2, division_generic]
+
+A_reasoning/2_inductive-reasoning.yml:
+  title: Reasoning - Inductive Reasoning
+  schemes: [group_1, composition_generic, part_in_whole, part_in_whole_physical,
+            part_in_whole_species_degree, part_in_whole_physical_degree,
+            part_in_whole_smaller_degree, whole_into_parts,
+            whole_into_parts_selected, whole_into_parts_negative]
+
+A_reasoning/3_practical-reasoning.yml:
+  title: Reasoning - Practical Reasoning
+  schemes: [practical_reasoning1, practical_reasoning2, practical_reasoning_as1,
+            practical_reasoning_as1_demotion, practical_reasoning_as1_preclusion,
+            practical_reasoning_as2, practical_reasoning_as2_demotion, negative_consequences,
+            positive_consequences, alternative_cognitive, alternative_normative,
+            sacrifice, sacrifice_small, practical_inference, practical_necessary_condition,
+            practical_sufficient_condition, value_based_practical_reasoning,
+            practical_goal, end_and_means_1, end_and_means_bad, end_and_means_less_bad,
+            end_and_means_2, end_and_means_reverse, end_and_means_3, end_and_means_difficult, two_person_practical, waste,
+            negative_consequences_prudential, pragmatic_alternative, threat,
+            ad_baculum, fear, danger, help, distress,
+            negative_consequences_reasoning, negative_consequences_reasoning_omission,
+            sunk_costs,
+            sunk_costs_precommitment]
+
+A_reasoning/4_abductive-reasoning.yml:
+  title: Reasoning - Abductive Reasoning
+  schemes: [sign, abductive_backward, abductive_forward,
+            abductive_action_to_character, abductive_character_to_action,
+            retroductive, evidence_hypothesis_verification,
+            evidence_hypothesis_falsification, abduction]
+
+A_reasoning/5_causal-reasoning.yml:
+  title: Reasoning - Causal Reasoning
+  schemes: [slippery_slope_base_case, slippery_slope_inductive_step, slippery_slope_compendium,
+            opposition_descriptive_1, opposition_descriptive_2,
+            opposition_descriptive_3, opposition_normative,
+            rhetorical_oppositions_normative, rhetorical_oppositions_descriptive,
+            interaction_act_person_1, interaction_act_person_2,
+            full_slippery_slope, cause_to_effect, correlation_to_cause]
+
+B_source-based-arguments/1_arguments-from-position-to-know.yml:
+  title: Source-based Arguments - Arguments from Position to Know
+  schemes: [position_to_know, witness_testimony, position_to_know_ad_populum,
+            expert_opinion_ad_populum, negative_normal_expectations,
+            negative_practical, negative_practical_true, epistemic_ignorance, memory, appearance,
+            credible_source, expert_opinion, ignorance]
+
+B_source-based-arguments/2_argument-from-commitment.yml:
+  title: Source-based Arguments - Arguments from Commitment
+  schemes: [commitment1, commitment2, inconsistent_commitment, positive_value,
+            negative_value]
+
+B_source-based-arguments/3_attacking-personal-credibility.yml:
+  title: Source-based Arguments - Arguments Attacking Personal Credibility
+  schemes: [ad_hominem, pragmatic_inconsistency, circumstantial_ad_hominem, bias,
+            bias_ad_hominem]
+
+B_source-based-arguments/4_argument-from-popular-acceptance.yml:
+  title: Source-based Arguments - Arguments from Popular Acceptance
+  schemes: [popular_opinion, pop_scheme, pop_scheme_acceptance, deliberation_ad_populum,
+            moral_justification_ad_populum, moral_justification_actual_goal, moral_justification_ought_goal,
+            moral_justification_ad_populum_excuse, moral_excuse_action, moral_excuse_policy, snob_appeal_ad_populum, snob_appeal_acceptance, snob_appeal_property, snob_appeal_purchase,
+            appeal_to_vanity_ad_populum, rhetoric_ad_populum,
+            common_folk_ad_populum, common_folks_group_ad_populum,
+            popular_practice, ethotic1, ethotic2, ethotic_positive_compendium, ethotic_negative_compendium]
+
+C_applying-rules-to-cases/1_arguments-based-on-cases.yml:
+  title: Applying Rules to Cases - Arguments Based on Cases
+  schemes: [exeption_to_rule, from_example, illustration, from_model,
+            from_antimodel, practical_analogy_positive,
+            practical_analogy_negative, perception, analogy, established_rule, established_rule_actor]
+
+C_applying-rules-to-cases/2_defeasible-rule-based-arguments.yml:
+  title: Applying Rules to Cases - Defeasible Rule-based Arguments
+  schemes: [rule_physical_world_1, rule_physical_world_2, rule_mental_world, rule,
+            regulative_rule, regulative_rule_prohibition, exceptional,
+            from_precedent, plea_for_excuse, defeasible_modus_ponens]
+
+C_applying-rules-to-cases/3_chained-arguments-connecting-rules-and-cases.yml:
+  title: Applying Rules to Cases - Chained Arguments Connecting Rules and Cases
+  schemes: [gradualism, precedent_slippery_slope, sorites_slippery_slope,
+            verbal_slippery_slope]
+
+C_applying-rules-to-cases/4_verbal_classification_arguments.yml:
+  title: Applying Rules to Cases - Verbal Classification Arguments
+  schemes: [verbal_classification, definition_to_verbal_classification,
+            verbal_classification_vagueness, verbal_classification_arbitrariness]

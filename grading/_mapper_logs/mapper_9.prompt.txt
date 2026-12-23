@@ -1,0 +1,118 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2021.20-1029_res ===
+Opening:
+S0. Thank you, Mr. Chief Justice, and may it please the Court: The City of Austin denied Respondents' application to convert its existing signs to digital signs, and it did so on the ground that the signs advertised off-premises activities.
+S1. Under this Court's decision in Reed, Austin's distinction between signs advertising on-premises and off-premises activities is content-based.
+S2. That distinction turns on the subject matter, function, and purpose of the content of the messages on the signs, and it has the effect of prioritizing certain messages from certain speakers and limiting, if not prohibiting, others.
+S3. The fact that Austin's regulation does not prohibit speech on an entire subject and that the application of the regulation depends on a factor in addition to the sign's content does not render it content-neutral.
+S4. The Court should therefore apply strict scrutiny.
+S5. Under any standard of review, however, this is an easy case.
+S6. A through line of this Court's First Amendment cases is that whatever the standard of review, a regulatory distinction between different types of speech has to bear some relation to the governmental interest asserted.
+S7. Here, the challenged restriction, Austin's prohibition on the digitization of the small number of off-premises signs, flunks any standard of review.
+S8. It verges on the irrational for Austin to permit digital on-premises signs without any limitation but to prohibit the digitization of the small number of grandfathered off-premises signs.
+S9. That differential treatment bears no relation to Austin's asserted interests in safety and aesthetics, and Austin presented no evidence at trial to support it.
+S10. All that the Court need do here is to hold that the digitization ban is invalid.
+S11. Other restrictions based on similar on- and off-premises sign distinctions may well satisfy strict scrutiny.
+S12. And numerous jurisdictions have already modified their definitions in the wake of Reed to render them content-neutral.
+S13. The court of appeals correctly held that Austin's digitization ban violates the First Amendment, and its judgment should be affirmed.
+S14. I welcome the Court's questions.
+Questions:
+Q0. (clarence_thomas) Counsel, why wouldn't we analyze this under Commercial Speech Doctrine?
+Q1. (stephen_g_breyer) All right. So I'll -- I'll tell you why we let the home -- my own kale shop, I sell fried kale, and right outside I want a big picture of kale that lights up, okay? It's mine. This is my shop. I want to decorate it the way I want, strong interest. I don't have the same interest in what the billboard 40 miles outside the town says about my kale shop. Okay. There's your difference. And the grandfather is because we love grandfathers, okay? (Laughter.)
+Q2. (stephen_g_breyer) There we are. And that's historic. And go back to the year two, you'll discover those kinds of distinctions. So there are distinctions, and, therefore, I have to get to the content-based. And now I'm back at Justice Alito's question, content-based? Hey, the whole SEC is content-based. And what about the infinite number of FDA rules that say you better disclose how much sodium there is? That's not content, sodium? It isn't. It's salt. But salt, by the way, is a kind of content, and it's not good for you. (Laughter.)
+Q3. (stephen_g_breyer) But, regardless -- regardless, FDA, SEC, try the energy world, you better disclose, Mr. Smith Energy, how much coal you're burning, okay? And we can go on through the whole U.S. Code. So, as you know, my conclusion is this makes no sense. It does make sense in the context of where you're trying to do time, manner, and circumstance. It does make sense in the context of where you're trying to see if it's viewpoint discrimination. But, as to the rest of it, no. Okay? What do you want to say to me?
+Q4. (stephen_g_breyer) Say -- say just get on the boat, it's passed, sailed, do your best? Or what do you want to say?
+Q5. (stephen_g_breyer) Yeah, but it's one person, so, therefore --
+Q6. (stephen_g_breyer) Oh, I agree, it's content-based. I agree with you there, absolutely. So now what?
+Q7. (stephen_g_breyer) And -- and you can say I should get on the bandwagon irrespective of the fact that to me it doesn't make any sense. But --
+Q8. (stephen_g_breyer) -- it wouldn't be the first time, so -- okay.
+Q9. (sonia_sotomayor) Counsel, easy rules are -- and bright lines are always attractive to people, but human nature is not bright lines. Life is all gray. You have to read things to know anything about them. You have to read a sign to see if it's covered by the First Amendment, and you have to read it to know whether it's obscenity or not. Directional signs, as Justice Breyer said earlier, you have to read it to see if it's directional. And yet, I think it's illogical and contrary to any common sense to think that a regulation that says states can put up signs -- only states can put up directional signs on highways
+Q10. (sonia_sotomayor) So can't -- don't we have to read Reed in context?
+Q11. (sonia_sotomayor) Well, how about Heffron? We held the restriction on solicitation to be content-neutral because it applied even-handedly to all who wished to distribute and sell written materials or to solicit funds. So it differentiated between solicitation and just endorsement.
+Q12. (sonia_sotomayor) Well, this is conduct too, conduct of having a off-site grandfathered billboard. By the way, going back to Justice Barrett's question, how about if Austin said we're going to treat on- and off-premises the same, you can only advertise on-site premise information, and you can have a billboard on-site, but forget it, now that the First Amendment requires us to treat you all equally, you can't continue to advertise off-premise things? Would you be happy with that?
+Q13. (sonia_sotomayor) So you're telling every state to basically say no signs, period?
+Q14. (sonia_sotomayor) No on and off signs, no -- signs just on services? You're really taking a radical step in saying your only choice is no signs, period?
+Q15. (sonia_sotomayor) -- was no different -- this regulation was no different than the vast majority of other regulations in existence at the time, and Justice Alito said we shouldn't read Reed to extend to those.
+Q16. (samuel_a_alito_jr) -- is the Austin code content-based as applied to the billboards that are at issue here? Perhaps I don't understand the -- the underlying facts of the case. But, as I understand it, your client has billboards. They are off-premises in the conventional sense of the term. They are not in front of a building. Austin doesn't say you have to take them down. It just says you can't digitize them. An enforcement officer could determine whether you're in compliance or not in compliance without reading what is on the billboard. If everything on the billboard were written in Chinese and the enforcement o
+Q17. (samuel_a_alito_jr) They're grandfathered, so they're permitted, even though all of -- everything, as I understand it -- again, correct me if I don't understand the facts. Everything that is on your clients' signs relates to something that is off-premises, right?
+Q18. (samuel_a_alito_jr) In the conventional sense, not in the -- the peculiar sense in which Austin defines the term.
+Q19. (samuel_a_alito_jr) Yeah. Could you address the regulations to which Justice Breyer referred, the many, many federal regulations that require disclosure of information?
+Q20. (samuel_a_alito_jr) And there are some that I -- I -- I'm not a -- an expert on, let's say, food labeling regulations, but I -- I -- I believe there are some that prohibit something being labeled as -- as a particular thing unless certain requirements are met -- are met, what you need to be able to label something as juice or -- or cheese. What would be the effect of -- I want to understand where -- what we would be buying if we bought the "if you have to read it, it's content-based" argument?
+Q21. (stephen_g_breyer) Well, there are plenty of the other, peanut butter. Every lawyer in Washington before you were born was hired to argue yes or no, that real, genuine peanut butter must have lard in it, otherwise it sticks to the roof of your mouth and isn't peanut butter. I don't know how the case came out, but it did say what could be labeled peanut butter, okay? If that isn't content-based, what is? And there are a lot like that.
+Q22. (john_g_roberts_jr) Well, one thing you'd certainly have to disturb is the Highway Beautification Act, right? What is your -- your position on each of the provisions? There are five sign provisions, and under your theory, I -- I suppose they would be unconstitutional. You can have directional and official signs, content-based, throw it out, right?
+Q23. (john_g_roberts_jr) Well, let's take another one, signs advertising the sale or lease of property upon which they are located. Does that survive strict scrutiny?
+Q24. (john_g_roberts_jr) -- or signs of historic or artistic significance.
+Q25. (john_g_roberts_jr) I think it would be diluting our content-based test for you to say that those can possibly satisfy it.
+Q26. (brett_m_kavanaugh) -- as you well know, people will pay close attention to the opinion. And unlike some of our decisions, this decision is going to affect every state and local official around America, and they spend a lot of money and a lot of time trying to figure out how to comply with the First Amendment implications of sign ordinances. So I -- I -- I'm just going to push back a little on, like, oh, this is a nice, easy, narrow case. If you look at the amicus brief of the planning association, for example, I thought was pretty telling about Metromedia. It said, "experts have spent decades in the intellectual
+Q27. (brett_m_kavanaugh) Sorry to interrupt, but to stop you there, I think there was confusion after Reed about on-premises/off-premises because it was unclear where a majority of the Court was in the wake of the different opinions. Now you're saying go with the distinction is content-based and does not work, except in response to the Chief Justice, you're saying: Well, maybe there -- maybe here, maybe there. That's going to be a -- I'm not saying you lose because of this, but I just think you need to acknowledge that's going to be a lot of time and money for a lot of local jurisdictions around America.
+Q28. (brett_m_kavanaugh) -- but some of them rolled the dice on the on-premises/off-premises basis because they couldn't figure out which way that went from Reed.
+Q29. (neil_gorsuch) I'm sorry to interrupt, but -- but I -- I -- I -- I want to nail that down a little bit further. You've pointed out that Austin has since modified its statute here, so it only applies to commercial speech, which guarantees intermediate rather than strict scrutiny under our precedents. How many jurisdictions to your knowledge are left that are, in Justice Kavanaugh's words, rolling the dice without making that distinction or, you know, pursuing some other option like Colorado or Chicago has?
+
+=== CASE SCOTUS_2020.19-968_res ===
+Opening:
+S0. Thank you, Mr. Chief Justice, and may it please the Court: At bottom, the question whether nominal damages resists mootness in a case like this one reduces to the question whether nominal damages redress past injuries.
+S1. When there's no longer any threat that a plaintiff's injury will recur in the future, a case is safe from mootness only if the court could still give the plaintiff something that redresses what's now a purely past injury.
+S2. But nominal damages do not fit that bill.
+S3. Generally, past injuries are redressed through compensation.
+S4. But both modern and historical authorities agree that nominal damages aren't compensation.
+S5. Unlike other kinds of damages, the law affirmatively strips nominal damages of that role.
+S6. They're an indeterminate and trivial sum precisely because they're given as a symbol that, although the plaintiff proved a legal violation, they're entitled to exactly zero compensation for it.
+S7. That means nominal damages can't serve as independent redress for purely past injuries.
+S8. And the body of common law bears that out.
+S9. It's full of cases awarding nominal damages when giving them to establish or protect the plaintiff's legal rights going forward or when they're a symbolic gesture given after a plaintiff failed to prove compensable injury for a legal violation.
+S10. But Petitioners haven't cited a single common law case that decided the merits of a legal claim where a plaintiff had sought only nominal damages and awarding them couldn't affect the plaintiff's ongoing legal rights or interests.
+S11. Without a working theory for how nominal damages can actually redress past injuries or historical evidence for that claim, the conclusion has to be that they aren't retrospective relief that saves the case from mootness when there's no longer a threat of continuing injury.
+S12. I welcome this Court's questions.
+Questions:
+Q0. (john_g_roberts_jr) Counsel, is your position that nominal damages are never sufficient on their own to establish standing or prevent mootness? In other words, they're --
+Q1. (john_g_roberts_jr) -- present from -- sort of under our modern jurisprudence, that there should be no such thing as nominal damages?
+Q2. (john_g_roberts_jr) Yeah. Well, then today you're saying that, or under today's legal regime, that if you ask for nominal damages, you're really just asking for a declaratory judgment. And if there's some reason a declaratory judgment is not available, then the nominal damages are not sufficient. In other words, it's just using the wrong label for the type of action you're bringing.
+Q3. (john_g_roberts_jr) Joseph Story's name has been bandied about a little bit. What -- what is your answer to his position?
+Q4. (john_g_roberts_jr) What if Congress passed a law and they wanted private -- encouraged private enforcement, so they said that, if you -- you prevail, you get statutory damages of one dollar? Is that a suit that can be brought?
+Q5. (john_g_roberts_jr) Well, I mean, is your answer the same with the allegation that, you know, for the gas that it took to drive the three blocks to -- to the -- to the campus or something like that, would you say that's just too small?
+Q6. (clarence_thomas) Thank you, Mr. Chief Justice. General Pinson, are there cases in which the Court has awarded nominal damages because of failure of proof of actual damages?
+Q7. (clarence_thomas) So why would -- why would there be standing in a case like that?
+Q8. (clarence_thomas) Well, that seems to be at war with the -- with the existence of standing, though, don't you think?
+Q9. (clarence_thomas) In -- in this case at the Eleventh Circuit, the -- the court of appeals seemed to dispose of this simply with -- with Flanigan, by citing Flanigan's. And I don't quite understand why that case should cover this case, where there was actual enforcement here but no enforcement in Flanigan's.
+Q10. (clarence_thomas) Did the court of appeals say that, make the same point that you're making?
+Q11. (stephen_g_breyer) Thank you. What about when they do redress past harm? Jones owns Blackacre. Smith, his hostile neighbor, regularly picnics on Blackacre, and then he dies or some unfortunate thing. He's never going to do it again. Well, what's the damage? I mean, all he did was picnic. Pretty hard to measure. And so nominal damages. Or a college says: You can't pray here, young student. And imagine that policy is unconstitutional. And suppose he was stopped from praying. What's the damage? Can you say there was no damage? There was. But what is it? How do you measure it? I don't know. And the same with speech.
+Q12. (stephen_g_breyer) Right. I accept what you say there. It wasn't the theory of common law, hypothetically, but isn't it a fairly good line to draw to keep the -- to keep the cases out of a court, where all you have is a theoretical argument that this is unconstitutional and never hurt you from --
+Q13. (stephen_g_breyer) -- those cases where there is unconstitutionality and genuine harm but difficult to measure?
+Q14. (samuel_a_alito_jr) Let -- let me pick up exactly where you left off. So let's say Congress amends 1983. It says whenever a violation of the First Amendment is proven, a past violation, plaintiffs shall be awarded statutory damages of one dollar. You would say there is no -- there is no standing there because that's -- that sum is too low, is that right?
+Q15. (samuel_a_alito_jr) So your -- your answer -- to cut to the chase, your answer is that statutory -- that when there is injury-in-fact and there must be injury-in-fact, statutory damages cannot be awarded unless they can reasonably be regarded as a quantification, a monetization of the amount of the harm, is that it?
+Q16. (samuel_a_alito_jr) Well, what if it's 10 dollars? What if it's not one dollar? What if it's 10?
+Q17. (samuel_a_alito_jr) Well, that's why I'm asking the question, because I need help with this hard line-drawing problem.
+Q18. (samuel_a_alito_jr) All right. Another -- another question. Is it necessary for a plaintiff to have standing with respect to every form of relief that the plaintiff seeks in a complaint?
+Q19. (samuel_a_alito_jr) So, if we agree with you here, I don't quite see how nominal damages could ever be awarded.
+Q20. (samuel_a_alito_jr) Well, you rely very heavily -- you're relying very heavily on -- on the common law. Do you want us just to apply the common law rule, and, if so, weren't nominal damages available at common law?
+Q21. (samuel_a_alito_jr) My time -- I think my time is up. Thank you.
+Q22. (sonia_sotomayor) -- my -- my problem, counsel, is that then you're talking about quantifying an amount of damage, the ex-ante. You're basically saying one dollar's not enough, when we've said, even for compensatory damages, that no matter how small your injury, and even if a jury gives you one dollar, that that would be enough as compensatory damages, not nominal damages. You've proven an injury. And nominal damages are directed to be paid to the plaintiff. He or she may not think they got too much. I certainly presided over many cases in which the jury's award was infinitesimally small compared to the claimed
+Q23. (sonia_sotomayor) But neither -- counsel, we go back to the -- to the starting point of my question. Neither are punitive damages. They're not viewed as compensation. But what they are is a measure of recovery. Whether we call it compensation, punitive damages, statutory damages, these are monies that are paid to the plaintiff. Whether it's one cent or 100 million dollars, it's still money that the plaintiff is entitled to receive.
+Q24. (elena_kagan) General, you said several times that nominal damages are just symbolic. And what -- what are they symbolic of?
+Q25. (elena_kagan) I mean, that makes it sound like it's a dismissal of the plaintiff's claim almost, you know, like the libel suit where, well, technically, you committed libel, but you really don't have any damages because you're, you know, such a terrible person to begin with. But that's not mostly what we're dealing with here. I mean, I -- I would have thought that most of these suits that we're talking about are suits where the dollar is actually symbolic of -- of -- of your winning, of vindication, not of nothingness.
+Q26. (elena_kagan) -- let me give you a case. I don't know what -- what case -- who this cuts in favor of, you or the Petitioners, but I thought I'd ask it because it's the most famous nominal damages case I know of in recent time, which is Taylor Swift's sexual assault case. Do you know that one?
+Q27. (elena_kagan) Yeah, you know, it was a few years ago, and she brought a suit against a radio host for sexually assaulting her, and she said, I'm not really interested in your money, I just want a dollar, and that dollar is going to represent something both to me and to the world of women who have experienced what I've experienced. And that's what happened. The jury gave her a dollar. And -- and it was -- it was unquestionable physical harm, but she just asked for this one dollar to say that she had been harmed. Why -- why -- why not?
+Q28. (elena_kagan) I thought you might say that, but then why isn't that the same as this? The Petitioner here said he was harmed. He wasn't able to speak when he should have been able to speak. And, you know, whether it's hard to monetize or it's not hard to monetize, he's just asking for a dollar to redress that harm.
+Q29. (elena_kagan) But these are just words. In the same way that Taylor Swift's harm compensated her, so too here. I mean, they don't really compensate anybody, but it's all the place of wants for a -- for -- for an acknowledged harm.
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

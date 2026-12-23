@@ -1,0 +1,121 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2022.22-58_res ===
+Opening:
+S0. Thank you, Mr. Chief Justice, and may it please the Court: The states proved their standing at trial based on harms well recognized by this Court's precedents, prevailed on merits arguments grounded firmly in the INA's text, and received vacatur, the standard APA remedy.
+S1. Petitioners respond by attempting to rewrite the law of Article III, the INA, and the APA.
+S2. They are wrong.
+S3. Petitioners call the states' standing illegitimate because -- because it is based on the costs states incur when Petitioners violate federal law.
+S4. But such costs fall well within those held as sufficient in at least Massachusetts versus EPA and Department of Commerce.
+S5. As this Court has recognized before, the states bear many of the consequences of federal immigration decisions.
+S6. Those consequences fit comfortably in this Court's traditional Article III standing framework.
+S7. On the merits, the -- the final memorandum is unlawful for multiple reasons, most clearly because it treats Section 1226(c) as discretionary, while both this Court and every previous administration have acknowledged it as mandatory.
+S8. Petitioners respond by appealing to resource constraints and their prosecutorial discretion, both of which are beside the point.
+S9. The states do not claim the Petitioners must remove anyone in particular.
+S10. Rather, Petitioners' detention obligations run only to -- arise before and after their decision to prosecute and run only to a small subset of this nation's illegal aliens.
+S11. Finally, eliminating the APA's vacatur remedy would jettison nearly a century of administrative practice.
+S12. When Congress empowered federal courts under Section 706 to set aside agency action, it authorized courts, consistent with pre-APA practice, to vacate unlawful rules, not merely to disregard them.
+S13. This Court should not hold otherwise.
+S14. I welcome the Court's questions.
+Questions:
+Q0. (clarence_thomas) General Stone, I'd like you to respond to some of our back and forth about 1252(f), particularly as it affects your standing in this case and whether or not you can obtain the remedies that you seek. For example, is vacatur -- vacatur actually possible under 1252(f)?
+Q1. (elena_kagan) It strikes me, General, that you had a better argument on this score and maybe a good argument before Aleman Gonzalez, but after Aleman Gonzalez, it -- it seems hard to me for you to make the case. I'm just going to read you a quote there. We held that 1252(f)(1) "barred orders that require officials to take actions that in the government's views are not required by the INA and to refrain from actions that again in the government's view are allowed by the INA." So wouldn't vacating the Guidelines here require DHS officials to take enforcement actions that in the government's view are not requi
+Q2. (neil_gorsuch) General, I take your point about declaratory judgments, but just -- I -- I just want to press a little bit further on this same point, and -- and that is, for purposes of -- of standing and -- and redressability, you -- you took the position, I believe, that vacatur does solve Texas's problems because the immigration laws will be enforced differently without the Guidelines than with the Guidelines, right?
+Q3. (neil_gorsuch) So, without the Guidelines, the government will enforce the immigration laws differently in a way that satisfies Texas?
+Q4. (neil_gorsuch) We can spin it out as long as you want.
+Q5. (neil_gorsuch) Okay. And if that's the case, then why isn't a -- a vacatur of the Guidelines enjoining in the language that we used last term the government's ability to enforce the immigration laws in a certain way?
+Q6. (neil_gorsuch) Well, isn't that Texas's whole point, is that under 1226, 1231, the government must do certain things and it's not doing it because of the Guidelines. Getting rid of the Guidelines will fix the problem, and, therefore, the government is now effectively required to enforce the immigration laws differently than it otherwise would.
+Q7. (amy_coney_barrett) But they could -- I mean, the Guidelines are gone, but that doesn't mean that ICE officers or DHS couldn't more informally say we're going to exercise our prosecutorial discretion not to institute removal proceeding against this particular non-citizen.
+Q8. (amy_coney_barrett) But it's your burden to show standing, right?
+Q9. (ketanji_brown_jackson) But why isn't the causal relationship the chain broken in the sense that you have voluntary decision-making by Texas, say, in relation to the criminal justice costs, that you are -- you feel compelled or you want to go after individual people? In other words, aren't the costs associated with Texas's decision to incarcerate or parole certain non-citizens if the federal government decides not to detain them, aren't those a result of the state's own policy choices in a way, you know, that we have recognized or decided is not sufficient in a case like Pennsylvania versus New Jersey?
+Q10. (ketanji_brown_jackson) All right. Well, separate -- separate out the -- the -- can we just for a second separate out the criminal justice costs from the healthcare and other things that would be required? With respect to the criminal justice costs, presumably -- first of all, the federal government has said that they have determined that these particular individuals aren't going to be a high risk and so that's why they're not detaining them. So why isn't Texas's determination to detain them on Texas? I mean, presumably, there will be other states that might agree with the federal government and say, you know, we're 
+Q11. (ketanji_brown_jackson) That's a merits question. I mean, you know, I -- I guess my point is just in terms of injury and who is bearing the cost and why. Isn't it Texas's determination to go after and detain or keep detained these people, you know, a cost that Texas has chosen to incur? The Guidelines don't require states to keep these people in custody.
+Q12. (ketanji_brown_jackson) So can we answer Judge -- Justice Sotomayor's question about net costs then? So, fine, there might be costs with respect to this group of people, but the government -- the federal government says that you're going to save a whole lot based on other aspects of the operation of the Guidelines. What -- what's your response to that?
+Q13. (sonia_sotomayor) You have to prove standing. And we have said in Arizona, the Arizona case, that you have to show the net effect. And you didn't. You didn't show -- what the government has said and what the record clearly proves is that there's been a surge at the border; if left unattended, that surge would overwhelm all of the border states, not just Texas; and that the cost of doing that has to give them greater priorities in terms of aliens who are already here. But we know that many of those people coming in will be risks to the state of Texas, et cetera. Why haven't you shown that that net effect of keep
+Q14. (sonia_sotomayor) No, but you have to -- you have to show -- you can't look at a piece of a policy and say I don't like a piece. You have to look at the policy altogether.
+Q15. (elena_kagan) General, do you think that there's any immigration policy that you could not challenge under the way you view standing?
+Q16. (elena_kagan) It's hard to think of, I guess is what I'm saying. I mean, if all you need to do is to say we have a dollar's worth of costs and you don't even need to think about the benefits on the other side, I mean, every immigration policy, you let in more people, you let in fewer people, is going to have some effect on a state's fiscal condition. Maybe they'll get less or more tax dollars. Maybe they'll have to spend less or more money. I mean, every single immigration policy. And then, you know, not to mention all the other policies in the world that if a state comes in and says I -- I got a dollar's w
+Q17. (elena_kagan) It -- it's not responsive to my question.
+Q18. (elena_kagan) I mean, look -- and this isn't anything that has to do with this Administration. You know, some other administration will come in and the California solicitor general will be standing where you are. And, you know, there's an issue here, especially with respect to immigration policy. Immigration policy is supposed to be the zenith of federal power, and it's supposed to be the zenith of executive power. And, instead, we're creating a system where a combination of states and courts can bring immigration policy to a dead halt.
+Q19. (elena_kagan) You're -- you're -- you're not saying that you have a special kind of injury here. You're saying all the usual rules apply, maybe more than the usual rules, and all you need to show is a dollar's worth of costs.
+Q20. (elena_kagan) I -- I guess what strikes me is that these very broad arguments that the Solicitor General is making, maybe we shouldn't -- even if we don't think that we should accept them as broad prohibitions, the fact that you are not the party directly regulated, the fact that you are challenging an enforcement action, particularly an enforcement action where the most discretion has been given to executive officials, but -- but those form the backdrop by which we should say, you know, it's just not enough that you're coming in here with a set of speculative possibilities about your costs. You have to do 
+Q21. (elena_kagan) Yeah, I'm -- I'm -- I'm saying that, like, coming in and saying, you know, it seems to us that we have some costs associated with this and we're not going to look at the benefits and we're not going to look at the fact that, as Judge Sutton said, the fact that there are priorities, you know, that -- that person A will be -- you know, will -- will not be removed versus person B will, that -- that that doesn't particularly show that your net costs are -- even that your -- your -- your gross costs are going to rise, let alone your net costs. And all of the speculation and all of this kind of like
+Q22. (elena_kagan) -- say something about that? Can I -- one more?
+Q23. (elena_kagan) I mean, just to think about just the backdrop of this case and what's going on here, I mean, just add to the notion, not your fault, this is not, you know, but in Texas, there are divisions within districts. You can pick your trial court judge. You know, you play by the rules, that's fine, but you pick your trial court judge. One judge stops a federal immigration policy in its tracks because you have a kind of sort of speculative argument that your budget is going to be affected.
+Q24. (john_g_roberts_jr) Thank you, counsel. I'd like to move to the merits a little bit. The Solicitor General on the -- on the other side responded to some of my questioning about the impossibility by emphasizing that, well, that's a good reason to think that Congress really didn't intend that result. You know, it's -- it's -- it's -- it's a compelling argument, and what is your answer? I mean, to the extent it is impossible -- it is impossible for the executive to do what you want him to do, right?
+Q25. (john_g_roberts_jr) Well, assuming we think it would be, if not impossible, surprising and very difficult for the executive to comply, isn't that a consideration we should take into account in trying to figure out if "shall" means "shall"? Because, there certainly, there are cases where we've said "shall" means "may."
+Q26. (brett_m_kavanaugh) But the -- but the resources are still not there. And so I guess, on both standing and to pick up on Justice Kagan's question, standing and merits, and the Chief Justice's questions as well, there's a tradition of not allowing people to challenge non-enforcement decisions. Linda R.S. stands as probably the lead precedent on that. And so too on the merits question, there is a tradition of reading statutes with -- against the backdrop of prosecutorial discretion that at least in the federal context is rooted in Article II and then Castle Rock talks about that background principle in the state co
+Q27. (brett_m_kavanaugh) How about if Congress said you must prosecute, that the executive must prosecute everyone who violates this law?
+Q28. (brett_m_kavanaugh) That would be a problem under Article II, don't you think?
+Q29. (brett_m_kavanaugh) Well, isn't -- how is that different from what we have here in terms of -- you know, let's change that hypothetical, you must arrest, the executive must arrest everyone who there's probable cause to believe violated the law. How is that different from, theoretically, from this -- this provision?
+
+=== CASE SCOTUS_2023.23-367_pet ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: Section 10(j) authorizes district courts to grant preliminary injunctions that they deem just and proper.
+S1. 10(j) thus requires district courts to apply the traditional four factors as set out in Winter versus NRDC.
+S2. This Court should reverse.
+S3. The court of appeals held that Winter's four factors do not apply under Section 10(j).
+S4. All that mattered below was whether any facts supported a non-frivolous legal theory and whether there was harm, not whether that harm was irreparable.
+S5. The government argues that whether a two-or four-part test governs, statutory context compels district courts to conduct "a less exacting and more deferential inquiry into the merits without undertaking an intensive effort to resolve factual issues." But 10(j) contains no language, much less clear language, diluting the traditional standard.
+S6. Preliminary injunctions are extraordinary and drastic remedies.
+S7. Here, the Board seeks a coercive injunction backed by contempt sanctions, and the Board seeks the very same injunctive relief that it would get if it won the case.
+S8. Such relief is highly inappropriate absent a clear showing under all four factors.
+S9. The government justifies deference because the Board, not tri al courts, ultimately decide the merits at the back end.
+S10. But Congress directed trial courts, not the Board, to apply the Winter factors at the front end.
+S11. The Board hasn't even made any factual findings to defer to.
+S12. Agencies have no expertise whatsoever in how courts should exercise their equitable discretion.
+S13. Indeed, the Board in its adjudication will not even consider the four Winter factors.
+S14. This Court has never deferred to an agency's litigation position, and it should not start here.
+S15. I welcome your questions.
+Questions:
+Q0. (clarence_thomas) Ms. Blatt, the government says that Petitioner's ahistorical, decontextualized approach is inconsistent with the statutory text, the basic premises of equity, and over a century of case law. What's your reaction to that? (Laughter.)
+Q1. (clarence_thomas) Do you think their real --their -- the government argues that you're -- because they are protecting the Board's jurisdiction, as opposed to the courts' jurisdiction, that that's a difference.
+Q2. (ketanji_brown_jackson) But this is not just the standard preliminary injunction that district courts do on a daily basis in regular, ordinary cases within their jurisdiction that they control. I mean, this is an injunction that is being provided for in a specific paragraph of this statute, which I'm sure you agree, does, the statute, require some consideration of the Board's prerogatives. The Board is the one that is ultimately making this unfair labor practice determination in the first instance. Congress is setting up a Board to take care of these issues. So it's --it's not the ordinary PI that the --that district
+Q3. (ketanji_brown_jackson) No, I understand, but we are in a particular context, and I think the context has to inform how we understand what Congress intended with respect to this provision of the statute providing for this kind of injunction.
+Q4. (ketanji_brown_jackson) Well, I guess what I'm -- what I'm referring to is that we already have a very different context insofar as the Board is assigned by Congress with the requirement or duty to investigate unfair labor practices and make the decision in the first instance as to whether or not they occurred. That doesn't happen in other PI contexts. So I get that in other PI contexts, the district court is doing the fact finding and all of the things you're talking about. This is a different context.
+Q5. (sonia_sotomayor) Ms. Blatt, you used in your brief 12 times the description of using the stringent version of the four -factor test. Is that different than the standard four-factor test?
+Q6. (sonia_sotomayor) Well, all right. Now you're doing something else.
+Q7. (sonia_sotomayor) I understand very well why you say we don't give deference to the Board on the likelihood of success on the merits, which -- there's some language in some of the court's decisions below that they think they have to, and that's the stuff about not weighing credibility, et cetera. I -- I do understand why that needs to be corrected because you're right, it's the Court that has to decide the likelihood of merits. But, with respect to the other three prongs -- irreparable harm, balance of the equities, public interest -- in Winter and Nken, we talked about that there has to be a recognition of the
+Q8. (sonia_sotomayor) I mean, firing all eight of the union organizers, I think --
+Q9. (sonia_sotomayor) -- it's hard to see that, although I do understand that some of the organizers did different things than others.
+Q10. (sonia_sotomayor) And the ALJ who's made factual findings here to whom the Court will have to eventually give deference found that at least two of these union representatives should have been fired because they did something more than stay after hours.
+Q11. (sonia_sotomayor) There were employees there who were staying after hours that weren't fired.
+Q12. (sonia_sotomayor) But there were two others who didn't union organize that weren't fired.
+Q13. (neil_gorsuch) You --you don't dispute, though, the district court could take that fact that --
+Q14. (neil_gorsuch) -- Justice Sotomayor mentioned into account in the course of weighing whether an injunction's warranted?
+Q15. (neil_gorsuch) Yeah, pretextual, and a district court could make that determination the way the ALJ did perhaps.
+Q16. (amy_coney_barrett) You'd be happy with weighing the harm to the union organizing against the harm to Starbucks in retaining the employees who had violated store policy by staying after hours, with all the pretext considerations that Justices Gorsuch and Sotomayor have referred to.
+Q17. (ketanji_brown_jackson) But wait. Before you leave Factor 3, why -- why is -- I'm sorry, is that the irreparable harm factor you're talking about?
+Q18. (ketanji_brown_jackson) Oh, I see. All right. So irreparable harm, what -- what is the -- what is being addressed there? I thought it was the Board's -- whether the Board's remedial authority would be harmed, that that's why they're seeking a preliminary injunction.
+Q19. (ketanji_brown_jackson) -- but you -- you -- you've said that many times and you suggest that this is happening all the time. There's record evidence that in the last year the Board has sought 14, 14, 1 -4, 10(j) injunctions. So it's not as though this is happening a lot.
+Q20. (ketanji_brown_jackson) Right. But what I'm saying is, if -- if we're -- if we're worried about than an abusive Board doing things that it's not supposed to be, giving undue deference, it seems like the Board is pretty careful when it's determining whether or not to even seek these injunctions since it's only asked for it 14 times.
+Q21. (ketanji_brown_jackson) But I guess what I'm saying is they're only saying that in 14 cases. I mean, you're right, maybe -- maybe they should be going faster, but they have only asked for this kind of injunction in a very, very small number of cases. Twenty thousand complaints are filed with the Board. Seven hundred result in Board action. And of those 700 that the Board is investigating and doing and determining, they've asked for this kind of injunction 14 times. So, I mean, I appreciate that maybe the standards we need to look at and I understand four factors versus two factors, but this is not sounding like a hug
+Q22. (elena_kagan) So, when you said the normal process, so it's just the traditional four-factor test applied normally? That's what you want?
+Q23. (elena_kagan) It's --it's supposed to be a clarifying question.
+Q24. (elena_kagan) Maybe I 'll take that as a compliment -- (Laughter.)
+Q25. (elena_kagan) -- that you think I'm that crafty, but really --
+Q26. (elena_kagan) And -- and -- and just on -- on the -- on this --on the irreparable harm part, you say in your reply brief that under that four-factor test, applied normally, the Court is supposed to decide whether delay is going to frustrate, I'm using your words, frustrate the Board's ability to remedy the alleged unfair labor practices, so you have no problem with that?
+Q27. (elena_kagan) And on the equities and the public interest, I mean, I think also in your brief you acknowledge that when the -- a statute like this is involved and public interests are involved, a court is supposed to take that into account in a way that's different from what it might in a statute between private parties -- excuse me, in a case between private parties with only private interests.
+Q28. (amy_coney_barrett) Are you saying that chill is never enough for irreparable harm?
+Q29. (amy_coney_barrett) It's just that it requires more of a showing than the Sixth Circuit required here?
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

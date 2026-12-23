@@ -30,7 +30,7 @@ from pathlib import Path
 
 BENCHMARK = 3
 CLARIFY = ("unclear conclusion", "unclear term")
-CRITIQUE = ("dangling end", "not broken down")
+CRITIQUE = ("dangling end", "not broken down", "stated claim")
 
 
 def shares(trees: list[dict]) -> dict[str, float]:

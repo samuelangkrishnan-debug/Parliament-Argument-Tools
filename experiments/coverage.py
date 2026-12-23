@@ -19,7 +19,7 @@ runs = [Path(r) for r in sys.argv[1:]]
 ref = json.load(open("data/validation.json"))
 model = SentenceTransformer("stsb-mpnet-base-v2")
 TH = 0.6
-GAPS = ("dangling end", "not broken down")
+GAPS = ("dangling end", "not broken down", "stated claim")
 as_q = lambda t: f"What shows that {t['text'].rstrip('.')}?"
 # Coverage (best wording): each target also in the open forms the writer now uses (change 18):
 # "Is it true that ...?" and, for a counter-case requirement, "Could it be that <the situation>?".

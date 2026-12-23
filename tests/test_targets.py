@@ -66,8 +66,10 @@ def main():
     m = out["meta"]
     assert m["attempts"] == {"terms": 2} and m["problems_after_retry"] == [], m
     got = [(t["type"], t["at"], t.get("kind")) for t in out["targets"]]
-    assert got == [("dangling end", "1.1.1.1", "fact"), ("dangling end", "1.1.2", "fact"),
-                   ("dangling end", "1.2", "fact"), ("dangling end", "1.3.1", "fact"),
+    assert got == [("stated claim", "1.1", "fact"), ("stated claim", "1.1.1", "fact"),   # change 28
+                   ("dangling end", "1.1.1.1", "fact"), ("dangling end", "1.1.2", "fact"),
+                   ("dangling end", "1.2", "fact"), ("stated claim", "1.3", "prediction"),
+                   ("dangling end", "1.3.1", "fact"),
                    ("dangling end", "1.4", "value"), ("unclear term", "1.1.1", None),
                    ("set aside", "point 6", None)], got
     assert [t["id"] for t in out["targets"]][:2] == ["T1", "T2"]
@@ -88,7 +90,7 @@ def main():
     assert term["quote"].startswith("a city study") and len(term["readings"]) == 2
 
     text = (pdir / "s2_targets.txt").read_text()
-    assert "TARGETS in MAYOR's argument (7)" in text and "reading 2:" in text and "needed for 1:" in text, text
+    assert "TARGETS in MAYOR's argument (10)" in text and "reading 2:" in text and "needed for 1:" in text, text
     assert "alongside 1.4 [dangling]" in text, text
     print(text)
 

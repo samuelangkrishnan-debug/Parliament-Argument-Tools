@@ -1,0 +1,112 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2019.18-328_res ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: Mr. Gant and I agree that this case is about the relationship between this Court and Congress.
+S1. Congress provided in the FDCPA that the statute of limitations would begin to run when the violation occurs, not when it is discovered.
+S2. That answers the question presented in the cert petition.
+S3. The plain meaning of "violation occurs" concerns when the defendant commits the violation, not when the plaintiff learns of it.
+S4. Unlike more ambiguous phrases, like "claim accrues" or "liability arises," "violation occurs" simply can't be read any other way.
+S5. And we know Congress itself understands "violation occurs" that way because, in other statutes, including the 1978 Right to Financial Privacy Act, Congress used the phrase "violation occurs" to distinguish an occurrence-based limitations period from a discovery-based one. But --
+Questions:
+Q0. (sonia_sotomayor) Is your position simply -- did I let you finish?
+Q1. (john_g_roberts_jr) I -- I think you still have a little time left, don't you?
+Q2. (ruth_bader_ginsburg) But I thought -- but I thought that the -- Justice Scalia and my opinion in TRW spoke about the discovery rule, not equitable tolling, exception to the discovery. The discovery rule could apply in cases of fraud.
+Q3. (elena_kagan) -- I mean, there might be variants of equitable tolling, mightn't there? I mean, one -- one variant is there were extraordinary circumstances, an earthquake hit, and so I couldn't file this suit in time, and so you should toll the statute of limitations until I can. I mean, that would be one. And then a different one would be this kind of: I couldn't possibly have known that the statute of limitations had even started to run because there was fraud committed against me. Is that right? I mean, you can put them all under an umbrella label, but those are two different things, aren't they?
+Q4. (elena_kagan) -- and is your view that those are foreclosed by this statute, or is your view simply that those arguments were waived and this case has nothing to do about them -- with them?
+Q5. (elena_kagan) -- not taking a position one way or the other about whether those equitable defenses can be raised?
+Q6. (john_g_roberts_jr) So -- so it's an open question, if you have a typical -- I don't know if it's typical -- but equitable tolling situation, the hurricane, you know, whatever, the -- even the courthouse is closed sort of thing, even though you're dealing with a statute of the sort you have here, that those claims could certainly be raised? Or at least you think it's an open question?
+Q7. (elena_kagan) And, similarly, the Bailey kind of equitable rule? You're also saying where -- you're -- you're also saying that you're just not saying? (Laughter.)
+Q8. (john_g_roberts_jr) But I suppose what you have to maintain, though, is that equitable tolling has a higher or different threshold than simply a discovery rule?
+Q9. (stephen_g_breyer) Should -- look, my recollection of Cada and so forth, one, the statute might provide for tolling. That's the argument in front of us. You say no; he says yes. You're going on the words. A second basis would be equitable tolling. The -- the courthouse blows up or something, hurricane. That's not here. Forget it. The third is sometimes called equitable estoppel, and that's no man should benefit from his own wrong. Hmm, that might apply here, except for the fact that the Third Circuit said absolutely waived, he never raised it, and so forth, and he doesn't even claim he raised that one. But there
+Q10. (ruth_bader_ginsburg) -- but if we don't agree with you that this is under the rubric of equitable tolling, I mean, I thought Justice Scalia was very clear when he said the discovery rule as a general matter doesn't toll when your statute of limitation triggered by the -- what was the occurrence -- of the violation, but, he said, there is an exception to the non-application of the discovery rule for fraud. We have recognized historical -- historical exception for cases based on fraud.
+Q11. (sonia_sotomayor) He's turning over in his grave hearing that. (Laughter.)
+Q12. (sonia_sotomayor) -- issued, which is like what a violation -- when a violation occurs, we still apply the equitable doctrine, the concealment doctrine in Exploration, even though the languages are almost identical. So how do you separate Exploration from here?
+Q13. (sonia_sotomayor) So are you saying there's no self-concealing fraud whatsoever? That the very act that you do -- this is what they're claiming -- the very act that they -- that you are alleged to have done doesn't -- wouldn't qualify? Assuming -- and I know that you take issue with whether you really knew that was his address or not and whether the lawyer just made a mistake in not seeing his regular files. I want to put all of that aside. Let -- let us assume for the sake of argument that the lawyer knew this wasn't the address, that the lawyer knew the process server had effected sewage service, and yet he l
+Q14. (sonia_sotomayor) Not to the defendant but to the court. It's still conduct that would be fraudulent, maybe not on the -- on -- on -- on the defendant but certainly on the court. And why should that deprive the defendant of a cause of action?
+Q15. (brett_m_kavanaugh) -- I have the terminology correct -- sorry -- on a couple of the legal points? So, on the discovery rule, there's a discovery rule linked to fraud, as Justice Ginsburg said. You first look to whether it's in the statute. You say no. If it's not in the statute, if you're correct about that, you see if there's some kind of -- there's an equitable discovery doctrine, also linked to fraud, that can apply. But your argument is that no equitable doctrines were raised here and, therefore, we shouldn't consider the scope of how that might apply. Is that accurate?
+Q16. (brett_m_kavanaugh) Okay. The other part of that is you were making an argument that the words of the statute here expressly displaced equitable discovery. And I think that's a shakier argument because that would mean any time it's not in the statute itself, it's also -- meaning discovery, it's also expressly displaced. You don't need this argument to win, but you are giving it as an alternative, and I want to press you on that.
+Q17. (brett_m_kavanaugh) -- I know you're not saying that --
+Q18. (elena_kagan) -- an equitable doctrine. You don't think that Congress has to say no equitable doctrines?
+Q19. (brett_m_kavanaugh) Yeah. I agree with you on that, on the statutory discovery.
+Q20. (brett_m_kavanaugh) But there still exists, I think you just said, a kind of equitable discovery rule unless Congress has displaced that. And I would assume there's a higher bar for Congress to expressly displace the equitable discovery than there is for whether it's in the statute in the first place.
+Q21. (elena_kagan) -- I think that that distinction is helpful, but I want to push back on it a little because it's all statutory interpretation, isn't it? I mean, as long as we understand that Congress could say, "and no equitable doctrines shall apply either," then, in some sense, we're doing statutory interpretation even when we say that Congress didn't displace statute -- equitable doctrines, aren't we?
+Q22. (brett_m_kavanaugh) -- you'd need something akin to a plain statement to get rid of the equitable doctrines in the statute. You probably are going to frown on the phrase "plain statement" but something clearer.
+Q23. (brett_m_kavanaugh) -- equitable, so we're not going to assume silence displaces these equitable doctrines, right?
+
+=== CASE SCOTUS_2022.21-984_res ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: For over 80 years, the FLSA has made two things clear: One, a bona fide executive must be paid on a salary basis, and, two, a pure daily rate employee is not paid on a salary basis.
+S1. The highly compensated employee regulation requires payment on a salary basis.
+S2. There's only two ways to get there under the regulatory scheme.
+S3. The first is Rule 602, the general rule, and the second is a special rule for workers who are paid on a hourly, daily, or shift basis.
+S4. There are a number of textual historical reasons why the -- why Helix is unable to meet the FLSA's general rule.
+S5. You can look at the first two sentences as fantastic.
+S6. There has to be an amount earned.
+S7. That amount earned has to be a predetermined amount.
+S8. That predetermined amount has to be fixed on a basis in time and it is, under the regulation, a weekly or less frequent basis.
+S9. Mr. Hewitt was paid on a daily basis.
+S10. Mr. Clement, my friend, just said that he was paid on a daily basis.
+S11. It's conceded at the Joint Appendix 113.
+S12. Daily basis is more frequent than weekly basis.
+S13. The next sentence of 602(a) says that the full salary has to be paid without regard to the days worked.
+S14. Mr. Hewitt was paid with regard to the days worked.
+S15. And there are several other reasons throughout the text.
+S16. Now, even though Helix cannot meet the general rule under 602, the Department of Labor provided a special rule under 604(b) for hourly, daily, or shift employees.
+S17. Maybe they can meet the salary basis.
+S18. But Helix concedes they can't satisfy that section.
+S19. They disclaim that they should even be of use to this section, which was made to help employers.
+S20. That concession is telling because it's meant to avoid sham salaries.
+S21. I welcome the Court's questions.
+Questions:
+Q0. (clarence_thomas) Do you think this is a -- that your client's salary is a sham salary?
+Q1. (clarence_thomas) Do you think his compensation was a sham?
+Q2. (clarence_thomas) The difficulty is just, for the average person looking at it, when someone makes over $200,000 a year, they normally think of that as an indication that it's a salary. And not -- then you certainly don't normally think of someone making $200,000 a year as a day laborer. And so that's -- you've -- you've got this ill fit. If you were talking about $20,000 a year, you would be -- people would say that makes sense. And I think that's the difficulty that you're having, that -- and -- and -- and a point that Mr. Clement made, I mean, the regs say that's -- their own -- Department of Labor's regs sa
+Q3. (clarence_thomas) But it doesn't define -- the statute doesn't really define it. That's the difficulty.
+Q4. (brett_m_kavanaugh) Can I -- can I stop you there on the salary basis test, 602?
+Q5. (brett_m_kavanaugh) Because the key word is "receives." That's the first key word. And then the second two key words are "or part." So, on "receives," it doesn't say "computes" or "calculates," as it does in 604. It says, "receives each pay period on a weekly, or less frequent basis, a predetermined amount constituting all or part of the employee's compensation." My understanding is he received every other week at least $963. Is that accurate?
+Q6. (brett_m_kavanaugh) Okay. Why doesn't that answer the 6 -- the 602 argument?
+Q7. (brett_m_kavanaugh) And 963 is part of his compensation and it's more than 455 and he receives it every other week.
+Q8. (brett_m_kavanaugh) I guess I'm missing -- just focus on 602.
+Q9. (brett_m_kavanaugh) I'm just -- you have a separate 604 argument, and deal with that. But on 602, it says "receives," not "calculates," and it says "part," and he receives every other week -- I'm repeating myself now -- 963.
+Q10. (brett_m_kavanaugh) It seems like 602 is just straightforward, unless -- and I think this was the import of some of -- some of Justice Kagan's questions -- you -- "receives" in context doesn't really mean the actual physical receipt, but, you know, assuming it does, then I don't understand your 602 argument.
+Q11. (brett_m_kavanaugh) -- it doesn't say that. But I -- I take your point. That's a decent argument. But I just -- it does not say that. It says "receives."
+Q12. (brett_m_kavanaugh) Can I just ask a factual question? Was he guaranteed at least 963 a week?
+Q13. (ketanji_brown_jackson) -- but that wasn't his predetermined weekly amount, right? Some weeks, he could make more than the -- than the 950. Some weeks, he could -- there was not a predetermined weekly amount in this case, correct?
+Q14. (brett_m_kavanaugh) Well, hold on. Hold on. There was a predetermined weekly amount --
+Q15. (brett_m_kavanaugh) -- because it was -- 963 was part of the total compensation. Wasn't that predetermined that he would get at least 963?
+Q16. (ketanji_brown_jackson) -- that the -- the reg -- the regulation -- the regulation doesn't say predetermined part, right? It is the predetermined weekly amount, a part of which can be given to you, blah, blah, blah.
+Q17. (ketanji_brown_jackson) So the predetermined weekly amount is what we care about. And, here, in this situation, we have a predetermined daily amount.
+Q18. (ketanji_brown_jackson) At the end of each week, we don't know how much he's going to make for the week. That's the point.
+Q19. (ketanji_brown_jackson) So -- so Helix could not set up, like, a direct deposit for him, right, because they don't know -- you know, usually a direct deposit is, like, two weeks, you get a predetermined amount for the two weeks, and you set it up with your bank, so your employer's not even paying attention to it. That's the sort of standard salary, at least as I think the common understanding is. But, here, Helix can't do that because they don't know what his payment is for the week. They have to pull the timesheets and figure out how many hours he worked. So doesn't that make him more of the daily labor, hourly labo
+Q20. (samuel_a_alito_jr) No, I -- I -- I don't think a sergeant major makes over $200,000 a year. (Laughter.)
+Q21. (samuel_a_alito_jr) Maybe. Could I ask you about the statute?
+Q22. (samuel_a_alito_jr) If we interpret that in accordance with the way the terms would have been understood by ordinary people when the FSL -- FLSA was enacted, it says that the overtime rule shall not apply to any employee employed in a bona fide executive, administrative, or professional capacity.
+Q23. (samuel_a_alito_jr) And you said -- you told somebody, okay, here's an employee who's going to make over $200,000 a year or whatever the equivalent was back then, and the person is going to supervise other employees. Is that person employed in an executive, administrative, or professional capacity or not? What would the answer be?
+Q24. (samuel_a_alito_jr) Okay, I get the -- I get your argument. So these are -- you're saying it's not the ordinary meaning of these terms. It's a specialized meaning. They're terms of art. "Executive, administrative or professional" capacity in this context had a special meaning. That's your -- that's your argument. It may be a good argument.
+Q25. (samuel_a_alito_jr) You mean it's only the CEO? It's not -- it's not the -- the head of a division?
+Q26. (samuel_a_alito_jr) So this -- this -- the only executive is the top person?
+Q27. (ketanji_brown_jackson) Mr. Sullivan, isn't your point that the reason the form of the payment relates to the character of an executive because, as Justice Sotomayor said at the beginning, the executive who's a salaried person can take the afternoon off on Friday and still pay his mortgage because he's still going to get the full amount? The difference is that when someone is not a salaried worker, they have to work each hour or each day to get the payment. And I know it's a minimum amount, says Mr. Clement, that he gets for each day that he works, but he still has to actually work it. He can't take the afternoon off
+Q28. (samuel_a_alito_jr) I mean, does somebody who's out working on an oil rig have the option, as a practical matter, to take the day off? I'd like to take the day off and play golf. (Laughter.)
+Q29. (samuel_a_alito_jr) Bring the helicopter out here to take me back to the mainland so I can play golf.
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

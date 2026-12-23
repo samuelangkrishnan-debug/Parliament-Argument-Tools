@@ -1,0 +1,108 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2020.19-1414_pet ===
+Opening:
+S0. Thank you, Mr. Chief Justice, and may it please the Court: Indian tribes, like other sovereigns, have the core inherent authority to investigate and detain suspects within their borders for the violation of another sovereign's law.
+S1. Every single source that this Court looks to in assessing inherent tribal authority confirms that limited ability.
+S2. The executive has entered into numerous treaties that presuppose it, Congress has ratified those treaties and passed affirmative legislation that reflects it, courts have repeatedly upheld it, and on-the-ground law enforcement practice has long depended on it.
+S3. The Ninth Circuit's decision here upsets all of those understandings.
+S4. Its tribal sovereignty analysis would logically suggest that tribes are reduced to no more than private citizens in policing rights-of-way and non-Indian land on their reservations.
+S5. And I think that's the position Respondent's taking.
+S6. But even the Ninth Circuit realized how untenable that would be, so it created a novel, complicated, and ultimately unworkable law enforcement regime.
+S7. The decision below replaces familiar Fourth Amendment standards codified in the Indian Civil Rights Act with an unprecedented standard that nobody is going to know how to apply, officers or courts.
+S8. It will also force tribal officers to curtail otherwise reasonable policing activities when a suspect claims to be non-Indian or the officer isn't sure about Indian status or the status of the land that he's on.
+S9. The holding lacks any meaningful support, substantially chills tribes' ability even to enforce their own laws against their own members, and endangers everyone on Indian reservations.
+S10. It should be reversed.
+Questions:
+Q0. (john_g_roberts_jr) Well, Montana -- Montana came after Colville. And -- and I'm not saying that we haven't recognized some inherent authority, but this is a question of tribal sovereignty over non-members, and I assume that would -- would extend to criminal jurisdiction.
+Q1. (john_g_roberts_jr) I understand that as an alternative theory, and -- and, you know, we can -- we can talk about that. But you -- you say Montana applies to legislative and civil and regulatory. On what basis would you suggest that executive power, such as is being exercised here, is subject to a different rule than legislative and judicial power?
+Q2. (clarence_thomas) Thank you, Mr. Chief Justice. Mr. Feigin, the -- the Ninth Circuit analogized the police officer here to a private citizen. And if we accept that, that the police officer is actually a private citizen here, then why does the statute, the Indian Civil Rights Act, even apply?
+Q3. (clarence_thomas) So, if we -- if -- if we find that -- that the officer here was within his jurisdiction to engage in this stop, do we have to -- should we ultimately reverse here, or should we send it back to have it analyzed to determine whether or not Terry is satisfied?
+Q4. (clarence_thomas) Do you, in your discussion with the Chief Justice with respect to Montana, do you think that -- you know, Lara was decided after that and it seemed to undercut Montana. Could you discuss that just a bit?
+Q5. (stephen_g_breyer) Do you -- would you like to and could you help explain to me an ordinary state policeman has certain authority to make arrests or to investigate situations on an interstate highway. How -- how in your view does the tribal policeman have the same or a lesser authority and why?
+Q6. (stephen_g_breyer) Why do they have the authority to, say, enforce or arrest anyway or hold people whom they believe reasonably are violating Montana law, but then they can't try that person for violating the Indian tribe law?
+Q7. (samuel_a_alito_jr) Mr. Feigin, do you think you could offer us a general test for distinguishing between those aspects of sovereignty that tribes retained and those that they did not? So, if you -- if I gave you this partial sentence, I wonder if you could complete it: Tribes retain those aspects of sovereignty that -- fill in the rest.
+Q8. (samuel_a_alito_jr) Does the authority you claim the tribes retain go further than simply detaining a non-Indian on reasonable suspicion? I think you -- you just said in answer to Justice Breyer that a tribal officer could not actually make an arrest. Could the -- could the officer make a -- the kind of search incident to arrest that would otherwise be possible? For example, if a non-Indian was in the car -- in a car, could the officer search areas of the car that the person could grab and might have -- where there might be a weapon hidden?
+Q9. (samuel_a_alito_jr) Well, suppose a -- suppose a tribal officer is -- is -- is not -- is not stopping a car on the highway but is driving around the reservation and sees through the window of a house owned by a non-Indian on a parcel of land that this individual owns and see that there is drugs in plain view. Could -- what can the officer do under those circumstances?
+Q10. (sonia_sotomayor) Mr. Feigin, basically, in your briefs, you've argued that this Court should look to whether the exercise of tribal sovereignty would be consistent with the overriding interests of the federal government. I'm not quite sure what that has to do with much. Shouldn't we be looking at what rights the Indians, the tribal Indians, have been given? And, here, it seems to me that inherent in a detention-and-hold right is the right to investigation. The Ninth Circuit basically said that they can investigate to find out if someone's an Indian or not. And if they're an Indian, presumably, they would have 
+Q11. (sonia_sotomayor) And -- and -- and isn't that a simpler argument than all the arguments that -- about sovereignty that everyone's been having? If it's a contractual right the Indians have been given, there's no constitutional violation in just being held for the police to determine whether or not you're guilty of a crime sufficient to be arrested. Why can't we just go in -- on that simple basis?
+Q12. (sonia_sotomayor) So, if one of my colleagues thinks that Montana controls, you lose it?
+Q13. (sonia_sotomayor) -- that this is the extreme impact on sovereignty that Montana references.
+Q14. (elena_kagan) Mr. Feigin, if you could continue with this point. I guess what I'd like to know is, if there are these two alternative ways that you could have written your brief, and one is the inherent authority way, which you, in fact, used, and the other is the Montana exception 2 way, what are the different consequences of the Court proceeding along either of these paths? And why did you make the choice that you did?
+Q15. (elena_kagan) I guess, Mr. Feigin, I really was just asking about -- you said we just don't think Montana applies. But, other than sort of analytic purity in your mind, you have no -- you don't see any real difference between the two approaches?
+Q16. (elena_kagan) I -- I guess what I'm really asking is, like, what -- what are these different implications? I mean, I'm just sort of not understanding why you're pushing down one road rather than the other and -- and thought I'd just ask you, why are you pushing down one road rather than the other?
+Q17. (neil_gorsuch) Good morning, counsel. I -- I -- I guess I would have approached this thinking that tribal sovereignty remains until and unless Congress has withdrawn it in some fashion and that the relevant question here is, what -- what does the Major Crimes Act do to Indian sovereignty? And, there, it's clear that Congress has withdrawn jurisdiction to try certain non-native people in certain locations within Indian country. Fine. My question approaching it that way, Mr. Feigin, is, where is the line? The Major Crimes Act clearly precludes states or -- or tribes from trying certain individuals, non-native 
+Q18. (neil_gorsuch) I -- I understand that, but if you could address it based on the premise I've given you.
+Q19. (neil_gorsuch) Well, if -- if you're going to look to the deputization statute, why doesn't that just foreclose even a Terry stop?
+Q20. (neil_gorsuch) You say it forecloses an arrest. Why wouldn't it go so far as to foreclose a Terry stop?
+Q21. (neil_gorsuch) Oh, yeah, but you're saying they -- they possessed that authority antecedent to any statute. And -- and -- and I guess my question, again, is, where does that sovereign authority end that's been preserved? And why would it stop at Terry as opposed to an arrest?
+Q22. (neil_gorsuch) -- thank you, counsel. My -- my time's expired, I'm afraid.
+Q23. (brett_m_kavanaugh) Thank you, Chief Justice. Good morning, Mr. Feigin. Does the authority here come from the Constitution?
+Q24. (brett_m_kavanaugh) And I guess my question remains, does that come from the Constitution, or how does that fit within the Constitution?
+Q25. (brett_m_kavanaugh) And I -- it's not affirmatively granted by the Constitution. You also said it's not affirmatively granted by Congress, I think you said in response to Justice Sotomayor. Correct?
+Q26. (brett_m_kavanaugh) The other side says this is, in effect, a separation of powers case and that Congress has given the executive the authority to enter into cross-deputization and that hasn't been done here and that, instead of the courts jumping in, we should let Congress and the Executive Branch fill any public policy holes that may exist. Your response?
+Q27. (amy_coney_barrett) Mr. Feigin, I'd like to go back to your interchange with Justice Gorsuch. You said that the authority -- the investigative authority doesn't extend past Terry stops into arrests because arrests mark the beginning of the adjudicatory process. We -- I -- I didn't quite follow whether you were saying to Justice Gorsuch that the reason why tribes lack authority to arrest is because they are implicitly divested of that authority under the Constitution, so even under the Colville rationale or whether it's the cross-deputization statutes or whether it's our prior cases making clear that tribes lack t
+Q28. (amy_coney_barrett) Well, this is my problem, and I'm not suggesting that I think we should say that it stretches that far, but I'm trying to figure out what rationale says that the tribes would retain the authority to do a Terry stop but not to arrest, particularly when you think about the fact that, I mean, one -- one reason for the practical problems that you identify is that it's difficult for federal or state authorities to police the public rights-of-way that go through reservations. So, if a tribal officer does a Terry stop, I mean, a Terry stop's supposed to be temporary, who knows how long it might take 
+Q29. (amy_coney_barrett) Well, my time is up, but I'll just say it seems to me that under the Fourth Amendment that is an arrest, but thank you, Mr. Feigin.
+
+=== CASE SCOTUS_2023.23-124_res ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: The U.S. Trustee does not speak for the victims of the opioid crisis.
+S1. Quite the opposite, the Trustee appointed the official committee, my client, as the fiduciary representing their interests.
+S2. Every one of the creditor constituencies in this case comprising individual victims and public entities harmed by Purdue overwhelmingly supports the plan.
+S3. Indeed, it was the creditors that insisted on the release of the creditor claims against the Sacklers for the same injuries to avoid a value-destroying victim-against-victim race to the courthouse that would result in no recovery for virtually all except the United States.
+S4. That unrebutted finding grounded in a massive record built on years of creditor victim-led efforts refutes the Trustee's eleventh-hour speculation of some magic alternative permitting an equitable victim recovery.
+S5. That is why the fact-finder relied on Section 1123(b)(6)'s broad terms to approve the tailored release as essential to restructuring the debtor-creditor relationship in this case on which lives literally depend.
+S6. I welcome the Court's questions.
+Questions:
+Q0. (clarence_thomas) Mr. Shah, what would be the difference between -- if -- if the Sacklers had gone through bankruptcy and discharged this or reached an agreement? How would this agree -- how would it look different from the release?
+Q1. (clarence_thomas) Well, let's -- let's assume that the -- the Sacklers actually filed for --
+Q2. (john_g_roberts_jr) -- here, you have basically the, what is it, 3 percent we're talking about of the individual claimants. What if you have a situation where the 97 percent is a particular type of claimant, individual claimants, but the 3 percent that is holding out are different -- have different claims altogether, commercial claims? Could the individuals and the bankruptcy court force the commercial claims into the bankruptcy settlement?
+Q3. (john_g_roberts_jr) -- you say in the practice, but under the code, is there something that requires --
+Q4. (john_g_roberts_jr) -- it to be a supermajority of every class?
+Q5. (john_g_roberts_jr) In -- in -- in one sense, you do have different classes.
+Q6. (john_g_roberts_jr) You have a class that recognizes the -- the need to have recovery on an individual victim basis.
+Q7. (john_g_roberts_jr) But then you have a class that prefers to see the claims go forward, the money isn't enough or however you want to phrase it. They have different interests.
+Q8. (john_g_roberts_jr) And yet you have a supermajority of the one --
+Q9. (elena_kagan) -- Mr. Gannon suggests that if we rule for him, it actually gives victims greater leverage in this kind of situation.
+Q10. (elena_kagan) But I really want to know, like, you know, why?
+Q11. (elena_kagan) Because there's something to what Mr. Gannon says. You rule for him, then you have another tool in your toolbox when -- when -- when the people that you represent sit around the table with Purdue and the Sacklers.
+Q12. (sonia_sotomayor) I -- I -- I -- I --
+Q13. (sonia_sotomayor) -- I -- I get -- I get --
+Q14. (sonia_sotomayor) -- I know you're making this very dramatic, but I read your brief, and your brief says the -- in your brief, you argue that all personal injury claims against the Sacklers are derivative of claims against Purdue, and so only a small subset of claims fall into the consensual -- nonconsensual third-party release of direct claims at issue in this case.
+Q15. (sonia_sotomayor) So you're telling me that most claims are -- are derivative and that there's only a few direct claims. So, if there's only a few --
+Q16. (sonia_sotomayor) -- direct claims, how is that going to leave the estate?
+Q17. (sonia_sotomayor) Tell me what direct claims exist that --
+Q18. (sonia_sotomayor) Yeah, but the states are all willing to settle --
+Q19. (sonia_sotomayor) -- to -- to -- to settle with you.
+Q20. (sonia_sotomayor) Well, the other side is saying every -- whether we call it opt-in or opt-out -- I'm still not sure why opt-out is not okay -- but, if all the states are saying consensually we're going to agree, so we're not going to sue you, we're not states, you're telling me that the individual claims are mostly derivative --
+Q21. (sonia_sotomayor) -- like personal injury and others. We're talking -- by allowing the -- you're talking about a small subset, using your own words, of claims that are direct will survive. How is that going to be an inducement to the Sacklers to pull out of this deal?
+Q22. (sonia_sotomayor) All the states are going to say we won't sue you.
+Q23. (john_g_roberts_jr) Thank you, counsel. Justice Thomas, anything further? Justice Alito? Justice Sotomayor? Justice Kagan? Justice Gorsuch? Justice Kavanaugh?
+Q24. (brett_m_kavanaugh) What about individual suits against the Sacklers that could happen if you lose this case, there's a liquidation, so you get nothing from the estate.
+Q25. (brett_m_kavanaugh) Individual suits against the Sacklers, why is that not an available path? Just -- I know you hit on this, but I want you to finish that.
+Q26. (brett_m_kavanaugh) What about the abatement programs? What -- can you talk about those briefly?
+Q27. (brett_m_kavanaugh) What explains in your view then the United States' position given that it's not like them to read the word "appropriate" narrowly?
+Q28. (ketanji_brown_jackson) So my one nagging concern about your --
+Q29. (ketanji_brown_jackson) -- emphatic presentation is I'm thinking about those circuits that do not permit third-party nonconsensual releases.
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

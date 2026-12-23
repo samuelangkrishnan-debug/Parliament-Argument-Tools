@@ -1,0 +1,112 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2022.22-49_res ===
+Opening:
+S0. Thank you, Mr. Chief Justice, and may it please the Court: Section 924(j)(1) provides enhanced federal penalties for the most serious Section 924(c) offenders, those who not only bring a -- a gun to a crime of violence or drug trafficking crime but actually take it out and use it to kill someone.
+S1. In doing so, Section 924(j) does not eliminate the basic sentencing requirements of Section 924(c).
+S2. Under ordinary principles of statutory interpretation, this Court should harmonize Sections 924(c) and (j).
+S3. And under the Court's Blockburger precedents, the most natural way to do that is to read Section 924(j) to create an aggravated version of the same Section 924(c) offense.
+S4. In cross-referencing subsection (c), Section 924(j) sweeps in all of subsection (c)'s provisions.
+S5. It does not, as my friend suggests, pick and choose particular factual elements.
+S6. And Section 924(c) states that its mandatory minimum sentence shall apply to any person who engages in the basic offense conduct.
+S7. As the questions this morning have indicated, Petitioner plainly falls within that category.
+S8. Section 924(j) then incorporates -- then requires that the court consider whether to add additional punishment for the homicide.
+S9. Whatever overall sentence the court chooses, it is therefore imposed under both Sections 924(c) and (j), and the consecutive sentencing requirement applies.
+S10. Now my friend says that reading -- this reading causes conflict between the mandatory minimum sentences in Section 924(c) and Section 924(j)'s incorporation of the punishments for murder and manslaughter and, in particular, the involuntary manslaughter provision he was discussing this morning.
+S11. But those provisions can be harmonized in the way I've just described.
+S12. Indeed, Section 924(c)(5), on page 3a of the Government's appendix, necessarily works this way.
+S13. It includes its very own 15-year mandatory minimum for using armor-piercing ammunition and then adds on top the same murder and manslaughter penalties nearly verbatim as Section 924(j).
+S14. Just as there's no internal inconsistency in Section 924(c)(5), there's no internal inconsistency in the government's reading of Sections 924(c) and (j).
+S15. I welcome the Court's questions.
+Questions:
+Q0. (clarence_thomas) What do you do with the language in 924(c) that refers to sentences -- it says notwithstanding any other provision of law, no sentence imposed on a person under this subsection. I -- I -- I would get -- understand your argument if it said "section," but "subsection." So how do you reconcile that with your -- what you just said?
+Q1. (elena_kagan) Well, but why is that, Ms. Ross? I mean, suppose that (j) had not said in the course of a violation of subsection (c) but just repeated all of subsection (c)'s language. Then what?
+Q2. (ketanji_brown_jackson) But it also doesn't say if you're convicted of subsection (c). I mean, I think that's the problem for your argument. It says "in the course of a violation of subsection (c)." And so I don't understand why the government believes in this case that it's entitled to the penalty structure that comes with Section (c) if a person is convicted of (c) when (j) doesn't say and it could easily have said any person who's convicted of subsection (c), et cetera.
+Q3. (ketanji_brown_jackson) So what do you do with the fact that (j) was actually enacted at a different time than (c)?
+Q4. (ketanji_brown_jackson) And that suggests to me that Congress was careful and thoughtful about the placement of (j). They could have put it in (c) to accomplish what you've talked about, but they didn't. And (j) has its own penalty provision, not specifically cross-referenced in any way to (c)'s penalty provisions. So I guess it just sort of seems to me that the enactment history also undermines the government's view that (j) is supposed to be ordering some sort of aggregation of the (c) penalties.
+Q5. (ketanji_brown_jackson) But, of course, it doesn't say subsection (c) as a whole. It just says a violation of subsection (c). I -- I appreciate that you keep saying that every time you talk about subsection (c) as it's referenced in (j), but that's not what it says.
+Q6. (ketanji_brown_jackson) Which you can commit without reference to subsection (c)'s cumulative penalties or any penalty, any of the mandatory minimums or anything like that, right? It's not the government's position that you wouldn't have a violation of subsection (c) without, you know, the penalty structure.
+Q7. (sonia_sotomayor) It is correct, isn't it, that under your theory, subparagraph (c)(5)(B) is superfluous?
+Q8. (sonia_sotomayor) But still, why add it if how you kill somebody is irrelevant under your view?
+Q9. (sonia_sotomayor) Because they're all going to get the -- the same sentence, so why did Congress add (c)(5)(B)?
+Q10. (sonia_sotomayor) That's because your reading doesn't treat them separately. You want us to mesh them together. That's the reason why. Petitioner's reading gives a reason. You're absolutely right. If you do it in this way, you're going to get this minimum. If you don't do it in this way, you get the maximum under (j) alone.
+Q11. (elena_kagan) Isn't the truth of the matter here that Congress just made a mistake?
+Q12. (sonia_sotomayor) -- absurd? You have a sentence that gives you permission to impose the death penalty. That's a really big difference. We do things -- we rule under absurdity where it makes no sense whatsoever. The whole purpose of (j) was to give the prosecutor even more of a weapon, death.
+Q13. (brett_m_kavanaugh) -- what I think Congress was generally concerned and is still concerned about what it views as light sentences in cases involving guns, so 924, drug and crimes of violence where guns are -- are carried or used. But, if you think about 924(j), do you think Congress was concerned that judges were imposing light sentences when there was a killing as well?
+Q14. (brett_m_kavanaugh) -- but you want to read in the -- the -- the no -- no concurrent sentence provision into 924(j), and I -- I realize I'm reconstructing here, so -- but Congress could think, okay, there's a problem with light sentencing in certain kinds of drug/gun cases, but I'm not sure they would have thought there's a problem of light sentencing in cases where there's a killing. But I'm --
+Q15. (ketanji_brown_jackson) But I -- can I go back to the absurdity point? Because I guess I'm wondering the opposite of what Justice Kagan said was, which -- which is, isn't the truth of the matter that we have a different Congress in 1994 than we had in 1968 so that, when (j) was created, perhaps that Congress made a different policy choice about the determination of mandatory minimums versus increasing the maximums, all of that seems perfectly rational to me as opposed to absurd. So can you speak to that kind of thought process?
+Q16. (ketanji_brown_jackson) True, but you made the absurdity argument, and I -- what that --
+Q17. (ketanji_brown_jackson) -- calls upon us to do is to evaluate the extent to which Congress's determination is or is not absurd. And what I'm positing is that a Congress in 1994 that is looking at (j) and the circumstances that you describe as someone dying in the context of use-and-carry scenarios could have decided we're not going to put another mandatory minimum in this. Instead, we're going to offer the government the death penalty. We're going to increase -- make it any term of years, which means that the government can argue at sentencing consecutiveness. The government can argue that this should be really much 
+Q18. (ketanji_brown_jackson) I'm asking how the Court looks at -- not -- at (j), not 924(c). What -- why is it absurd for a Congress that is enacting (j) to have had a separate penalty structure that did not incorporate the mandatory minimums of (c) but instead took care of that circumstance through, as the text says here, giving the death penalty, increasing the maximums and the like?
+Q19. (samuel_a_alito_jr) We -- we have sort of a strange situation here where Petitioner argues -- invokes the rule of lenity but argues that -- at least this is what I got from the brief -- that it's possible for the government to charge a (c) violation and a (j) violation separately. They would be two -- there would be two separate violations. And you, on the other side, say, no, you can't do that. So could you comment on this?
+Q20. (brett_m_kavanaugh) -- the government, going forward, will charge both.
+Q21. (brett_m_kavanaugh) So the -- the -- the problem is really retrospective from your perspective, because, going forward, you'll charge 924(c) and 924(j) in circumstances like this?
+Q22. (john_g_roberts_jr) Would -- if you do go with both, aren't you going to be confronted with the problem that your friend talked about, which, for the same offense, you could get one sentence that says to be -- minimum of 30 years and the other one maximum of 15?
+Q23. (elena_kagan) If the Court were to rule for Mr. Lora on the question presented on the theory that this language in (j), "in the course of violation of subsection (c)," does not incorporate all of subsection (c), and the Court were to leave it at that, and the Court were to say nothing about the Blockburger question, which isn't really before us in the same way, what would the government do? Would the government then say, okay, things have changed, we're viewing this differently now, we're going to start charging (c) and (j)?
+Q24. (brett_m_kavanaugh) Can -- can I just be very clear? You said you would counsel against us doing -- and I want to be exactly sure on what you're counseling us against doing.
+Q25. (ketanji_brown_jackson) But that's not the Blockburger test. I don't understand. So you're -- you're suddenly now asking us as a result of this case to revisit Blockburger and what it says about when there are separate offenses?
+Q26. (ketanji_brown_jackson) So you've already said that this fails the Blockburger test. That's the government's view. And I understood Justice Kagan to be saying, can we not talk about that in this case, whether it meets the Blockburger test or not, and still rule in favor of Mr. Lora? And you're saying no. But I don't understand why that is.
+Q27. (ketanji_brown_jackson) All right. Can we disagree with that part of it without revisiting whether it's one or a different offense? You've said two different things in that. I mean, I didn't understand Blockburger to speak to the penalties in this way.
+Q28. (ketanji_brown_jackson) And what's your answer to that question? You say it -- it -- it satisfies the Blockburger test, meaning that they are one and the same, like a lesser included offense, but it also incorporates the other penalty. Is that your view?
+Q29. (ketanji_brown_jackson) Is that what Blockburger says? If they're one offense, then the penalties of one necessarily get imported into the other? That's what I'm asking you.
+
+=== CASE SCOTUS_2021.20-826_res ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: Brecht and AEDPA/Chapman are both preconditions to habeas relief and both standards have been met here.
+S1. Mr. Davenport was actually prejudiced by the unconstitutional shackling, as the court of appeals found under Brecht.
+S2. The state has not sought review of that Brecht determination before this Court.
+S3. The finding of actual prejudice necessarily means the state court adjudication on the merits was an unreasonable application of the Chapman standard.
+S4. There is a clear and logical relationship between Brecht and AEDPA/Chapman, with Brecht setting the higher hurdle.
+S5. Chapman requires the state to prove on direct review the error was harmless beyond a reasonable doubt.
+S6. That means the state must show there was no reasonable possibility the error contributed to the verdict.
+S7. AEDPA then asks whether a fair-minded jurist could agree with that Chapman determination.
+S8. Brecht, in turn, asks whether there is more than a reasonable possibility the error contributed to the verdict.
+S9. Comparing the standards, where there is more than a reasonable possibility the error contributed to the verdict, as is the case here, no fair-minded jurist could agree there is no reasonable possibility the error contributed to the verdict.
+S10. Put differently, a fair-minded jurist confronted with more than a reasonable possibility of harm could not find the error harmless beyond a reasonable doubt.
+S11. That relationship between the standards was recognized by this Court in Fry and again in Ayala, and it's also been recognized in the practical experience of federal courts applying these standards for more than 20 years.
+S12. Through multiple rounds of briefing, the state has never identified a single case in which Brecht was satisfied but AEDPA/Chapman was not satisfied.
+S13. Therefore, where a finding of actual prejudice under Brecht has been made and that finding does not rest on sources of law that would not be permissible to consider under 2254(d), the Brecht inquiry answers the AEDPA questions.
+S14. I'd now be happy to take the Court's questions.
+Questions:
+Q0. (clarence_thomas) Counsel, would you comment or respond to Justice Alito's point as to the stature or status of Brecht as an equitable doctrine in comparison with AEDPA, which is statutory? Does one have preference over the other, the statutory over the equitable, or are they both to be treated -- given the same weight?
+Q1. (clarence_thomas) Well, I understand that, but if you had to choose between one or the other, which has the higher status?
+Q2. (clarence_thomas) Well, Brecht is -- is a -- an opinion, a decision from this Court, and, as I said, it's equitable. AEDPA is statutory. And you don't think there's any difference as far as which has the higher stature and which one should command more of our attention?
+Q3. (clarence_thomas) Well, if you think -- if you don't think that they can be -- if you don't think they are compatible -- let's assume just for the sake of discussion that someone thinks they're incompatible. Which takes precedent?
+Q4. (elena_kagan) I mean, if that's true, Ms. Bahal, that both have to be satisfied, then why not just tell courts that both have to be satisfied? You know, it seems like kind of a waste of pages and a kind -- but, you know, just go through the motions, do it twice. And I understand why you don't want that, because that's not the way the Sixth Circuit decision reads, so it's unfair perhaps to ask you to answer this question because, you know, your client has a real interest in keeping this judgment. But, I mean, if just -- I guess -- I guess my question here is -- is, if one, you know, generally subsumes the ot
+Q5. (elena_kagan) And so why not just say, you know, you -- you have to do it just so we're sure that no errors are taking place and that AEDPA is being considered in the right way?
+Q6. (stephen_g_breyer) You can make up cases where -- where it could really lead to a different result. The habeas judge sits there and says, Smith, the juror, saw the shackle. I'm sure he saw the shackle. And so it's -- it's -- it's not harmless. It's harmful. And then he says, of course, the court of appeals over there in the state, what they said is that Smith didn't see the shackle because he was looking out the window, and I don't believe that, but I think a reasonable juror could have believed it. See? Now we've got different results from the two tests. And so they're saying, well, that could have happened. An
+Q7. (stephen_g_breyer) There was. There was a -- well, let's make it just -- just make a different thing. I mean, you see, make a different thing was -- was -- was this witness believable. The habeas judge says, yeah, I think he's absolutely believable, and, therefore, this omission here of the witness was really harmful. You know, the other one says: No, it wasn't, he wasn't believable at all. First judge: Ah, I think I agree with that second -- well, no, I don't, but I could see a reasonable juror might. Now that's being a little too honest, but you see the problem.
+Q8. (samuel_a_alito_jr) Well, Brecht calls on the federal habeas judge to make a personal judgment. The federal habeas judge could say, I personally have a grave doubt, I -- I -- I personally think that this had a substantial effect on the outcome. But AEDPA looks at something different, and a judge -- couldn't a judge say: I personally think this had a substantial effect, but a fair-minded jurist could reach -- could reasonably reach the opposite conclusion? They're looking at two different things, aren't they?
+Q9. (samuel_a_alito_jr) Well, why is that so? Isn't what I just said possible? A judge could say, I personally think that it had a substantial effect, but -- and I have no grave doubt about that. On the other hand, a reasonable jurist could reach the opposite conclusion. Is that -- is that irrational? Is it inconsistent?
+Q10. (samuel_a_alito_jr) Well, no, it's not at all the same.
+Q11. (samuel_a_alito_jr) Well, maybe our -- maybe our opinions have confused things by introducing this concept of one subsuming the other. Why shouldn't we just get rid of that? AEDPA is a statute. It says in unequivocal terms you can't grant federal habeas relief unless the decision is based on an unreasonable application of federal law defined in a certain way. Period. There's no way that federal relief, federal habeas relief, can be granted unless that is satisfied. So forget about what subsumes -- something subsuming the other. Brecht was an equitable decision. It continues to have force in a situation in which t
+Q12. (john_g_roberts_jr) This is not -- the -- AEDPA was a sea change in habeas law, and this is why it's -- and this is the argument your friend makes -- different from Brecht. It said you've made your determination under Brecht and that's fine. We don't care whether there's one judge who disagrees with the state court. We want to make sure that that determination is unreasonable, that there's no reasonable jurist out there. That's a totally different inquiry. And the same with respect to the materials that are before it. Yes, state -- you know, you may have looked at a wide range of materials, you, the federal habea
+Q13. (amy_coney_barrett) But, Ms. Bahal, I don't understand you to be arguing for straight-up Brecht. Don't you kind of argue for Brecht but as limited with the guardrails of AEDPA and that why the Sixth Circuit's decision was okay here is that it was Brecht, but they only considered clearly established Supreme Court law -- just putting aside, just assuming that they did -- and -- and all of the -- the differences that Judge Thapar points out in his dissent from the denial of en banc review, you say, well, they did all that; it was just the substantive standard. So you're advocating this hybrid thing, which seems to m
+Q14. (amy_coney_barrett) -- didn't require that because Brecht preceded 2254(d)(1). So you're not really asking just for the application of Brecht. You're trying to meld the two together in a new test, right?
+Q15. (brett_m_kavanaugh) Ms. Bahal, what about the fact that all the jurors testified that the shackles did not influence the verdict?
+Q16. (brett_m_kavanaugh) And a second question. Chief Judge Sutton in his opinion, joined by Judge Kethledge, seemed to suggest that you apply AEDPA. If the state court's issued a ruling on the harmlessness question under Chapman, then you apply AEDPA. If the state court did not issue a ruling on the merits of the harmlessness question, then you apply Brecht. So not really applying both in every case but first making that determination, did the state court actually conduct a harmlessness analysis. If so, AEDPA. If not, Brecht. Anything to say for that approach?
+Q17. (samuel_a_alito_jr) You mentioned that the state supreme court referred to "an unacceptable risk." Is there any reason why that phrase in a very short opinion should not be understood to mean a risk that cannot be ruled out beyond a reasonable doubt?
+Q18. (john_g_roberts_jr) I guess I have one further one. We talk about informally applying AEDPA and formally applying it. What do you understand that difference to be?
+Q19. (john_g_roberts_jr) No, no, I know -- I know we've used the terminology. I just want you to explain to me -- why don't you explain to me what we meant. (Laughter.)
+Q20. (john_g_roberts_jr) Justice Alito? No? All right. Justice Kavanaugh, do you have anything further?
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

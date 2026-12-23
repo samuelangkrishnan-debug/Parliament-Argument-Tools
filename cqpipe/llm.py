@@ -42,7 +42,7 @@ GEMINI_MAX_OUTPUT = 65536   # Gemini 3.1 Pro's maximum output, thinking included
 # List prices in US dollars per million tokens (prompts up to 200K tokens). Hidden thinking is
 # billed as output. Used only to report what a run cost; check against the AI Studio billing page.
 PRICES = {"gemini-3.1-pro-preview": (2.00, 12.00), "gemini-3-pro-preview": (2.00, 12.00),
-          "gemini-3-flash-preview": (0.50, 3.00)}
+          "gemini-3-flash-preview": (0.50, 3.00), "gemini-3.1-flash-lite": (0.25, 1.50)}
 
 
 class LLM:
@@ -53,7 +53,7 @@ class LLM:
         api_key: Optional[str] = None,
         cache_dir: str | Path = ".cache",
         max_tokens: int = 16000,
-        timeout: int = 600,
+        timeout: int = 300,   # a high-thinking regression takes 1-3 minutes; past 5 the request is treated as hung
         fake: Optional[Callable[[str, str, int], str]] = None,
     ):
         """
@@ -157,6 +157,7 @@ class LLM:
                     LLM.quota_hit = f"{self.provider} {self.model}: daily request limit reached"
                     raise QuotaExhausted(LLM.quota_hit) from e
                 if status in (429, 500, 502, 503, 529) and attempt < 5:
+                    print(f"  ({self.model}: HTTP {status}, retrying in {delay:.0f}s)", flush=True)
                     time.sleep(delay)
                     delay *= 2
                     continue
@@ -164,6 +165,8 @@ class LLM:
                 raise LLMError(f"{self.provider} HTTP {status}: {body}") from e
             except requests.RequestException as e:
                 if attempt < 5:
+                    why = "no answer within %ds" % self.timeout if isinstance(e, requests.Timeout) else type(e).__name__
+                    print(f"  ({self.model}: {why}, retrying in {delay:.0f}s)", flush=True)
                     time.sleep(delay)
                     delay *= 2
                     continue

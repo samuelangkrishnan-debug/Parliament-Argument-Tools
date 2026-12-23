@@ -20,9 +20,11 @@ WHAT EACH KIND OF TARGET NEEDS
   matter more than ... in this case?"
 - STATED BUT NOT SUPPORTED: the speaker says this but gives nothing to back it. Ask what supports it:
   "Is there evidence that ...?", "How do we know ...?"
-- A target with a "possibility to ask about": the argument needs that possibility to be ruled out.
-  Ask about it as an open possibility, naming it concretely: "Could ...?", "Might ... instead ...?",
-  "Is there another way to ...?"
+- STATED CLAIM: the speaker asserts this and gives some reasons for it. Ask what supports this specific
+  claim, in the speaker's own words where you can: "What supports the claim that ...?"
+- A target with "what it rules out": ask about the REQUIREMENT itself, whether it holds, as you would
+  for any other target. The situation it rules out only tells you which way it could fail; never make
+  that situation the subject of the question, and never bring in examples the passage does not give.
 - UNCLEAR TERM: a word the speaker uses can be read two ways, and the argument changes between them.
   Ask which they mean, naming the two readings in a few words.
 - UNCLEAR CONCLUSION: it is not clear what the speaker is concluding. Ask which of the two they mean.
@@ -53,10 +55,10 @@ Made-up examples (not from the passage):
       "question": "Do cars cause most of the pollution in the centre, or do other sources add more?"}
   [T2] NEEDED BUT NOT ARGUED (prediction): "The traffic would not just move to nearby streets"
        needed for: "A ban would remove most of that pollution"
-       possibility to ask about: "the cars leave the centre but their pollution moves next door"
+       what it rules out: "the cars leave the centre but their pollution moves next door"
   -> {"target": "T2",
       "framing": "The ban only cleans the air if the traffic does not simply go elsewhere.",
-      "question": "Could banning cars from the centre move the traffic, and its pollution, to the nearby streets?"}
+      "question": "Would the traffic banned from the centre stay away, rather than move to the nearby streets?"}
   [T3] STATED BUT NOT SUPPORTED (fact): "Footfall rises when streets are quiet"
        needed for: "The ban would not cost the centre's shops more than it gains"
   -> {"target": "T3",

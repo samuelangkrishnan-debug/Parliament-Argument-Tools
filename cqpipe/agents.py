@@ -17,7 +17,8 @@ from .llm import LLM, LLMError, parse_json
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "prompts"
-AGENT_NAMES = ("points", "regression", "terms", "questions", "pooled", "judge", "assume", "attacker", "defender",
+AGENT_NAMES = ("points", "regression", "terms", "questions", "pooled", "judge", "judge2", "assume2", "attacker2", "defender2", "rebutter", "assume", "attacker", "defender",
+               "game_attacker", "game_defender", "game_judge", "debater", "mapper",
                "conclusion", "structure", "analyst", "writer", "baseline")
 PROMPT_FILES = {
     "points": "s1a_points.md",   # Sam's pipeline, stage 1 pass 1
@@ -25,7 +26,17 @@ PROMPT_FILES = {
     "terms": "s2_terms.md",      # Sam's pipeline, stage 2: unclear terms
     "questions": "s4_questions.md",  # Sam's pipeline, stage 4: the writer
     "pooled": "s4_questions_batch.md",  # stage 3 experiments: the writer for whole pools, several passages per call
-    "judge": "s3_judge.md",      # stage 3 experiment (1): zero-shot pick on importance + contestability
+    "judge": "s3_judge.md",
+    "judge2": "s3_judge_v2.md",
+    "assume2": "s3_assume_v2.md",      # (3) v2: how likely each necessary link is to break (1-3)
+    "attacker2": "s3_attack_v2.md",    # (4) v2: three attacks, burden of proof allowed
+    "defender2": "s3_defend_v2.md",    # (4) v2: defends only two, ranks its worries
+    "rebutter": "s3_rebut.md",         # (4) v2: does each attack still stand? which to press?  # stage 3 experiment (1) v2: + burden of proof, stay in the argument, not the conclusion      # stage 3 experiment (1): zero-shot pick on importance + contestability
+    "game_attacker": "s3_game_attack.md",   # (4) v3: the repeated game, cheap model, many rounds
+    "game_defender": "s3_game_defend.md",
+    "game_judge": "s3_game_judge.md",
+    "debater": "s3_debater.md",              # (6) one top-level debater preps both benches
+    "mapper": "g_map_questions.md",          # grading: which opening sentences each justice question goes after
     "assume": "s3_assume.md",    # stage 3 experiment (3): how contestable each target is
     "attacker": "s3_attack.md",  # stage 3 experiment (4): the critic in the debate
     "defender": "s3_defend.md",  # stage 3 experiment (4): the speaker's honest defender

@@ -1,0 +1,121 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2023.23-175_res ===
+Opening:
+S0. Mr. Chief Justice and may it please the Court: Robinson v. California holds that status -based punishment schemes are categorically cruel and unusual under the Eighth Amendment.
+S1. The challenged ordinances inflict status -based punishment in both effect and purpose.
+S2. Although the City describes its ordinances as punishing camping on public property, it defines campsite as anyplace a homeless person is while covered with a blanket.
+S3. The City interprets and applies the ordinances to permit non-homeless people to rest on blankets in public parks while a homeless person who does the same thing breaks the law.
+S4. The ordinances by design make it physically impossible for homeless people to live in Grants Pass without facing endless fines and jail time.
+S5. The only question under Robinson is whether there's any meaningful difference between a law that says being homeless is punishable and a law that says being homeless while breathing or sleeping or blinking is punishable.
+S6. In other words, does adding a universal human attribute to the definition of the offense make the punishment conduct -based instead of status-based?
+S7. The answer is no.
+S8. The purpose and effect of the second statute is exactly the same as the first, to make people with a status endlessly and unavoidably punishable if they don't leave Grants Pass.
+S9. Indeed all the ordinances do is turn the City's homelessness problem into someone else's problem by forcing its homeless residents into other jurisdictions.
+S10. The injunction below leaves the City with an abundance of tools to address homelessness.
+S11. It can impose time, place, manner restrictions on when and where homeless people sleep.
+S12. It can ban tents and clear encampments.
+S13. It can enforce a sleeping ban against homeless people who declines shelter and it can fully enforce laws prohibiting littering, public urination, defecation, drug use and violent or harassing behavior.
+S14. The only tool the City wants that it doesn't have is authority to impose a 24/7 City-wide sleeping ban that forces its homeless residents to either move to another jurisdiction or face endless punishment.
+S15. The state police power is broad but it does not include the power to push the burdens of social problems like poverty on to other communities or the power to satisfy public demand by compromising individual constitutional rights.
+S16. I welcome the Court's questions.
+Questions:
+Q0. (clarence_thomas) In Robinson, there was a statute that outlawed -- that said that "to be addicted" is a crime. Is there an ordinance here that says "to be homeless" is a crime?
+Q1. (john_g_roberts_jr) A number of us, I think, are having difficulty with the distinction between status and conduct. You'll acknowledge, won't you, that in those terms, there's a difference between being addicted to drugs and being homeless? In other words, someone who's homeless can immediately become not homeless, right, if they find shelter. Someone who is addicted to drugs, it's not so -- so easy. It seems to me that in Robinson, it's much easier to understand the drug addiction as an ongoing status, while here I think it is different because you can move into and out of and into and out of the status, as you 
+Q2. (john_g_roberts_jr) Well, that may limit the applicability of Robinson to a different situation, but what is the -- I mean, what is the analytic approach to deciding whether something's a status or a situation of conduct?
+Q3. (john_g_roberts_jr) Having cancer is not the same as being homeless, right? I mean, maybe I'm just repeating myself because homelessness can -- you -- you can remove the homeless status in an instant if you move to a shelter or situations otherwise change. And of course it can be moved the other way as well if you're kicked out of the shelter, whatever. So that is a distinction from all these other things that have been labeled status, isn't it?
+Q4. (john_g_roberts_jr) Well, I guess is -- is being a bank robber a status?
+Q5. (john_g_roberts_jr) Violating this ordinance means upon being asked to leave you don't leave.
+Q6. (sonia_sotomayor) Counsel, Edwards v. California in 1941 struck down a law that made it a crime to transport an indigent person, correct?
+Q7. (sonia_sotomayor) Indigency is a not -- is a condition that can change over time, but the law was aimed at the transport of a person who wasn't morally reprehensible.
+Q8. (amy_coney_barrett) How do you define a community? So when Justice Alito was describing how New Jersey has so many tightly woven municipalities close together and here, you know, the Chief Justice was asking about whether if Grants Pass, if there were -- was a new homeless shelter with lots of beds right across the border 10 minutes away, you know, could that be taken into account? And I think there was some back and forth and not necessarily agreement on that. What is your position? How do you define a community? Take that example of a homeless shelter right outside the limits of Grants Pass.
+Q9. (amy_coney_barrett) Understood. But so community doesn't need to be determined by jurisdictional lines is what you're telling me --
+Q10. (amy_coney_barrett) -- as a matter of -- because, let's see, I'm asking all of this because, in response to Justice Sotomayor, you were pointing out that our -- you know, our nation has a history and tradition of not saying you can shunt homeless people or the poor out of your jurisdiction and on to others. So -- or out of your community and on to others is I think how you --how you phrased it. So I'm asking how do we know what those lines are? And you're saying it doesn't have to be jurisdiction-specific.
+Q11. (john_g_roberts_jr) Is that cruel and unusual punishment for them to turn away someone who wants to use their shelter?
+Q12. (john_g_roberts_jr) Well, then -- then why is the Eighth Amendment implicated in this case?
+Q13. (amy_coney_barrett) Counsel, do you want to --oh, I'm sorry, Chief. Were you finished?
+Q14. (amy_coney_barrett) Do you want to address some of the line-drawing problems that we've been going back and forth? I mean, Justice Gorsuch pointed out, you know, eating is a basic human need, and it's not the case that soup kitchens or social services will always be able to meet it, and so he asked about whether the Eighth Amendment would prohibit punishment for stealing food. You might ask the same questions about trespass and squatting in structures if there are -- you know, if that was the best alternative. So how do we -- how do we draw these difficult lines about, you know, public urination and those sorts o
+Q15. (amy_coney_barrett) They have no place else to go. So a homeless person, there -- there's no facilities available, and a homeless person has no place else to go. How could a --
+Q16. (amy_coney_barrett) Take my hypothetical. Say there --there's not -- 141 commercial establishments don't want non-patrons coming in to use the facilities, there are no public facilities, and it's a generally applicable rule that says no public urination.
+Q17. (amy_coney_barrett) So it would not -- so it would not violate the Eighth Amendment to punish public urination and defecation?
+Q18. (elena_kagan) What do you think, Ms. Corkran, of this idea that Oregon's necessity defense essentially functions as an Eighth Amendment in this context, so we don't have to constitutionalize the kinds of limits that you're talking about?
+Q19. (neil_gorsuch) And some have suggested that that's really a mistake because the Eighth Amendment's about punishments. It doesn't prevent states -- limit states' capacity to engage in passing laws that make conduct or actions or anything a crime. It just goes to the nature of what punishments follow, putting aside the Excessive Fines Clause.
+Q20. (neil_gorsuch) So there's a lot of discussion in the brief about that and some -- some suggestion that, really, it's the Fourteenth Amendment that should be doing work here, if there is work to be done, because some form of the necessity defense has been always understood as inhering in due process from the founding and whether that can be enforced through state laws, which might differ, Kansas versus Kahler, but have to -- have to nonetheless cover the territory, and whether there might be injunctive relief on that basis, possible in advance, not limited to defenses, possible. Just reactions to that. I -- w
+Q21. (neil_gorsuch) Well, but, here, the more --the more -- the more limited -- I mean, let me just --
+Q22. (neil_gorsuch) -- play with that for a minute. The more natural home for a necessity-type argument is due process. That's where it's always historically been understood to lie, not the -- not an amendment having to do with punishments, right? One has to do with what you can criminalize. The other has to do with the punishments that follow. And you're not really attacking the punishments here. You're saying any punishment is impermissible.
+Q23. (neil_gorsuch) And --and any punishment is impermissible. And that is a necessity defense. That's a classic necessity defense.
+Q24. (neil_gorsuch) So, if that's the case, if that's the case, let me just -- you know, wouldn't that get rid of this awful status/conduct distinction that we have -- that we're struggling with here today? Because, if it's a necessity, it doesn't matter why it's a necessity. It's -- every person can make their own argument about why it was necessary, and then the courts will decide. We don't get into the status/conduct stuff that -- that Robinson seems to invite. Thoughts?
+Q25. (neil_gorsuch) You don't think your clients have a good necessity defense?
+Q26. (neil_gorsuch) -- have applied it. You haven't asked them to apply it, and you're
+Q27. (neil_gorsuch) Did they rule out that it might be necessary under some circumstances?
+Q28. (neil_gorsuch) You've got Excessive Fines Clause there, though, right?
+Q29. (samuel_a_alito_jr) What is your definition of the status of homelessness? Is it the lack of a place to stay indoors on a particular night, or is it something broader than that?
+
+=== CASE SCOTUS_2022.21-806_res ===
+Opening:
+S0. Thank you, Mr. Chief Justice, and may it please the Court: The difference between our position and the United States's position in this case is unbelievably narrow.
+S1. The United States agrees that this Court should not overrule decades of precedent holding that rights secured by Spending Clause laws are enforceable under Section 1983.
+S2. And the United States agrees that FNHRA creates two enforceable rights.
+S3. And we are obviously right about those points.
+S4. The only point of departure is that the United States believes that Congress showed a clear intention to preclude access to 1983 by extending FNHRA rights to residents of private nursing homes, even though they're not able to use 1983 to enforce those rights because 1983 only permits suits against government actors.
+S5. That gets the statute backwards.
+S6. FNHRA's text and context show that when Congress enacted the statute in 1987, it wanted to preserve access to all available remedies for FNHRA violations to the greatest extent possible.
+S7. Thus, as no one disputes, Congress expressly preserved the ability of nursing home residents to sue to enforce their FNHRA rights in private lawsuits under state tort law.
+S8. And, as the United States concedes, Congress expressly preserved the ability of the Attorney General to enforce these rights under CRIPA, which is just Section 1983 for the Attorney General.
+S9. We think it is equally clear that Congress wanted to preserve access to Section 1983 for two reasons.
+S10. First, the statute says it.
+S11. The statute's Savings Clause, on Joint Appendix 123, means what it says.
+S12. The Savings Clause says that other remedies will also be available to enforce FNHRA.
+S13. The legislative history confirms that that is the correct reading of the text.
+S14. Second, Congress had good reason to preserve 1983 specifically for residents of government nursing homes.
+S15. Congress knew that sovereign immunity often makes it more difficult or impossible to sue government nursing homes.
+S16. Congress also understood that when states own the nursing homes, FNHRA's scheme, which depends on states to enforce FNHRA's requirements, falls apart.
+S17. And Congress enacted FNHRA against a background of numerous laws, like CRIPA, RLUIPA, RFRA, and Section 1983 itself, that specifically hold governments to a higher standard to protect rights than private institutions.
+S18. Finally, I would also like to reiterate that, even aside from all of the above, the actual standard in this Court's cases for finding implied preclusion is exceptionally high.
+S19. It requires incompatibility between the remedies in the statute and Section 1983.
+S20. There is no incompatibility here.
+S21. I welcome the Court's questions.
+Questions:
+Q0. (john_g_roberts_jr) You -- you said -- you -- you quoted the provision referenced in the Joint Appendix about other remedies. Mr. Robbins told us that the "other" means other than the particular statute at issue. What -- what is your response to that?
+Q1. (john_g_roberts_jr) You're drawing a line between other remedies and other relief?
+Q2. (john_g_roberts_jr) That's a respect in which you depart from the Solicitor General?
+Q3. (ketanji_brown_jackson) Can I ask, wouldn't you have a stronger argument if the residents weren't given sort of individual administrative rights in this -- in this world? Maybe they aren't. And maybe I'm not reading the statute correctly. But I understood that Congress has a scheme now for allowing -- for requiring states to have plans that allow individual residents who have rights that they feel are being denied to have hearings, to have appeals, to cause the investigation of complaints. And so I'm wondering whether the incompatibility might be coming from allowing people to bring 1983 suits in lieu of following th
+Q4. (ketanji_brown_jackson) But I'm not sure that's an answer. You're just saying people don't use 1983.
+Q5. (ketanji_brown_jackson) But I guess the question is, why isn't that what Congress intended rather than giving people the -- the opportunity to get damages? And I'm looking at the administrative remedies and I see that in some sections of them there are even civil penalties that can be extracted in the context of administration, and Congress doesn't say that money that you get goes to the victims of, you know, nursing home failures and -- and neglect, so it didn't seem as though Congress really was focused on making sure that individuals in the context of these nursing homes were getting paid or getting money in compe
+Q6. (ketanji_brown_jackson) And you don't think the answer is found in the fact that there's just -- you know, if they allow this federal right to go forward, it's really not going to be something that all of the people can avail themselves of or all of the people in nursing homes because of the idea that only a few of them are state-run?
+Q7. (brett_m_kavanaugh) -- what's wrong with an administrative process, though, if it's comprehensive and works? And -- and so that's A. And then, B, you know, we have twice said, and I know you'll want to put this in context, but we have twice said the existence of a more restrictive private remedy for statutory violations has been the dividing line. And so take those two.
+Q8. (brett_m_kavanaugh) Well, if we -- if we're clear in the opinion deciding this case about this exact point, then at least Congress going forward will know what the deal is.
+Q9. (brett_m_kavanaugh) What about the point that the Secretary can come in then, you know, in circumstances where there's been deprivations?
+Q10. (john_g_roberts_jr) I was just going to say the -- your friend says that the policies were filed -- were followed, the alternative remedies, and that Mr. Talevski no longer had to take the medication and was entitled to return to the facility if he wished to do so.
+Q11. (brett_m_kavanaugh) Can I -- can I ask you then about -- so that's responsive to the one theory that you have to deal with on the comprehensive -- on the administrative scheme. The SG has, as you're well aware, an entirely different theory for why it's implicitly precluded, and I think I still think that theory is unusual, but I'd like to hear your response to that. And if you know, what would be the implications of that theory for all sorts of -- Justice Alito alluded to that, but for other cases? You may not know the answer to that, but, if you know anything about that, I'd be interested.
+Q12. (samuel_a_alito_jr) What do you make of the statement in Gonzaga that the standard for determining whether an individual statutory right exists is "no less and no more than what is required for Congress to create new rights enforceable under an implied private right of action"?
+Q13. (samuel_a_alito_jr) Well, could you have sued under an implied private right of action?
+Q14. (samuel_a_alito_jr) What -- what would you make of -- what would you make of the argument that the rights to which 1983 refers in general are different from the kind of rights that a person may assert under Spending Clause legislation? Because usually -- 1983 talks about rights secured by the Constitution and the laws, and, usually, in those instances, the laws in themselves confer the right. But Spending Clause legislation doesn't confer a right in and of itself. It's dependent on the recipient of the money agreeing. So would that -- does that make it necessary for you to show that, at the time of the adoption o
+Q15. (clarence_thomas) Mr. Tutt, if you don't use the Spending Clause analogy, what would be the basis or the authority for creating the right in the first instance?
+Q16. (clarence_thomas) Well, let me back -- I think I may have misstated that.
+Q17. (clarence_thomas) If you don't use the contract analysis -- analogy, all these Spending Clause cases have been defended on that basis, so you would have to now create a new theory. That was a basis for saying they were constitutional. If you eliminate that, what does that leave you with?
+Q18. (clarence_thomas) Well, I think the problem is that it's one thing to have the contract analogy as a basis. And then, as you play it out, you say: Well, if you -- if you continue that, you say, well, who is this contract between? And that's been the basis. It's the state is receiving the money, for example, under these conditions, so the national government can require them to do certain things. Then the next step would be: Does it also give a right to a third-party beneficiary to vindicate some of those rights? That's the way we have done it. Now you're saying it's okay to have the contract analogy at the form
+Q19. (clarence_thomas) Okay. I agree. But is the beneficiary here a party to that contract? That's -- that's the rub.
+Q20. (john_g_roberts_jr) Justice Alito? Justice Kagan? Justice Gorsuch? Justice Barrett?
+Q21. (ketanji_brown_jackson) Just really quickly, wouldn't we have to believe that how the right came into being mattered to Congress? I mean, in response to both Justices Thomas and Alito, in order to get to the position of saying Spending Clause legislation is sort of carved out of 1983 because it confers these sort of conditional rights and doesn't confer them directly, doesn't that reduce to saying: We understand that how a right came into being mattered to Congress in order to reach that result?
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

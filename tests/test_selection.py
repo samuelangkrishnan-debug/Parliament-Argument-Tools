@@ -28,10 +28,11 @@ def main():
     assert sh["1.3.1"] == 0.25, sh                                  # an only child carries its parent's share
 
     out = run_selection(s1.ITEM, pdir)
-    # the benchmark's 3: no unclear conclusion here, so the closest gaps
-    assert [t["at"] for t in out["chosen"]] == ["1.2", "1.4", "1.3.1"], [t["at"] for t in out["chosen"]]
+    # the benchmark's 3: no unclear conclusion here, so the closest gaps (stated claims included, change 28)
+    assert [t["at"] for t in out["chosen"]] == ["1.1", "1.2", "1.3"], [t["at"] for t in out["chosen"]]
     assert [(t["type"], t["at"]) for t in out["clarify"]] == [("unclear term", "1.1.1")], out["clarify"]
-    assert [t["at"] for t in out["critique"]] == ["1.2", "1.4", "1.3.1", "1.1.2", "1.1.1.1"], out["critique"]
+    assert [t["at"] for t in out["critique"]] == ["1.1", "1.2", "1.3", "1.4", "1.3.1", "1.1.1", "1.1.2", "1.1.1.1"], \
+        [t["at"] for t in out["critique"]]
     last = out["ranking"][-1]
     assert last["at"] == "point 6" and last["skip"] == "not in the main argument", last
     text = (pdir / "s3_chosen.txt").read_text()

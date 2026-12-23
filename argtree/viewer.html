@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argument tree</title>
+<script>/*D3_JS*/</script>
+<style>
+  :root {
+    --ink: #1f2430; --muted: #6b7280; --line: #cfd4dc; --bg: #f6f7f9; --card: #ffffff;
+    --claim: #1d4e89; --objection: #c2410c; --answer: #0f766e; --user: #15803d;
+    --walton: #7c3aed; --ai: #dc2626; --focus: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; font-weight: 650; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .spacer { flex: 1; }
+  .switch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; user-select: none; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+  .switch input { margin: 0; }
+  .switch .swatch { width: 22px; height: 0; border-top: 2px dashed var(--walton); }
+  .switch.ai .swatch { border-top: 2px dotted var(--ai); }
+  button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; color: var(--ink); }
+  button:hover { border-color: #9aa3af; }
+  button.primary { background: var(--claim); border-color: var(--claim); color: #fff; }
+  button.small { font-size: 12px; padding: 4px 8px; }
+  body { display: flex; flex-direction: column; }
+  main { display: flex; flex: 1 1 auto; min-height: 0; }
+  #canvas { flex: 1 1 auto; position: relative; overflow: hidden; }
+  #canvas svg { width: 100%; height: 100%; display: block; cursor: grab; }
+  #legend { position: absolute; left: 12px; bottom: 12px; background: rgba(255,255,255,.95); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--muted); display: grid; grid-template-columns: auto auto; gap: 4px 10px; }
+  #legend i { display: inline-block; width: 26px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 6px; border: 2px solid; }
+  #zoomctl { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; }
+  aside { width: 400px; min-width: 330px; max-width: 46vw; border-left: 1px solid var(--line); background: #fff; display: flex; flex-direction: column; }
+  .tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1; border: 0; border-radius: 0; padding: 10px; background: #fff; color: var(--muted); }
+  .tabs button.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--claim); font-weight: 600; }
+  .pane { flex: 1; overflow: auto; padding: 14px 16px 24px; display: none; }
+  .pane.on { display: block; }
+  .tag { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 6px; }
+  .quote { font-size: 15px; line-height: 1.45; margin: 0 0 10px; }
+  .quote.unstated { font-style: italic; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0; background: #fbfbfc; }
+  .box h3 { font-size: 13px; margin: 0 0 8px; }
+  .prompt { font-size: 14px; line-height: 1.45; margin: 6px 0; }
+  .prompt b { font-weight: 600; }
+  .reasons { margin: 6px 0 2px; padding-left: 18px; font-size: 13.5px; line-height: 1.4; }
+  .reasons li { margin: 3px 0; }
+  .verdicts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .verdicts button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  textarea, input[type=text] { width: 100%; font: inherit; font-size: 13.5px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; resize: vertical; }
+  .addrow { display: flex; gap: 6px; margin-top: 6px; }
+  .addrow input { flex: 1; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .match { font-size: 12.5px; border-left: 3px solid var(--walton); padding: 4px 8px; margin: 6px 0; background: #f7f3ff; }
+  .match.ai { border-color: var(--ai); background: #fff4f4; }
+  .speech { font-size: 14.5px; line-height: 1.65; white-space: pre-wrap; }
+  .speech mark { background: #e7eefb; border-radius: 3px; cursor: pointer; padding: 0 1px; }
+  .speech mark.k-objection { background: #fde7da; }
+  .speech mark.k-answer { background: #d9f2ee; }
+  .speech mark.k-aside, .speech mark.k-unplaced { background: #eef0f3; }
+  .speech mark.k-conclusion { background: #cfe0f7; font-weight: 600; }
+  .speech mark.focus { outline: 2px solid var(--focus); }
+  .walkbar { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #fff7e6; border-bottom: 1px solid #f4d9a6; font-size: 13px; }
+  .walkbar .spacer { flex: 1; }
+  .hidden { display: none !important; }
+  /* cards (inside SVG foreignObject) */
+  .card { width: 100%; height: 100%; border: 2px solid #3a4352; border-radius: 10px; background: var(--card); padding: 6px 9px; font-size: 12.5px; line-height: 1.3; overflow: hidden; position: relative; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .card .who { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .txt { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .card.conclusion { border-color: var(--claim); border-width: 3px; }
+  .card.conclusion .txt { font-weight: 600; }
+  .card.unstated .txt { font-style: italic; }
+  .card.objection { border-color: var(--objection); background: #fff8f3; }
+  .card.answer { border-color: var(--answer); }
+  .card.user { border-color: var(--user); background: #f3fbf5; }
+  .card.question { border-style: dashed; border-color: var(--user); border-radius: 18px; background: #f3fbf5; }
+  .card.walton { border: 2px dashed var(--walton); background: #faf7ff; color: #3b2a63; }
+  .card.ai { border: 2px dotted var(--ai); background: #fff6f6; color: #5c1d1d; }
+  .card.focus { box-shadow: inset 0 0 0 3px var(--focus); }
+  .card .more { position: absolute; right: 6px; bottom: 4px; font-size: 10.5px; color: #fff; background: #3a4352; border-radius: 9px; padding: 0 6px; }
+  .card .verdict { position: absolute; right: 6px; top: 5px; font-size: 10px; border-radius: 9px; padding: 0 6px; color: #fff; }
+  .v-holds { background: #15803d; } .v-doubtful { background: #b45309; } .v-check { background: #2563eb; }
+  .v-facevalue { background: #4b5563; } .v-needs { background: #b91c1c; }
+  .junction circle { fill: #fff; stroke: #3a4352; stroke-width: 2; }
+  .junction text { font-size: 10px; fill: var(--muted); }
+  .link { fill: none; stroke: #8a93a3; stroke-width: 1.6; }
+  .link.objection { stroke: var(--objection); stroke-dasharray: 6 4; }
+  .link.answer { stroke: var(--answer); }
+  .link.user { stroke: var(--user); }
+  .link.walton { stroke: var(--walton); stroke-dasharray: 6 4; }
+  .link.ai { stroke: var(--ai); stroke-dasharray: 2 4; }
+  .linklabel { font-size: 10px; fill: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Argument tree</h1>
+  <span class="sub" id="subtitle"></span>
+  <span class="spacer"></span>
+  <label class="switch" title="Show the premises this type of argument usually needs (Walton's schemes), and its standard questions"><input type="checkbox" id="sw-walton"><span class="swatch"></span>Argument-type suggestions</label>
+  <label class="switch ai" title="Show premises an AI suggests are needed"><input type="checkbox" id="sw-ai"><span class="swatch"></span>AI suggestions</label>
+  <button class="primary" id="btn-walk">Start run-through</button>
+  <button id="btn-export" title="Save your notes and additions to a file">Export</button>
+  <button id="btn-import" title="Load notes and additions from a file">Import</button>
+  <input type="file" id="file-import" accept="application/json" class="hidden">
+</header>
+<div class="walkbar hidden" id="walkbar">
+  <b>Run-through</b><span id="walkpos"></span><span class="spacer"></span>
+  <button class="small" id="walk-prev">Back</button><button class="small primary" id="walk-next">Next</button><button class="small" id="walk-end">End run-through</button>
+</div>
+<main>
+  <div id="canvas">
+    <svg id="svg"><g id="viewport"></g></svg>
+    <div id="zoomctl"><button class="small" id="z-fit">Fit</button><button class="small" id="z-focus">Centre</button><button class="small" id="z-expand">Expand all</button><button class="small" id="z-collapse">Collapse</button></div>
+    <div id="legend">
+      <span><i style="border-color:var(--claim)"></i>Conclusion</span><span><i style="border-color:#3a4352"></i>Speaker's statement</span>
+      <span><i style="border-color:var(--objection)"></i>Objection</span><span><i style="border-color:var(--user)"></i>Yours</span>
+      <span class="lg-walton hidden"><i style="border-color:var(--walton);border-style:dashed"></i>Argument type</span>
+      <span class="lg-ai hidden"><i style="border-color:var(--ai);border-style:dotted"></i>AI suggestion</span>
+    </div>
+  </div>
+  <aside>
+    <div class="tabs"><button class="on" data-pane="step">This step</button><button data-pane="speech">The speech</button><button data-pane="outline">Outline</button></div>
+    <div class="pane on" id="pane-step"></div>
+    <div class="pane" id="pane-speech"><div class="speech" id="speech"></div></div>
+    <div class="pane" id="pane-outline"></div>
+  </aside>
+</main>
+<script id="map-data" type="application/json">/*MAP_JSON*/</script>
+<script>
+"use strict";
+// ---------------------------------------------------------------- wording (edit freely)
+const T = {
+  stepIntro: "The speaker gives these reasons for this claim. You decide whether they get there.",
+  follows: (claim, together) => together
+    ? `Taken together, if these are all true, does <b>“${claim}”</b> have to be true?`
+    : `If this is true, does <b>“${claim}”</b> have to be true?`,
+  missing: "Is anything else needed for this to follow? Add it as a missing premise.",
+  ask: "What would you want answered before accepting this step? Add it as a question.",
+  counter: "Could the reasons all be true and the claim still be false? If so, what would that look like?",
+  noReasons: "No reasons are given for this. Is it fine to take at face value?",
+  objection: "This is an objection to the claim above. Does the speaker's answer deal with it?",
+  objectionNoAnswer: "The speaker does not answer this objection here.",
+  userNode: "You added this. You can keep building under it.",
+  suggestionWalton: (scheme) => `Suggested by the argument type: <b>${scheme}</b>. Arguments of this type usually also need this.`,
+  suggestionAI: "Suggested by AI as something this part of the argument needs.",
+  walkDone: "That is the whole argument. You can keep working on the tree: click any box, add premises and questions, and switch on suggestions."
+};
+const VERDICTS = { claim: [["holds", "Holds"], ["doubtful", "Doubtful"], ["check", "Check later"]],
+                   leaf: [["facevalue", "Take at face value"], ["needs", "Needs support"], ["check", "Check later"]] };
+const VERDICT_LABEL = { holds: "holds", doubtful: "doubtful", check: "check", facevalue: "face value", needs: "needs support" };
+
+// ---------------------------------------------------------------- data and saved state
+const MAP = JSON.parse(document.getElementById("map-data").textContent);
+const KEY = "argtree:" + MAP.id;
+const S = Object.assign({ expanded: {}, verdicts: {}, notes: {}, added: [], installed: {}, dismissed: {},
+                          show: { walton: false, ai: false }, focus: null }, load());
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable: keep in memory */ } }
+
+const N = MAP.nodes;
+const SUG = {};
+for (const kind of ["walton", "ai"]) for (const s of (MAP.suggestions[kind] || [])) SUG[s.id] = s;
+const mainRoot = (MAP.roots.find(r => r.main) || MAP.roots[0] || {}).id;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let uid = 0;
+const newId = p => p + "-" + Date.now().toString(36) + (uid++);
+
+// ---------------------------------------------------------------- what an item is
+function item(id) {
+  if (N[id]) {
+    const n = N[id];
+    let cls = n.role === "conclusion" ? "conclusion" : n.role === "objection" ? "objection" : n.role === "answer" ? "answer" : "statement";
+    if (n.origin === "unstated") cls += " unstated";
+    return { id, kind: "speaker", cls, text: n.text, who: (n.role === "conclusion" ? "Conclusion · " : n.role === "objection" ? "Objection · " : n.role === "answer" ? "Answer · " : "") + (n.origin === "unstated" ? "unstated by " : "") + n.by };
+  }
+  const a = S.added.find(x => x.id === id);
+  if (a) return { id, kind: "user", cls: a.type === "question" ? "user question" : "user", text: a.text,
+                  who: (a.type === "question" ? "Your question" : "Your premise") + (a.from ? " · from " + (a.from === "walton" ? "argument type" : "AI") : "") };
+  const s = SUG[id];
+  if (s) return { id, kind: s.kind, cls: s.kind, text: s.text,
+                  who: s.kind === "walton" ? (s.role === "question" ? "Question · " : "Needed · ") + s.scheme : "AI suggestion" };
+  if (id.startsWith("g:")) return { id, kind: "group" };
+  return null;
+}
+function isClaimish(id) { return !!N[id]; }
+
+// children of an item, in display order: reason groups, objections, answers, yours, suggestions
+function children(id) {
+  const out = [];
+  const n = N[id];
+  if (n) {
+    n.groups.forEach((g, k) => {
+      if (g.length > 1) out.push({ id: `g:${id}:${k}`, edge: "reason" });
+      else out.push({ id: g[0], edge: "reason" });
+    });
+    n.objections.forEach(o => out.push({ id: o, edge: "objection" }));
+    n.answers.forEach(a => out.push({ id: a, edge: "answer" }));
+  }
+  if (id.startsWith("g:")) {
+    const [, pid, k] = id.split(":");
+    N[pid].groups[+k].forEach(x => out.push({ id: x, edge: "reason" }));
+    return out;
+  }
+  S.added.filter(a => a.parent === id).forEach(a => out.push({ id: a.id, edge: "user" }));
+  for (const kind of ["walton", "ai"]) {
+    if (!S.show[kind]) continue;
+    (MAP.suggestions[kind] || []).filter(s => s.parent === id && !S.installed[s.id] && !S.dismissed[s.id])
+      .forEach(s => out.push({ id: s.id, edge: kind }));
+  }
+  return out;
+}
+function hasReasons(id) { return !!(N[id] && N[id].groups.length); }
+
+// ---------------------------------------------------------------- tree drawing
+const svg = d3.select("#svg"), vp = d3.select("#viewport");
+const zoom = d3.zoom().scaleExtent([0.2, 2.2]).on("zoom", e => vp.attr("transform", e.transform));
+svg.call(zoom).on("dblclick.zoom", null);
+const W = 236, H = 96, GAP_X = 26, LEVEL = 150;
+
+function build(id, depth) {
+  const node = { id, children: [] };
+  if (depth > 40) return node;
+  const kids = children(id);
+  node.hidden = kids.length;
+  const open = id.startsWith("g:") || S.expanded[id];
+  if (open) node.children = kids.map(k => Object.assign(build(k.id, depth + 1), { edge: k.edge }));
+  return node;
+}
+
+function draw(center) {
+  const roots = MAP.roots.map(r => build(r.id, 0));
+  const data = roots.length === 1 ? roots[0] : { id: "__top", children: roots };
+  const h = d3.hierarchy(data, d => d.children && d.children.length ? d.children : null);
+  d3.tree().nodeSize([W + GAP_X, LEVEL]).separation((a, b) => (a.parent === b.parent ? 1 : 1.15))(h);
+  const nodes = h.descendants().filter(d => d.data.id !== "__top");
+  const links = h.links().filter(l => l.source.data.id !== "__top");
+
+  vp.selectAll("*").remove();
+  vp.append("g").selectAll("path").data(links).join("path")
+    .attr("class", d => "link " + (d.target.data.edge || ""))
+    .attr("d", d => {
+      const sy = d.source.y + (d.source.data.id.startsWith("g:") ? 10 : H), ty = d.target.y - (d.target.data.id.startsWith("g:") ? 10 : 0);
+      const my = (sy + ty) / 2;
+      return `M${d.source.x},${sy} C${d.source.x},${my} ${d.target.x},${my} ${d.target.x},${ty}`;
+    });
+  vp.append("g").selectAll("text").data(links.filter(l => l.target.data.edge === "objection")).join("text")
+    .attr("class", "linklabel").attr("x", d => (d.source.x + d.target.x) / 2 + 4).attr("y", d => (d.source.y + H + d.target.y) / 2)
+    .text("objection");
+
+  const g = vp.append("g").selectAll("g").data(nodes).join("g").attr("transform", d => `translate(${d.x},${d.y})`);
+  g.filter(d => d.data.id.startsWith("g:")).attr("class", "junction").each(function (d) {
+    const s = d3.select(this);
+    s.append("circle").attr("r", 9);
+    s.append("text").attr("x", 13).attr("y", 4).text("together");
+  });
+  g.filter(d => !d.data.id.startsWith("g:")).each(function (d) {
+    const it = item(d.data.id); if (!it) return;
+    const fo = d3.select(this).append("foreignObject").attr("x", -W / 2).attr("y", 0).attr("width", W).attr("height", H);
+    const v = S.verdicts[it.id];
+    const hidden = (!S.expanded[it.id] && d.data.hidden) ? d.data.hidden : 0;
+    fo.append("xhtml:div").attr("class", "card " + it.cls + (S.focus === it.id ? " focus" : ""))
+      .attr("data-id", it.id)
+      .html(`<div class="who">${esc(it.who)}</div><div class="txt">${esc(it.text)}</div>` +
+            (v ? `<span class="verdict v-${v}">${VERDICT_LABEL[v]}</span>` : "") +
+            (hidden ? `<span class="more">+${hidden}</span>` : ""))
+      .on("click", (e) => { e.stopPropagation(); onCardClick(it.id); });
+  });
+  updateLegend();
+  if (center) centreOn(S.focus || mainRoot, h);
+  window.__layout = h;
+}
+
+function centreOn(id, h) {
+  h = h || window.__layout; if (!h) return;
+  const d = h.descendants().find(x => x.data.id === id); if (!d) return;
+  const box = svg.node().getBoundingClientRect();
+  const t = d3.zoomTransform(svg.node());
+  const k = t.k || 0.9;
+  svg.transition().duration(350).call(zoom.transform, d3.zoomIdentity.translate(box.width / 2 - d.x * k, box.height / 3 - d.y * k).scale(k));
+}
+function fit() {
+  const b = vp.node().getBBox(), box = svg.node().getBoundingClientRect();
+  if (!b.width) return;
+  const k = Math.min(1.1, 0.92 * Math.min(box.width / b.width, box.height / b.height));
+  svg.transition().duration(350).call(zoom.transform, d3.zoomIdentity.translate(box.width / 2 - (b.x + b.width / 2) * k, 30 - b.y * k).scale(k));
+}
+
+// ---------------------------------------------------------------- focus and the side panel
+function onCardClick(id) {
+  if (S.focus === id) { S.expanded[id] = !S.expanded[id]; }
+  else { S.focus = id; if (children(id).length) S.expanded[id] = true; }
+  save(); draw(false); panel(); highlightSpeech();
+}
+function focus(id, expand) {
+  S.focus = id;
+  revealPath(id);
+  if (expand) S.expanded[id] = true;
+  save(); draw(true); panel(); highlightSpeech(); showTab("step");
+}
+function parentOf(id) {
+  for (const [pid, n] of Object.entries(N)) {
+    if (n.groups.some(g => g.includes(id)) || n.objections.includes(id) || n.answers.includes(id)) return pid;
+  }
+  const a = S.added.find(x => x.id === id); if (a) return a.parent;
+  const s = SUG[id]; if (s) return s.parent;
+  return null;
+}
+function revealPath(id) { let p = parentOf(id); while (p) { S.expanded[p] = true; p = parentOf(p); } }
+
+function reasonsOf(id) { return N[id] ? N[id].groups.map(g => g.map(x => N[x])) : []; }
+
+function panel() {
+  const el = document.getElementById("pane-step");
+  const id = S.focus || mainRoot;
+  const it = item(id);
+  if (!it) { el.innerHTML = `<p class="muted">Click a box in the tree.</p>`; return; }
+  let h = `<span class="tag">${esc(it.who)}</span><p class="quote ${N[id] && N[id].origin === "unstated" ? "unstated" : ""}">${esc(it.text)}</p>`;
+  if (N[id] && N[id].span) h += `<button class="small" onclick="showInSpeech('${id}')">Show in the speech</button> `;
+  if (N[id] && N[id].origin === "unstated") h += `<p class="muted">The speaker argues for this but never says it; it is written as close to their words as possible.</p>`;
+
+  if (it.kind === "speaker") {
+    const n = N[id];
+    if (S.show.walton && MAP.schemes && MAP.schemes[id]) {
+      h += `<div class="match"><b>Argument type:</b> ${esc(MAP.schemes[id].title)}</div>`;
+    }
+    if (n.role === "objection") {
+      h += `<div class="box"><p class="prompt">${n.answers.length ? T.objection : T.objectionNoAnswer}</p>${verdictButtons(id, "claim")}</div>`;
+    } else if (hasReasons(id)) {
+      h += `<div class="box"><h3>Does it follow?</h3><p class="muted">${T.stepIntro}</p>`;
+      reasonsOf(id).forEach(g => {
+        h += `<ul class="reasons">${g.map(r => `<li><a href="#" onclick="focus('${r.id}');return false">“${esc(r.text)}”</a></li>`).join("")}</ul>`;
+        h += `<p class="prompt">${T.follows(esc(n.text), g.length > 1)}</p>`;
+      });
+      h += `<p class="prompt">${T.counter}</p>${verdictButtons(id, "claim")}</div>`;
+    } else if (n.speaker && n.role !== "aside" && n.role !== "unplaced") {
+      h += `<div class="box"><p class="prompt">${T.noReasons}</p>${verdictButtons(id, "leaf")}</div>`;
+    }
+    for (const kind of ["walton", "ai"]) {
+      if (!S.show[kind]) continue;
+      for (const m of ((MAP.matches[kind] || {})[id] || [])) {
+        h += kind === "walton"
+          ? `<div class="match">This states a premise of <b>${esc(m.scheme)}</b>: ${esc(m.premise)}</div>`
+          : `<div class="match ai">AI: this covers “${esc(m.requirement)}”</div>`;
+      }
+    }
+  }
+  if (it.kind === "walton" || it.kind === "ai") {
+    const s = SUG[id];
+    h += `<div class="box"><p class="prompt">${it.kind === "walton" ? T.suggestionWalton(esc(s.scheme)) : T.suggestionAI}</p>
+          <div class="verdicts"><button onclick="install('${id}')">Install into my tree</button><button onclick="dismiss('${id}')">Dismiss</button></div></div>`;
+  }
+  if (it.kind === "user") {
+    h += `<p class="muted">${T.userNode}</p>${verdictButtons(id, "claim")}<div class="verdicts"><button class="small" onclick="removeAdded('${id}')">Delete</button></div>`;
+  }
+  if (it.kind !== "walton" && it.kind !== "ai") {
+    h += `<div class="box"><h3>Add to the tree</h3><p class="prompt">${T.missing}</p>
+          <div class="addrow"><input type="text" id="add-premise" placeholder="A premise that still needs to be true"><button onclick="add('premise')">Add</button></div>
+          <p class="prompt">${T.ask}</p>
+          <div class="addrow"><input type="text" id="add-question" placeholder="A question that should be answered"><button onclick="add('question')">Add</button></div></div>`;
+    h += `<div class="box"><h3>Your notes</h3><textarea id="notes" rows="4" placeholder="Anything you want to remember about this">${esc(S.notes[id] || "")}</textarea></div>`;
+  }
+  el.innerHTML = h;
+  const ta = document.getElementById("notes");
+  if (ta) ta.addEventListener("input", () => { S.notes[id] = ta.value; save(); });
+  for (const k of ["premise", "question"]) {
+    const inp = document.getElementById("add-" + k);
+    if (inp) inp.addEventListener("keydown", e => { if (e.key === "Enter") add(k); });
+  }
+}
+function verdictButtons(id, set) {
+  return `<div class="verdicts">${VERDICTS[set].map(([k, l]) => `<button class="${S.verdicts[id] === k ? "on" : ""}" onclick="verdict('${id}','${k}')">${l}</button>`).join("")}</div>`;
+}
+function verdict(id, v) { S.verdicts[id] = S.verdicts[id] === v ? undefined : v; if (!S.verdicts[id]) delete S.verdicts[id]; save(); draw(false); panel(); }
+function add(type) {
+  const inp = document.getElementById("add-" + type); const text = (inp && inp.value || "").trim(); if (!text) return;
+  const parent = S.focus || mainRoot;
+  S.added.push({ id: newId("u"), type, parent, text });
+  S.expanded[parent] = true; save(); draw(false); panel(); renderOutline();
+}
+function removeAdded(id) {
+  const drop = new Set([id]); let grew = true;
+  while (grew) { grew = false; for (const a of S.added) if (drop.has(a.parent) && !drop.has(a.id)) { drop.add(a.id); grew = true; } }
+  S.added = S.added.filter(a => !drop.has(a.id));
+  S.focus = parentOf(id) || mainRoot; save(); draw(true); panel(); renderOutline();
+}
+function install(id) {
+  const s = SUG[id];
+  // nested AI suggestions hang under another suggestion: install the chain up to a real node
+  let parent = s.parent;
+  if (SUG[parent] && !S.installed[parent]) install(parent);
+  if (SUG[parent]) parent = S.installed[parent];
+  const nid = newId("u");
+  S.added.push({ id: nid, type: s.role === "question" ? "question" : "premise", parent, text: s.text, from: s.kind });
+  S.installed[id] = nid;
+  // re-hang this suggestion's own suggested children under the installed copy
+  S.focus = nid; S.expanded[parent] = true; save(); draw(true); panel(); renderOutline();
+}
+function dismiss(id) { S.dismissed[id] = true; S.focus = SUG[id].parent; save(); draw(true); panel(); }
+
+// suggestions nested under an installed suggestion follow it
+const _children = children;
+children = function (id) {
+  const out = _children(id);
+  for (const [sid, nid] of Object.entries(S.installed)) {
+    if (nid !== id) continue;
+    for (const kind of ["walton", "ai"]) {
+      if (!S.show[kind]) continue;
+      (MAP.suggestions[kind] || []).filter(s => s.parent === sid && !S.installed[s.id] && !S.dismissed[s.id])
+        .forEach(s => out.push({ id: s.id, edge: kind }));
+    }
+  }
+  return out;
+};
+
+// ---------------------------------------------------------------- the speech
+function renderSpeech() {
+  const text = MAP.passage, marks = [];
+  for (const n of Object.values(N)) if (n.span) marks.push({ a: n.span[0], b: n.span[1], id: n.id, role: n.role || "statement" });
+  marks.sort((x, y) => x.a - y.a);
+  let out = "", pos = 0;
+  for (const m of marks) {
+    if (m.a < pos) continue;
+    out += esc(text.slice(pos, m.a)) + `<mark class="k-${m.role}" data-id="${m.id}">${esc(text.slice(m.a, m.b))}</mark>`;
+    pos = m.b;
+  }
+  out += esc(text.slice(pos));
+  const el = document.getElementById("speech");
+  el.innerHTML = out;
+  el.querySelectorAll("mark").forEach(mk => mk.addEventListener("click", () => focus(mk.dataset.id, true)));
+}
+function highlightSpeech() {
+  document.querySelectorAll("#speech mark").forEach(mk => mk.classList.toggle("focus", mk.dataset.id === S.focus));
+}
+function showInSpeech(id) {
+  showTab("speech");
+  const mk = document.querySelector(`#speech mark[data-id="${id}"]`);
+  if (mk) mk.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+// ---------------------------------------------------------------- outline (navigate branches as text)
+function renderOutline() {
+  const el = document.getElementById("pane-outline");
+  const seen = new Set();
+  function li(id, depth) {
+    if (seen.has(id) || depth > 30) return ""; seen.add(id);
+    const it = item(id);
+    let kids = children(id);
+    if (id.startsWith("g:")) return kids.map(k => li(k.id, depth)).join("");
+    if (!it) return "";
+    const v = S.verdicts[id] ? ` <span class="muted">[${VERDICT_LABEL[S.verdicts[id]]}]</span>` : "";
+    const style = it.kind === "walton" ? "color:var(--walton)" : it.kind === "ai" ? "color:var(--ai)" : it.kind === "user" ? "color:var(--user)" : "";
+    return `<li><a href="#" style="${style}" onclick="focus('${id}',true);return false">${esc(it.text)}</a>${v}` +
+      (kids.length ? `<ul>${kids.map(k => li(k.id, depth + 1)).join("")}</ul>` : "") + `</li>`;
+  }
+  let h = `<p class="muted">The whole tree as a list. Click any line to go to it.</p><ul class="reasons">${MAP.roots.map(r => li(r.id, 0)).join("")}</ul>`;
+  const loose = (MAP.unplaced || []).concat(MAP.aside || []);
+  if (loose.length) h += `<p class="muted">Not part of the argument${MAP.unplaced && MAP.unplaced.length ? " (or not placed)" : ""}:</p><ul class="reasons">${loose.map(id => `<li>${esc(N[id].text)}${N[id].aside_why ? ` <span class="muted">— ${esc(N[id].aside_why)}</span>` : ""}</li>`).join("")}</ul>`;
+  el.innerHTML = h;
+}
+
+// ---------------------------------------------------------------- run-through
+let walk = null;
+function walkOrder() {
+  const order = [], seen = new Set();
+  const queue = MAP.roots.slice().sort((a, b) => (b.main ? 1 : 0) - (a.main ? 1 : 0)).map(r => r.id);
+  while (queue.length) {
+    const id = queue.shift(); if (seen.has(id)) continue; seen.add(id);
+    const n = N[id]; if (!n) continue;
+    order.push(id);
+    n.groups.forEach(g => g.forEach(x => queue.push(x)));
+    n.objections.forEach(o => queue.push(o)); n.answers.forEach(a => queue.push(a));
+  }
+  return order;
+}
+function startWalk() {
+  walk = { order: walkOrder(), i: 0 };
+  S.expanded = {};
+  document.getElementById("walkbar").classList.remove("hidden");
+  stepWalk(0);
+}
+function stepWalk(d) {
+  walk.i = Math.max(0, Math.min(walk.order.length, walk.i + d));
+  if (walk.i >= walk.order.length) { endWalk(true); return; }
+  const id = walk.order[walk.i];
+  document.getElementById("walkpos").textContent = ` · step ${walk.i + 1} of ${walk.order.length}`;
+  focus(id, true);
+}
+function endWalk(done) {
+  document.getElementById("walkbar").classList.add("hidden");
+  walk = null;
+  if (done) { document.getElementById("pane-step").insertAdjacentHTML("afterbegin", `<div class="box"><p class="prompt">${T.walkDone}</p></div>`); fit(); }
+}
+
+// ---------------------------------------------------------------- controls
+function showTab(name) {
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.pane === name));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "pane-" + name));
+}
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.pane)));
+function updateLegend() {
+  document.querySelector(".lg-walton").classList.toggle("hidden", !S.show.walton);
+  document.querySelector(".lg-ai").classList.toggle("hidden", !S.show.ai);
+}
+for (const kind of ["walton", "ai"]) {
+  const sw = document.getElementById("sw-" + kind);
+  sw.checked = !!S.show[kind];
+  const has = (MAP.suggestions[kind] || []).length || Object.keys(MAP.matches[kind] || {}).length;
+  if (!has) { sw.disabled = true; sw.parentElement.title = "Not prepared for this speech"; sw.parentElement.style.opacity = .5; }
+  sw.addEventListener("change", () => { S.show[kind] = sw.checked; save(); draw(false); panel(); renderOutline(); });
+}
+document.getElementById("btn-walk").addEventListener("click", startWalk);
+document.getElementById("walk-next").addEventListener("click", () => stepWalk(1));
+document.getElementById("walk-prev").addEventListener("click", () => stepWalk(-1));
+document.getElementById("walk-end").addEventListener("click", () => endWalk(false));
+document.getElementById("z-fit").addEventListener("click", fit);
+document.getElementById("z-focus").addEventListener("click", () => centreOn(S.focus || mainRoot));
+document.getElementById("z-expand").addEventListener("click", () => { const walkAll = id => { S.expanded[id] = true; children(id).forEach(k => walkAll(k.id)); }; MAP.roots.forEach(r => walkAll(r.id)); save(); draw(false); fit(); });
+document.getElementById("z-collapse").addEventListener("click", () => { S.expanded = {}; save(); draw(false); fit(); });
+document.getElementById("btn-export").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ map: MAP.id, saved: new Date().toISOString(), state: S }, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `argtree-${MAP.id}-notes.json`; a.click();
+});
+document.getElementById("btn-import").addEventListener("click", () => document.getElementById("file-import").click());
+document.getElementById("file-import").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { try { const d = JSON.parse(t); Object.assign(S, d.state || {}); save(); draw(true); panel(); renderOutline(); } catch (err) { alert("That file could not be read."); } });
+});
+svg.on("click", () => {});
+
+// ---------------------------------------------------------------- start
+document.getElementById("title").textContent = "Argument tree";
+document.getElementById("subtitle").textContent = `${MAP.speaker} · ${MAP.id}`;
+if (!S.focus || !item(S.focus)) S.focus = mainRoot;
+renderSpeech(); renderOutline();
+draw(false); panel(); highlightSpeech();
+setTimeout(() => { if (Object.keys(S.expanded).length) fit(); else centreOn(mainRoot); }, 60);
+</script>
+</body>
+</html>

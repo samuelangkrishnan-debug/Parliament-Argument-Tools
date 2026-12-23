@@ -43,6 +43,7 @@ def main(fake=None):
     ap.add_argument("--mode", default="pipeline", choices=["pipeline", "baseline", "structure", "targets", "coverage", "select", "selectors", "full"])
     ap.add_argument("--selectors", nargs="*", default=["closeness", "judge", "assume", "debate"],
                     help="Stage 3 experiments for --mode selectors (in an existing run folder with trees and targets)")
+    ap.add_argument("--rounds", type=int, default=1, help="--selectors game: rounds to play (rounds already played are kept)")
     ap.add_argument("--batch", type=int, default=4, help="--mode selectors: passages per request (the daily limit counts requests)")
     ap.add_argument("--prompt", nargs="*", default=[], help="swap an agent's prompt file, e.g. regression=s1b_regression_v1.md")
     ap.add_argument("--thinking", nargs="*", default=[], help="Gemini thinking level per agent, e.g. regression=medium or all=low (default high)")
@@ -139,7 +140,7 @@ def main(fake=None):
     t0, failed = time.time(), []
     if a.mode == "selectors":     # Stage 3 experiments: all passages together, several per request
         try:
-            res = run_selectors(items, run_dir, agents, a.selectors, a.batch)
+            res = run_selectors(items, run_dir, agents, a.selectors, a.batch, a.rounds)
         except QuotaExhausted:
             res = {}
         for k, (iid, r) in enumerate(res.items(), 1):

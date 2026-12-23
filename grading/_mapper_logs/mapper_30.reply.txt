@@ -1,0 +1,74 @@
+```json
+{
+  "cases": {
+    "SCOTUS_2020.20-366_res": {
+      "links": [
+        {"q": 0, "sentences": []},
+        {"q": 1, "sentences": []},
+        {"q": 2, "sentences": []},
+        {"q": 3, "sentences": []},
+        {"q": 4, "sentences": []},
+        {"q": 5, "sentences": []},
+        {"q": 6, "sentences": []},
+        {"q": 7, "sentences": []},
+        {"q": 8, "sentences": []},
+        {"q": 9, "sentences": []},
+        {"q": 10, "sentences": []},
+        {"q": 11, "sentences": []},
+        {"q": 12, "sentences": []},
+        {"q": 13, "sentences": []},
+        {"q": 14, "sentences": []},
+        {"q": 15, "sentences": []},
+        {"q": 16, "sentences": []},
+        {"q": 17, "sentences": []},
+        {"q": 18, "sentences": []},
+        {"q": 19, "sentences": [1, 2]},
+        {"q": 20, "sentences": []},
+        {"q": 21, "sentences": []},
+        {"q": 22, "sentences": []},
+        {"q": 23, "sentences": []},
+        {"q": 24, "sentences": []},
+        {"q": 25, "sentences": []},
+        {"q": 26, "sentences": []},
+        {"q": 27, "sentences": []},
+        {"q": 28, "sentences": []},
+        {"q": 29, "sentences": []}
+      ]
+    },
+    "SCOTUS_2023.22-846_pet": {
+      "links": [
+        {"q": 0, "sentences": [13, 14]},
+        {"q": 1, "sentences": [10, 12]},
+        {"q": 2, "sentences": [13]},
+        {"q": 3, "sentences": []},
+        {"q": 4, "sentences": [6, 7]},
+        {"q": 5, "sentences": [10, 12]},
+        {"q": 6, "sentences": [10, 12]},
+        {"q": 7, "sentences": [0, 3]},
+        {"q": 8, "sentences": [0]},
+        {"q": 9, "sentences": [13]},
+        {"q": 10, "sentences": []},
+        {"q": 11, "sentences": [13, 14]},
+        {"q": 12, "sentences": []},
+        {"q": 13, "sentences": [13, 14]},
+        {"q": 14, "sentences": []},
+        {"q": 15, "sentences": []},
+        {"q": 16, "sentences": []},
+        {"q": 17, "sentences": []},
+        {"q": 18, "sentences": []},
+        {"q": 19, "sentences": []},
+        {"q": 20, "sentences": [6, 7]},
+        {"q": 21, "sentences": []},
+        {"q": 22, "sentences": []},
+        {"q": 23, "sentences": [13, 14]},
+        {"q": 24, "sentences": [13, 14]},
+        {"q": 25, "sentences": [13, 14]},
+        {"q": 26, "sentences": [13, 14]},
+        {"q": 27, "sentences": []},
+        {"q": 28, "sentences": []},
+        {"q": 29, "sentences": []}
+      ]
+    }
+  }
+}
+```

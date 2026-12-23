@@ -1,0 +1,118 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2020.19-357_res ===
+Opening:
+S0. Thank you, Mr. Chief Justice, and may it please the Court: These cases present a single question: May a creditor stop a Chapter 13 debtor from recovering property that the creditor seized before the bankruptcy filing if the debtor does not have a court order directing the return?
+S1. For three reasons, reflected in the Court's questions today, the creditor may not prevent recovery of the property.
+S2. First, the automatic stay in Section 362(a)(3) of the Bankruptcy Code provides that a creditor may not act to exercise control over a debtor's property.
+S3. The critical language is "exercise control." Unlike action to obtain possession of property, a future event that the stay also prohibits, exercising control over property is ongoing action, and the stay expressly stops it.
+S4. Second, the automatic stay works together with the turnover provision in Section 542(a) of the code, which commands that any party holding estate property shall deliver it to the trustee or debtor.
+S5. This provision operates automatically, with no requirement that the debtor obtain a court order mandating compliance.
+S6. Third, the automatic stay and the turnover provision support a major purpose of the Bankruptcy Code: to place all estate property under the court's jurisdiction and allow the trustee or debtor to control the property from the outset of the case.
+S7. This Court recognized in Whiting Pools that an effective reorganization of a business or individual will not likely succeed if creditors can withhold estate property to get better treatment for themselves.
+S8. The automatic stay protects reorganization.
+S9. It allows greater payments to all creditors by preventing any one creditor from withholding the debtor's property.
+S10. Until 2016, the City of Chicago complied with the code, returning seized cars when debtors requested.
+S11. When the City changed its policy and refused to return my clients' cars, it acted to exercise control over them, a direct violation of the automatic stay, as the Seventh Circuit correctly held.
+Questions:
+Q0. (john_g_roberts_jr) Counsel, the basic question here is when an entity exercising control over the property of a debtor has to turn over the property to the estate. Now why wouldn't we look to the section of the code entitled "turnover of property to the estate" to figure out the answer to that question?
+Q1. (john_g_roberts_jr) Well, but they lose the protections under 542(a) unless you incorporate them by reference under 363(a). And I'm just wondering, well, why don't you assume those protections apply directly under 542 rather than indirectly under 363?
+Q2. (john_g_roberts_jr) Well, what if -- if you get the protections under 363(a) that you would get under 542, and, presumably, a creditor would not be subject to any kind of sanctions before it learns of the bankruptcy, what -- what is the -- the practical difference between the two provisions?
+Q3. (john_g_roberts_jr) By a -- by a period of a couple weeks?
+Q4. (john_g_roberts_jr) Your friend on the other side, Mr. Goldblatt, says on page 15 of his brief that the parties agree that long-settled bankruptcy law permitted a creditor to retain possession of repossessed or impounded property pending the outcome of a turnover proceeding. Is -- is he right that you agree with that?
+Q5. (clarence_thomas) Counsel, if -- if the two provisions work together, wouldn't you expect that -- that there'd be a cross-reference?
+Q6. (clarence_thomas) And on that score, it -- it would seem to me that you would actually make 542 somewhat superfluous.
+Q7. (clarence_thomas) So you said that or at least that's -- I think I heard that you say that the -- the -- the difference between proceeding under 542 versus 362 is a matter of a couple of weeks.
+Q8. (clarence_thomas) The -- I'm still interested, and I know this is -- as I've said before, this is deemed to be somewhat metaphysical, but I'm still having a problem seeing that merely having a car on an impoundment lot is exercising control over it. I understand if the City wanted to dispose of it, to auction it off, that would be exercising control over it. But merely passively holding it, would you explain to me again why that is exercising control?
+Q9. (clarence_thomas) I see that it would be exercising control if the debtor -- I mean if the creditor or the City actually delivered the property. But, if the City passively said, look, no, it's -- we have it, we're not going to go to the effort of delivering it to you, I don't see how that is anything more than passively holding property rather than acting to exercise control.
+Q10. (stephen_g_breyer) All right, I see that. I see that. But I also say, isn't that counterbalanced in the fact that there's no other security? If a debtor -- if the creditor has to turn it over immediately, he may lose the car because of time, when he shouldn't.
+Q11. (stephen_g_breyer) -- I find that a kind of balance --
+Q12. (stephen_g_breyer) -- six of one, half a dozen of the other.
+Q13. (stephen_g_breyer) Yeah, but he still has to deal with 542. On your theory, he has to deal with both.
+Q14. (samuel_a_alito_jr) Well, to follow up on Justice Breyer's question, if you are correct that 542 is self-executing, then I don't really understand your answers to his questions. Could you just take a minute to clarify that?
+Q15. (samuel_a_alito_jr) Well, the creditor seeks relief after the car is turned over, the -- the -- the City would have to turn over the car and then ask for adequate -- adequate protection?
+Q16. (samuel_a_alito_jr) It could not condition the turning over of the car on the provision of adequate protection?
+Q17. (samuel_a_alito_jr) All right. Let me ask you -- let me ask you a different question. Before 1984, would a creditor's refusal to turn over property have violated 362(a)(3)?
+Q18. (samuel_a_alito_jr) So your argument has to be that Congress made this very substantial change in the way the situation is to be treated under the Bankruptcy Act simply by adding, without any cross-reference or other clarification, the word "exercise control," the phrase "exercise control"?
+Q19. (samuel_a_alito_jr) Well, I thought you just told me that -- I thought you just told me that it makes a big difference --
+Q20. (samuel_a_alito_jr) I thought you just said it makes a big difference whether it's under 362 or 542. And then you told me, well, Congress didn't need to do more than just add the words "exercise control" because it was no big deal.
+Q21. (samuel_a_alito_jr) It makes a difference -- according to your argument, it makes a difference in the relative rights of creditors and debtors, and I don't know which is better as a policy argument, but your -- I don't see how you can have it both ways. Either it's important or it's not important, and, if it's important, then you have to explain why Congress would have chosen to do it in this very oblique fashion.
+Q22. (sonia_sotomayor) Counsel, where in 362(a)(3) do you see a requirement that the debtor has to turn it over only upon request? I thought, under the terms of the automatic stay, the minute the Bankruptcy Code is filed -- the bankruptcy proceeding is filed, the automatic stay requires immediate turnover in other situations without demand. Where do you get demand?
+Q23. (sonia_sotomayor) -- counsel, if I might interrupt, you're reading something into the provision. Why isn't it more natural to read 542 as controlling when there's been no active exercise of control and that makes a debtor's request the acting principle? Under 542(a), the trustee has to ask for the property. We don't have to make anything up. It's right there.
+Q24. (sonia_sotomayor) Counsel, getting outside the legal arguments, on a practical level, what would have to be done -- and I know we wouldn't do it, Congress would or whatever appropriate bankruptcy committee would -- what would have to be done to expedite this proceeding for things like cars in a way that doesn't give you everything you want but provides a reasonable opportunity for a debtor -- for a creditor like the City to come in and ask for adequate assurances of protection?
+Q25. (sonia_sotomayor) All right. Not me, but the Court. But you've lost your legal argument.
+Q26. (sonia_sotomayor) What would be your then next step in Congress or wherever is appropriate and what kind of legislation to ensure the purpose I spoke about?
+Q27. (sonia_sotomayor) All right. You're not helping. Okay. Thank you, counsel.
+Q28. (elena_kagan) Mr. Wedoff, the City of Chicago here and the SG, too, argues that the only thing that the automatic stay provision is about is maintaining the status quo. So I just thought I'd ask, is there -- is there any other circumstance in which the automatic stay provision compels an action that alters the status quo, or is -- is -- is -- is this one the only one in your view?
+Q29. (elena_kagan) And -- and how about this? I -- I take it that your argument is essentially that 362(a)(3) becomes the enforcement mechanism for the 542 provisions. But is there another example like that where the automatic stay enforces an obligation that's imposed by another different provision of the Bankruptcy Code?
+
+=== CASE SCOTUS_2022.22-535_pet ===
+Opening:
+S0. Thank you, Mr. Chief Justice, and may it please the Court: Across the board, Brown and Taylor's arguments in this case run counter to precedent and principle.
+S1. On standing, Respondents' asserted injury is a complete mismatch for the relief they seek.
+S2. They claim to want greater loan forgiveness than the plan provides, but they ask this Court to hold that the HEROES Act doesn't authorize loan forgiveness at all.
+S3. A win on that theory would mean that no one could get any HEROES Act relief, not Brown, who would get nothing for herself, not Taylor, who would lose $10,000, and not any of the millions of borrowers who need this critical relief.
+S4. Respondents lack standing to seek that result.
+S5. Parties cannot go to court to make themselves and everyone else worse off.
+S6. To get around that problem, Brown and Taylor gesture at the idea that if the Secretary can't act under the HEROES Act, he might consider making an entirely different decision to grant debt relief under the Education Act.
+S7. But, on the merits, Respondents are broadly attacking the whole idea of providing loan forgiveness under any executive action.
+S8. They never explain why they think the Secretary could provide broader relief to even more borrowers under the Education Act.
+S9. And, in any event, this Court has never endorsed that kind of circuitous route to standing.
+S10. A plaintiff who isn't injured by agency action can't establish standing by speculating that invalidating that -- that action might prompt the agency to take an entirely different action under a different statute.
+S11. If the Court reaches the merits, it should reject Respondents' claim.
+S12. They argue the plan is unlawful because the Secretary didn't use certain rulemaking procedures.
+S13. But Congress specifically exempted the Secretary from following those procedures when he issues waivers and modifications under the HEROES Act.
+S14. Respondents' procedural claim fails in light of that clear statutory exemption.
+S15. I welcome the Court's questions.
+Questions:
+Q0. (clarence_thomas) Are there any instances in which you would have procedural standing?
+Q1. (sonia_sotomayor) The -- this action has nothing to do with their right if they thought it was permissible to seek relief under the Education Act, correct?
+Q2. (john_g_roberts_jr) I understand your argument on standing, and I -- I know this isn't directly on point, but, when I saw it, it's sort of like the equal protection cases, you know, where discrimination between men and women on the -- the level of pensions and the women -- widows get more and the widowers get less, and the challenge is brought and the argument was, well, if you win, we're going to take the excess away from the -- the widows, so you're not going to get anything, so you don't have standing. Why is that case -- I appreciate the way in which it's different, but why isn't that at least some authority 
+Q3. (john_g_roberts_jr) Right. But, I mean, without looking after the case, yes, you could lower it or -- or raise it, but that's an uncertainty that had -- that we did not -- we decided that that did not affect their right to bring the action because it may be changed in a particular way. And I suppose their argument would be that, you know, they are injured by not being -- participating in the program, and if the program is struck down in its current form, it may be changed in a particular way that would help them.
+Q4. (ketanji_brown_jackson) Can I just ask you, I -- I had understood them to be complaining about the procedures. Am I completely off base here? Are you suggesting that they are complaining about not getting enough loan forgiveness or something? Maybe I misheard you, but I thought they were trying to bring a procedural claim in that the reason why this was problematic was because the procedures that they are saying are lacking are actually under the other source of authority, that they -- that if we looked at the source of authority that the Secretary used in this scenario, it doesn't guarantee them those procedures, so
+Q5. (ketanji_brown_jackson) And that's because there aren't negotiated procedures under the HEROES Act?
+Q6. (ketanji_brown_jackson) -- so what they would need, I suppose, is certainty that if they -- if we -- if we nullify the authority of the Secretary to do what it did in the HEROES Act, that there would necessarily be a loan forgiveness program under the HEA?
+Q7. (neil_gorsuch) And I -- I -- I just wanted to give you another chance to talk about universal vacatur with some of my friends here -- (Laughter.)
+Q8. (neil_gorsuch) -- if you want it. And if you don't, that's fine.
+Q9. (neil_gorsuch) For -- for -- for -- for -- for a handful of plaintiffs.
+Q10. (neil_gorsuch) I mean, talk about ways in which courts can interfere with the processes of government through two individuals in one state who don't like the program can seek and obtain a universal relief barring it for anybody anywhere.
+Q11. (ketanji_brown_jackson) But, of course, if they actually had standing to do that, then, you know, they could bring such a claim, and I guess your position, which is not in this case because we don't have a question presented about universal -- vacatur, but your position is that, what, the Court doesn't have the ability to issue an injunction that would prevent this plan from operating just because it was two people who brought the claim originally?
+Q12. (ketanji_brown_jackson) And how would it be -- how would it be targeted in a -- in a plan such as this?
+Q13. (ketanji_brown_jackson) I understand. But, if -- would you have the same reaction to universal vacatur if the claim on the table was about their particular entitlement to getting, let's say, more money under this plan? Would you -- would -- would we be in a world if you were right about universal vacatur in which every single borrower in the country would have to bring a lawsuit in order to vindicate a right that the Court would say these two people have?
+Q14. (elena_kagan) I recall that the last time we did this every member of the D.C. Circuit --
+Q15. (brett_m_kavanaugh) Yeah, this is going to take a while. (Laughter.)
+Q16. (elena_kagan) So -- so I'm just going to change the subject if that's okay.
+Q17. (elena_kagan) -- many former members of the D.C. Circuit. I'd like to --
+Q18. (elena_kagan) Okay. I'd like to hear about the merits of this case. I want to come back to some of the claims that both sets of Respondents here have in common dealing with what we've called the arbitrary and capricious aspects of the case. And, as I understand it, the memorandum really talks about two things. It talks about forbearance and it talks about sort of economics/COVID conditions, forbearance as a kind of separate thing that people who have been granted forbearance for long periods of time are more likely to go into default or become delinquent in their payments. And I guess I wonder, is that abou
+Q19. (john_g_roberts_jr) Counsel, I'm -- I'm sure I'm misreading the graphs on -- I'm looking at 247, 248. Didn't half the borrowers say they would not have any trouble paying their loans without regard to the forgiveness program?
+Q20. (john_g_roberts_jr) No, of course not, but, I mean, it does kind of factor into the consideration, particularly in a situation where you don't have notice-and-comment proceedings, that maybe, again, that's something that a broader representation of national interests in Congress would take into account, rather than what the -- the Secretary in a particular case, who's weighing a lot of options and considerations as well, would take into account. I mean, if more than half the people say they don't need this relief, extending relief to that breadth certainly raises questions.
+Q21. (john_g_roberts_jr) Thank you. Since we're dealing in -- in a -- in a case with individual borrowers or would-be borrowers, I -- I think it appropriate to consider some of the fairness arguments. You know, you have two situations, both two kids come out of high school, they can't afford college, one takes a loan, and the other says, well, I'm going to, you know, try my hand at setting up a lawn care service, and he takes out a bank loan for that. At the end of four years, we know statistically that the person with the college degree is going to do significantly financially better over the course of life than the 
+Q22. (john_g_roberts_jr) Well, it's just circular. You're -- you're -- you know, it sort of, you know, begs the question to say that for -- I don't see any evidence that they took -- the -- the -- the -- the person who is trying to start the lawn service because he can't afford college, I don't see any evidence that they took him into account.
+Q23. (john_g_roberts_jr) So, and yet, you're relying on -- on -- you're relying on an interpretation of the statutory authority to say that that's implementing Congress's intent to do that. In a pandemic that they couldn't have foreseen, we do think, no, they would have foreseen the idea when they said "modify or waive," that that would mean waiving the whole liability for 40 million Americans at a cost of half a trillion dollars, they've foreseen -- that they foresaw that enough to allow the Secretary to act without any express congressional authority, any more express congressional authority than the authority you r
+Q24. (john_g_roberts_jr) -- I'm not -- I'm not faulting you for repeating your answer since I think I probably repeated my question, but you're just saying -- you know, it's the same argument about what "modify and waive" means.
+Q25. (samuel_a_alito_jr) Well, the -- the Secretary did what he did, so, presumably, he had and has a view about the fairness question that the Chief Justice posed to you. What is that view?
+Q26. (samuel_a_alito_jr) Was the Secretary legally obligated to do what he did for the --
+Q27. (samuel_a_alito_jr) All right. So he decided to do what he did and must have had reasons for -- for doing it, and some of them are -- are on the record; some may not be. But the Secretary -- if you're right, then the Secretary presumably could do more. And, therefore, I think it's a fair question to say, what is your clients' view about the fairness question that some people have posed and that was reiterated for you by the -- the Chief Justice?
+Q28. (samuel_a_alito_jr) Why is it fair? If it was -- if he didn't have to do it, why is it an answer to say that it was warranted? Maybe it was warranted, but why was it done? I guess you don't want to answer the question.
+Q29. (samuel_a_alito_jr) All right. I'll try one more time. Why was it fair to the people who didn't get arguably comparable relief? Now it may be that their interests were outweighed by the interests of those who were benefited or they were somehow less -- deserving of solicitude, but what is your answer to that question?
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

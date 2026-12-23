@@ -1,0 +1,118 @@
+[model] gemini:gemini-3.1-flash-lite  [temperature] None  [thinking] medium
+
+[system]
+[agent:mapper] You read court arguments closely and say exactly which parts of an argument a question goes after. Reply with JSON only.
+
+[user]
+Each CASE below is separate. Work on each case on its own; never mix them.
+
+=== CASE SCOTUS_2022.22-179_res ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: Mr. Hansen should prevail here for three reasons.
+S1. The government concedes that the statute is unconstitutional under its plain meaning.
+S2. Instead, it asks this Court to rewrite the statute to prohibit only solicitation and aiding and abetting.
+S3. But that is Congress's job, and Congress in 1952 took out the very words the government now asks this Court to write in: "solicit" and "assist." And in 1986, Congress took out the required intent.
+S4. The government has cited no case in which Congress has used the terms "encourage" and "induce" alone to stand for solicitation or aiding and abetting.
+S5. Second, even if you construe the statute as limited to solicitation or aiding and abetting, this Court should not create a new category of unprotected speech, namely, criminal solicitation of civil law violations.
+S6. The historical roots of that exception are limited to solicitation of crimes and for good reason.
+S7. If the justification for treating speech as categorically unprotected is that it is integral to conduct that the government can punish, then the speech cannot be punished more harshly than that conduct.
+S8. This Court has consistently resisted prior invitations to expand categories of unprotected speech and should do the same here.
+S9. Otherwise, Congress and the states will be free, without any First Amendment scrutiny, to criminalize speech soliciting violations of the vast range of administrative and regulatory laws that govern us today, from mask and vaccine mandates to parking ordinances.
+S10. To deny the government's requested expansion would only mean that it would have to satisfy ordinary First Amendment scrutiny when it regulates such speech.
+S11. And, finally, even if the Court were to adopt the government's narrowing construction, Mr. Hansen's convictions must be vacated because the jury was not instructed to apply the government's narrowing construction, and the government argued that the plain meaning of the statute should control.
+S12. I welcome the Court's questions.
+Questions:
+Q0. (clarence_thomas) Is speech the only component of the First Amendment subject to overbreadth?
+Q1. (clarence_thomas) Has it ever applied it in any other aspect of -- of the First -- First Amendment?
+Q2. (john_g_roberts_jr) Counsel, you focused on the amendment, what was it, '52 or '56?
+Q3. (john_g_roberts_jr) '52. Suggesting there was a purpose to take out the two provisions that were -- the two words that were taken out and the two left in. What -- what was that purpose? What is -- in other words, what is the distinction you see between the words that were left in and the words that were taken out?
+Q4. (john_g_roberts_jr) So we would have to see a -- a distinction along the lines you suggest between "solicit" and "assist" and "encourage" and "induce" to the extent that the -- the former are broader or narrower?
+Q5. (amy_coney_barrett) I -- I -- I just wanted to follow up on that quickly, and let's just assume that you're wrong about Congress's intent. Would you concede that if we accept the government's narrowing construction, let's assume the underlying offense is criminal, not civil, would you concede that you would lose your overbreadth challenge if the government is right about the narrower solicitation?
+Q6. (samuel_a_alito_jr) Well, that's what I wanted to ask you about. I understood your second point to be that the First Amendment prohibits the criminalization of the solicitation of conduct that is unlawful but not criminal. Is that your second point?
+Q7. (samuel_a_alito_jr) And -- and you think that's true across the board in all circumstances?
+Q8. (samuel_a_alito_jr) Yeah, okay. So solicitation -- soliciting someone to engage in prostitution, that's unconstitutional. Criminalizing the solicitation of someone to engage in prostitution, that's -- that's unconstitutional.
+Q9. (samuel_a_alito_jr) All right. Not soliciting a prostitute but encouraging someone to engage in prostitution, that cannot be criminalized?
+Q10. (samuel_a_alito_jr) So encouraging someone to engage in prostitution is not necessarily -- criminalizing that is not necessarily unconstitutional, it just has to satisfy strict scrutiny, and you would apply the same thing here?
+Q11. (samuel_a_alito_jr) What if the person who is encouraged to commit suicide is intellectually disabled, particularly vulnerable to that encouragement?
+Q12. (samuel_a_alito_jr) And why would that be? Because that's an important interest? Protecting those people is an important interest?
+Q13. (samuel_a_alito_jr) Government has a -- now people disagree about this, but the law expresses a strong interest in regulating who is allowed to remain in the United States.
+Q14. (neil_gorsuch) -- I'm -- I'm sorry to interrupt. Are -- are -- are you finished?
+Q15. (neil_gorsuch) So I -- I just want to follow up on Justice Alito's line of questioning with you because I think I heard you say there could be some examples where you could criminalize the act of soliciting or aiding and abetting an underlying civil offense, whether it's prostitution or assisting a suicide of a vulnerable person. And once -- once -- you said there could be circumstances at least possibly where such a law would be narrowly tailored and would -- would survive. And how does that affect the overbreadth analysis? Because now we're saying it -- the civil/criminal distinction isn't what matters, th
+Q16. (neil_gorsuch) I would -- I would certainly imagine that there would be a -- a very strong as-applied challenge in those kinds of cases, but an overbreadth analysis, we're supposed to ask -- I -- I don't know what we're supposed to ask, but something like, is it impossible to apply the statute constitutionally or is it really, really almost unlikely it'll ever be applied constitutionally. And you're -- you're positing a narrow set of cases in which it would be a good First Amendment challenge might exist, but, again, how does -- how do we -- how do we struggle with this overbreadth? What -- when is enough en
+Q17. (elena_kagan) -- Mr. Fletcher points out that this statute has been with us a long time and we've just never seen such prosecutions or, at most, just a handful of cases. So, in that circumstance, isn't our task made easier with respect to overbreadth if you can just say look at the history?
+Q18. (elena_kagan) Well, doesn't the prosecutorial choice have something to do with what kinds of activity the law chills?
+Q19. (amy_coney_barrett) But -- but, in addition, just to follow up on Justice Kagan's point, in addition to prosecutions, we also have a record of activity not being chilled. I mean, no one's pointed out there are charitable organizations, to use Justice Kavanaugh's hypothetical, that are not giving food and shelter and resources or that lawyers are afraid to give advice. I mean, the statute's been on the books for a long time, and there might -- there's an absence of prosecutions. There is also an absence of demonstrated chilling effect.
+Q20. (neil_gorsuch) -- it is a little awkward, though, that this case comes up at a posture with Mr. Hansen, who I -- I don't think anybody could say he's been chilled from speaking. And I mean, he's had no problem soliciting people here in this country and -- and defrauding them to the tune of lots and lots of money. I mean -- I mean, he is -- he has victimized these people and it may be a poster child for a situation in which the -- the underlying offense might be modest, but you might want to criminalize it because he's taking advantage of very vulnerable people. And -- and it just seems awkward that we're in 
+Q21. (neil_gorsuch) Is he -- is -- how is he being affected? How are his speech rights being affected?
+Q22. (neil_gorsuch) Well, that's going to be -- the -- the -- the -- the government concedes that that has to be resolved on remand, and it seems highly unlikely that he's going to prevail under that standard on remand. I -- I -- I -- I think we'd agree on that. I mean, he -- he had every intent in the world to keep these people here to -- to -- to -- to take their money with no prospect they'd ever actually seek -- obtain any kind of relief. And that's what -- those are the facts. And -- and I guess, again, it's just a little awkward that we're worried about chilling other people's speech and it has nothing to d
+Q23. (ketanji_brown_jackson) And, in fact, that happened in this very case, right? I mean, didn't the government object to narrow instructions that would have tailored this to the kinds of things the government is saying right now?
+Q24. (ketanji_brown_jackson) So, in open court, with respect to this particular defendant, the government said, no, no, the statute is really broad and it covers all this kind of conduct, did they not?
+Q25. (john_g_roberts_jr) -- do you disagree with Mr. Fletcher that they've never brought such a prosecution?
+Q26. (neil_gorsuch) I -- I -- I totally accept that, and I totally accept as well your -- your point, your good point, that -- that if -- even under the government's view a remand is going to be required, and you'll have an opportunity to make arguments. How successful they will be is an interesting question. But, what -- in an overbreadth challenge, isn't it surely relevant that your client's not likely to benefit from whatever we do? And, -- and as the Chief Justice just pointed out, there's never been a prosecution of some of these hypotheticals we've been discussing, and the book -- the -- the law has been on
+Q27. (ketanji_brown_jackson) And isn't it impossible to really figure out how many people have been chilled? I mean, I guess I'm trying to understand how it would work if we didn't have some sort of an overbreadth argument, because, on the one hand, you can look at the situation and you can say the government has never charged any of these people who are actually doing this, but we don't know -- by "this," I mean, for example, Justice Kavanaugh's example of, you know, helping -- helping noncitizens by giving them food and water. Fine. The government has never charged any, but we don't know how many other people would have
+Q28. (neil_gorsuch) -- and we have no record of that here either. We're just -- we're -- we're just coming up with hypotheticals, right?
+Q29. (neil_gorsuch) There's no record of of -- of people coming into court and a factual finding of district court on -- on who has been chilled and how. I mean, that could have happened, but we don't have that here.
+
+=== CASE SCOTUS_2022.21-1195_res ===
+Opening:
+S0. Mr. Chief Justice, and may it please the Court: The Bank Secrecy Act authorizes the Secretary of the Treasury to assess a separate civil penalty for each foreign financial account that a U.S. person fails to report.
+S1. Petitioner violated the Act 272 times, not just five times, when he failed to report dozens of foreign financial accounts in each of five years.
+S2. That understanding of the statutory scheme flows straightforwardly from the text.
+S3. As Justice Kagan illustrated this morning, Section 5321(a)(5) sets up a one-to-one correspondence in which each undisclosed account is a separate violation.
+S4. We know that because the rules in Section 5321(a)(5) for determining the maximum penalty for a given violation involving an undisclosed account turn on the balance in that particular account.
+S5. Petitioner's reliance on the Dictionary Act is therefore misplaced.
+S6. The background rules in that Act don't apply if the context of a particular statute indicates otherwise.
+S7. Here, the text of Section -- of Section 5321(a)(5) demonstrates that Congress used the singular precisely and with care to establish a one-to-one relationship, the relationship I just described: one account, one violation, one potential civil penalty.
+S8. Reading the statute's references to a single account to mean one or more accounts would defeat Congress's deliberate design.
+S9. And there is a good reason that Congress set the penalty scheme up this way.
+S10. Each time a U.S. person maintains an account with a foreign bank, that relationship is a matter of distinct concern to the United States.
+S11. That is why the text of Section 5314 directs the Secretary to adopt recordkeeping and recording -- reporting requirements that capture account-specific information, such as the account number.
+S12. When a U.S. person fails to report multiple qualifying accounts, the person violates Section 5314 multiple times.
+S13. And that remains true even if the Secretary permits the required reports about each account to be consolidated on a single annual form.
+S14. I welcome the Court's questions.
+Questions:
+Q0. (clarence_thomas) One of the things that -- that seemed problematic to me is you cite 5314, but it doesn't mention accounts.
+Q1. (ketanji_brown_jackson) -- why -- why -- why isn't that relationship established by the existence of a single account? In other words, you -- you know if a person has one account that they have a relationship for foreign purposes, and there's nothing in the statute that makes clear that Congress intended this statutory provision to be the mechanism by which the United States would get all of the information about the full extent of that person's relationship with any bank. And let me just while I have a moment tell you what really concerns me about your position. You said it's a matter of distinct concern that the Un
+Q2. (ketanji_brown_jackson) Yeah, but this information doesn't say specifically accounts. In fact, three of the four things are exactly what I'm talking about, the identity and address of the participants, the capacity in which the participant is acting, the identity of the parties in interest -- we just want to know who you're involved with -- and a "description of the transaction."
+Q3. (ketanji_brown_jackson) But that doesn't compel the list that you say is required. You -- why couldn't you just have a paragraph that says that? I have a number of accounts, and here is the capacity in which I hold them. And the description of them is they're all bank accounts. It doesn't say give me an enumerated list of each account or transaction.
+Q4. (samuel_a_alito_jr) -- suppose someone reports multiple accounts, lists all that person's accounts but messes up the address as to each account. How many violations?
+Q5. (samuel_a_alito_jr) What is the government's position as to whether reasonable cause includes ignorance of the law?
+Q6. (samuel_a_alito_jr) Well, we are told -- maybe you'll dispute this fact -- that many, many people who have foreign bank accounts of over -- over $10,000 are unaware of this regulation, unaware of this law and these regulations and, even if they're aware of it, they're pretty hard to parse. So all those people are committing violations, and they -- if they come in and they say I didn't know anything about this, doesn't matter. That's not reasonable cause.
+Q7. (john_g_roberts_jr) Counsel, does the United States agree, as the Fifth Circuit put it, that there is a longstanding canon of construction that if the words of a tax statute are doubtful, the doubt must be resolved against the government and in favor of the taxpayer?
+Q8. (john_g_roberts_jr) Now I know your position is that you dispute that this is a tax statute, but --
+Q9. (brett_m_kavanaugh) In response to Justice Alito's question, you were initially, I thought, a little blasé about the ignorance of the law is no defense if you truly don't know a legal requirement given the numerous regulatory requirements imposed on someone, and it's true, I believe, that a significant percentage of people who have these accounts have no idea they're supposed to do a reporting. That's a -- that's a little bit problematic. Now you then said the reasonable cause provision can take care of that. And I think you said, if someone truly did not know about their legal obligation and had exercised pruden
+Q10. (brett_m_kavanaugh) Can you just help me on the second paragraph of the reasonable cause provision? Because I had trouble.
+Q11. (brett_m_kavanaugh) I spent a lot of time trying to parse that and had trouble finding an answer to that in the briefs, what -- what that's getting at.
+Q12. (neil_gorsuch) -- why isn't that a strike against your interpretation? That when we talk about penalties for failing to file the report, in -- in 5321, (5)(a) talks about non-willful violations and it's any violation, period, no account mentioned, $10,000. And then willful violations down in (c), which is what you've -- your brief really heavily focuses on, does talk heavily about accounts and says that it's $100,000 or 50 percent of the account, whichever is greater. And it goes on and on and on about accounts. That isn't mentioned in the non-willful violation. That language doesn't appear. The only place i
+Q13. (neil_gorsuch) Yeah. But we -- we -- we're not in will -- we're not in willful land, okay?
+Q14. (neil_gorsuch) One could easily understand that Congress would say with respect to willful violations, we're really going to whack you, right, and we're going to take 50 percent of every account where there's a willful violation, and -- and that was the law as originally drafted. But, with respect to non-willful violations, that language just doesn't appear.
+Q15. (neil_gorsuch) -- accept the view that 5314, the violation is the failure to file the report, that's the violation. Spot me that, okay? Now you may disagree with that, but spot me that for purposes of understanding 5321's penalty provision. Shouldn't -- shouldn't the absence of the word "account" in the very provision where you need it count for something?
+Q16. (neil_gorsuch) I -- I'm -- I'm -- put -- put (c) aside. That's willful.
+Q17. (neil_gorsuch) Yes. Again, I think that what was pointed out to me -- maybe you have a response to this, I'd like to hear it if you do -- is that's a defense that the taxpayer then has to come forward with. That's not what the government has to prove to establish a non-willful violation.
+Q18. (neil_gorsuch) If I can -- if I can shift then. I -- I think I understand your point. What do we do with the government's guidance documents, which I would -- if it -- if it favored the government, I would fully expect the government to have an argument about Chevron deference before us, or maybe it wouldn't these days, I don't know. But we would at least be asked to give it Skidmore deference. And -- and, here, you -- you're -- you're -- they're like garlic to a vampire for the government. You don't want to -- you don't want to touch them. What do we do with that?
+Q19. (neil_gorsuch) It's -- it's going to lead -- no -- nobody promulgates regulations anymore. It's too troublesome. They issue guidance documents. And so the government has issued legions of guidance documents. We've got them all over the briefs, and -- and I -- I just want to hear on the merits what's your response to them.
+Q20. (samuel_a_alito_jr) Well, before you move off that, the -- the March 2011 version of Letter 3709 says, "For the failure to file TDF 90-22.1 due on or after June 30, 20" -- "2005, the penalty cannot exceed $10,000." Do you think that's unclear?
+Q21. (samuel_a_alito_jr) Well, your -- your messaging to the public has certainly changed over time, hasn't it?
+Q22. (samuel_a_alito_jr) What about criminal violations? Do you have the same reading?
+Q23. (john_g_roberts_jr) Well, you're not making the allegation here, but your brief recites facts that suggest that you think you could.
+Q24. (brett_m_kavanaugh) That's -- that all makes sense as to this case. The amicus briefs make a point that there are a number of different categories of people who are not going to fit that -- that description of this case, immigrants in the United States and Americans abroad who don't have this kind of knowledge. And the statistics were, at least in the amicus briefs, that there's a sizable percentage of people who still don't know about this reporting obligation. Do you just want to respond to that and try to explain who -- who the populations are who are not reporting and the knowledge that they might have about 
+Q25. (samuel_a_alito_jr) No. Could you return once again to your understanding of the relationship between the reasonable cause requirement and ignorance of the law? Your first answer, when I asked that, was ignorance of the law is not reasonable cause. But then you -- you seemed to say, if someone isn't aware of -- of the -- of the reporting requirement, that makes a powerful case, a very powerful case, for reasonable cause. So what is the relationship exactly?
+Q26. (samuel_a_alito_jr) No, I understand -- I -- I understand the -- the facts of this case, but I'm -- I'm thinking of other cases.
+Q27. (brett_m_kavanaugh) Am I right that you can get judicial review before you're forced to pay, unlike in some tax situations?
+Q28. (ketanji_brown_jackson) But, presumably, you would have to have a lawyer to do so. So there is some cost to seeking to -- to get out of this, right?
+Q29. (ketanji_brown_jackson) But, realistically, that's anybody who's living overseas? I mean, you -- this applies to people who are living overseas and have more than $10,000 in a bank account, a foreign bank -- it's a foreign bank account because they're living there, but --
+
+In each case: an advocate's opening argument, split into numbered sentences (S0, S1, ...), and the judges'
+questions to that advocate (Q0, Q1, ...), in order.
+
+YOUR JOB, for each question: list the sentences of the opening whose claim the question challenges, tests or
+asks the advocate to support, defend or reconcile. A question goes after a sentence if a good answer to the
+question would have to defend what that sentence says.
+- Usually one or two sentences. Give more only if the question really goes after all of them.
+- Give [] if the question goes after nothing the opening said: it raises a new point, asks about the record
+  or the facts of the case only, follows up on the advocate's last answer about something not in the opening,
+  or is procedural.
+- Judge by what the question is about, not by shared words.
+
+Return one entry per case, keyed by the case id, with one link per question:
+{"cases": {"<case id>": {"links": [{"q": 0, "sentences": [2]}, {"q": 1, "sentences": []}]}}}

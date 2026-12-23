@@ -107,6 +107,12 @@ def main():
     tg = compile_targets({"trees": trees_v1}, points, [], "MAYOR")
     dangling = [t["text"] for t in tg if t["type"] == "dangling end"]
     assert broad["text"] not in dangling and "Building it is affordable" in dangling, dangling
+    # change 28: an assertion the speaker argues is questioned itself, besides its parts
+    stated = [t for t in tg if t["type"] == "stated claim"]
+    argued = [r for r in trees_v1[0]["requirements"] if r.get("answered_by") and r.get("requirements")]
+    assert stated and {t["at"] for t in stated} >= {r["id"] for r in argued}, (stated, argued)
+    assert all(t["quote"] for t in stated) and not any(t["type"] == "stated claim" and t["at"] == "1" for t in tg)
+
 
     out = run_structuring(ITEM, tmp / "TEST_1", agents)
     m = out["meta"]

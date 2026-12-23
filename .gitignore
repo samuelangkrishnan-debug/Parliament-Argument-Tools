@@ -10,3 +10,4 @@ literature/
 # Mac and scorer clutter
 .DS_Store
 eval.log
+ext/
