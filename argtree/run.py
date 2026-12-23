@@ -53,12 +53,13 @@ def main(argv=None, fake=None):
     ap.add_argument("--agents", default=str(HERE / "agents.json"))
     ap.add_argument("--out", default="runs/argtree")
     ap.add_argument("--retries", type=int, default=1)
+    ap.add_argument("--cache", default=".cache", help="where model replies are saved and reused")
     ap.add_argument("--page-only", action="store_true", help="rebuild map.html from an existing map.json (no requests)")
     args = ap.parse_args(argv)
 
     out = Path(args.out)
     items = items_from(args)
-    agents = None if args.page_only else load_agents(args.agents, cache=".cache", fake=fake)
+    agents = None if args.page_only else load_agents(args.agents, cache=args.cache, fake=fake)
     done = []
     for it in items:
         pdir = out / it["intervention_id"]

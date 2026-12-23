@@ -86,9 +86,11 @@
   .frame { font-size: 13px; color: var(--soft); }
   .frame .q { color: var(--ink); font-size: 13.5px; }
   .frame .q b { font-weight: 600; }
-  .frame.center { text-align: center; background: var(--bg); border-radius: 10px; padding: 2px 4px 4px; }
+  .frame.below { text-align: center; }
+  .frame.below .row { justify-content: center; }
+  .frame.link { background: var(--bg); border-radius: 10px; padding: 2px 6px 4px 2px; }
+  .marker { fill: var(--accent); stroke: #fff; stroke-width: 2; }
   .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
-  .frame.center .row { justify-content: center; }
   .pill { border: 1px solid #d9dee5; background: #fff; border-radius: 999px; padding: 3px 11px; font-size: 12.5px; color: var(--soft); transition: all .2s; }
   .pill:hover { border-color: #aab3c0; color: var(--ink); }
   .pill.on.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
@@ -96,6 +98,7 @@
   .pill.on.unsure { background: #6b7684; border-color: #6b7684; color: #fff; }
   .addlink { color: var(--user); font-size: 12.5px; cursor: pointer; margin-left: 6px; white-space: nowrap; }
   .addlink:hover { text-decoration: underline; }
+  .addlink.warn { color: var(--warn); font-weight: 600; }
   .follow { color: var(--warn); font-size: 12.5px; margin-top: 5px; }
   .adder { display: flex; gap: 6px; align-items: flex-start; margin-top: 8px; }
   .adder textarea { flex: 1; border: 1px solid var(--user); border-radius: 9px; padding: 7px 10px; font: inherit; font-size: 13.5px; resize: none; outline: none; background: #fff; box-shadow: 0 0 0 3px rgba(43,138,62,.1); }
@@ -103,7 +106,7 @@
   .seg button { border: 0; background: none; padding: 3px 9px; border-radius: 6px; font-size: 12px; color: var(--soft); }
   .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
   .hint { font-size: 11.5px; color: var(--faint); margin-top: 4px; }
-  .side { display: inline-block; max-width: 100%; font-size: 12.5px; color: var(--soft); background: var(--bg); border-radius: 10px; padding: 4px 6px; }
+  .side { float: right; text-align: right; max-width: 100%; font-size: 12.5px; color: var(--soft); background: var(--bg); border-radius: 10px; padding: 4px 6px; }
   .side .sq { margin: 0 0 5px; } .side .sq a { color: var(--user); border: 0; white-space: nowrap; }
   .side .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); font-weight: 650; margin: 0 0 3px; }
   .side .qt { font-style: italic; margin: 0 0 4px; }
@@ -142,7 +145,7 @@
 <svg id="svg"><g id="cam"><g id="hulls"></g><g id="links"></g><g id="nodes"></g><g id="frames"></g></g></svg>
 <div id="bar">
   <div id="crumbs"></div>
-  <label class="toggle" id="tg-walton" style="--c: var(--walton)" title="Premises this type of argument usually needs, and its standard questions"><input type="checkbox"><span class="track"></span>Argument types</label>
+  <label class="toggle" id="tg-walton" style="--c: var(--walton)" title="What arguments of this kind usually rely on"><input type="checkbox"><span class="track"></span>Checklist</label>
   <label class="toggle" id="tg-ai" style="--c: var(--ai)" title="Premises an AI suggests the argument needs"><input type="checkbox"><span class="track"></span>AI suggestions</label>
   <button class="barbtn" id="btn-speech">Speech</button>
   <button class="barbtn" id="btn-menu" aria-label="More">•••</button>
@@ -161,33 +164,30 @@
 "use strict";
 // ---------------------------------------------------------------- wording (edit freely; each list is varied by step)
 const ASK = {
-  together: [c => `If all of these are true, must <b>${c}</b> be true?`,
-             c => `Taken together, do these show that <b>${c}</b>?`,
-             c => `Suppose every one of these holds. Does it follow that <b>${c}</b>?`,
-             c => `Are these enough, between them, to establish that <b>${c}</b>?`],
-  single:   [c => `If this is true, must <b>${c}</b> be true?`,
-             c => `Does this, on its own, show that <b>${c}</b>?`,
-             c => `Would this be enough to establish that <b>${c}</b>?`],
-  separate: "A separate line of support. ",
-  leaf:     ["No reason is given for this. Can it be taken at face value?",
-             "The speaker offers no support here. Accept it as it stands?",
-             "Nothing is said to back this up. Is it safe to accept?"],
-  objAnswered: "Does the reply deal with this objection?",
-  objOpen: "The speaker doesn't answer this. Does it weaken their case?",
-  followNo: "What's missing? Add it to this group.",
-  followNeeds: "What would support it?",
-  addInGroup: "+ Add a missing premise",
+  together: ["If these are all true, must the point above be true?",
+             "Do these, together, prove the point above?",
+             "Are these enough to prove the point above?"],
+  single:   ["If this is true, must the point above be true?",
+             "Does this prove the point above?",
+             "Is this enough to prove the point above?"],
+  leaf:     ["No reason is given. Accept it as it stands?",
+             "Nothing backs this up. Take it as given?",
+             "Unsupported. Is it safe to accept?"],
+  objAnswered: "Does the reply answer this?",
+  objOpen: "Unanswered. Does it hurt their case?",
+  follow: "What's missing?",
+  addMissing: "+ Add what's missing",
   addSupport: "+ Add support",
   addUnder: "+ Add a premise",
   placeholder: { premise: "What else has to be true?", question: "What would you want answered?" },
   done: "That's the whole argument. Keep exploring: click any box."
 };
 const PILLS = {
-  group: [["yes", "Yes", "ok"], ["no", "Not necessarily", "warn"], ["unsure", "Not sure", "unsure"]],
-  leaf: [["accept", "Accept", "ok"], ["needs", "Needs support", "warn"], ["unsure", "Not sure", "unsure"]],
-  objection: [["dealt", "Yes", "ok"], ["open", "No", "warn"], ["unsure", "Not sure", "unsure"]],
-  objectionOpen: [["weak", "Yes", "warn"], ["fine", "No", "ok"], ["unsure", "Not sure", "unsure"]],
-  suggestion: [["install", "Add to my argument", "ok"], ["dismiss", "Dismiss", "unsure"]]
+  group: [["yes", "Yes", "ok"], ["no", "No", "warn"], ["unsure", "Unsure", "unsure"]],
+  leaf: [["accept", "Accept", "ok"], ["needs", "Needs support", "warn"], ["unsure", "Unsure", "unsure"]],
+  objection: [["dealt", "Yes", "ok"], ["open", "No", "warn"], ["unsure", "Unsure", "unsure"]],
+  objectionOpen: [["weak", "Yes", "warn"], ["fine", "No", "ok"], ["unsure", "Unsure", "unsure"]],
+  suggestion: [["install", "Add to the argument", "ok"], ["dismiss", "Dismiss", "unsure"]]
 };
 const TONE = { yes: "ok", accept: "ok", dealt: "ok", fine: "ok", no: "warn", needs: "warn", open: "warn", weak: "warn", unsure: "unsure" };
 
@@ -222,7 +222,7 @@ function item(id) {
   if (a) return { id, kind: "user", cls: "user" + (a.type === "question" ? " question" : ""), text: a.text, tag: a.type === "question" ? "Question" : "" };
   const s = SUG[id];
   if (s) return { id, kind: s.kind, cls: s.kind, text: s.text, scheme: s.scheme,
-                  tag: s.kind === "walton" ? (s.role === "question" ? "Standard question" : "Usually needed") : "AI suggestion" };
+                  tag: s.kind === "walton" ? "Often relied on" : "AI suggestion" };
   return null;
 }
 function parentOf(id) {
@@ -289,55 +289,60 @@ function adderHTML() {
 }
 function frameHTML(f) {
   const pills = (f.pills || []).map(([v, label, tone]) => `<button class="pill ${tone}${f.value === v ? " on" : ""}" data-v="${v}">${label}</button>`).join("");
-  const add = f.add ? `<span class="addlink" data-add>${f.add}</span>` : "";
-  const follow = TONE[f.value] === "warn" && f.follow && UI.adding !== f.key ? `<div class="follow">${f.follow}</div>` : "";
-  return `<div class="frame ${f.center ? "center" : ""}"><div class="q">${f.q}</div><div class="row">${pills}${add}</div>${follow}${UI.adding === f.key ? adderHTML() : ""}</div>`;
+  const add = f.add ? `<span class="addlink${TONE[f.value] === "warn" ? " warn" : ""}" data-add>${f.add}</span>` : "";
+  const follow = "";
+  return `<div class="frame ${f.where}">${f.q ? `<div class="q">${f.q}</div>` : ""}<div class="row">${pills}${add}</div>${follow}${UI.adding === f.key ? adderHTML() : ""}</div>`;
 }
 function sideHTML(id) {
   const n = N[id], it = item(id); let h = "";
   const sameAsText = q => { const a = norm(q), t = norm(n.text); return a.includes(t) || t.includes(a); };
   if (n && n.quotes && n.quotes.length && !(n.quotes.length === 1 && sameAsText(n.quotes[0].text)))
-    h += `<div class="sect"><div class="lbl">In their words</div>${n.quotes.map(q => `<div class="qt">“${esc(q.text)}”</div>`).join("")}</div>`;
-  if (n && n.origin === "unstated") h += `<div class="sect">Never said outright: this is what the speaker's points add up to.</div>`;
-  if (it.scheme) h += `<div class="sect"><div class="lbl">Argument type</div>${esc(it.scheme)}</div>`;
+    h += UI.words ? `<div class="sect">${n.quotes.map(q => `<div class="qt">“${esc(q.text)}”</div>`).join("")}<a data-act="words">Hide</a></div>`
+                  : `<div class="sect"><a data-act="words">Their exact words</a></div>`;
+  if (n && n.origin === "unstated") h += `<div class="sect">Never said outright: what their points add up to.</div>`;
+  if (S.show.walton && MAP.schemes && MAP.schemes[id]) h += `<div class="sect">${esc(kindOf(MAP.schemes[id].title))}</div>`;
+  if (it.scheme) h += `<div class="sect">Arguments like this (${esc(kindOf(it.scheme).replace(/^This is /, "").replace(/\.$/, ""))}) usually rely on it.</div>`;
   for (const k of ["walton", "ai"]) {
     if (!S.show[k]) continue;
     const ms = (MAP.matches[k] || {})[id] || [];
-    if (ms.length) h += `<div class="sect"><div class="lbl">${k === "walton" ? "Matches the argument type" : "Covers, according to the AI"}</div>` +
-      ms.slice(0, 3).map(m => `<div class="match ${k}">✓ ${esc(k === "walton" ? m.premise : m.requirement)}</div>`).join("") +
-      (ms.length > 3 ? `<div class="match ${k}">and ${ms.length - 3} more</div>` : "") + `</div>`;
+    if (ms.length) h += `<div class="sect">${ms.slice(0, 2).map(m => `<div class="match ${k}">✓ Covers: ${esc(k === "walton" ? m.premise : m.requirement)}</div>`).join("")}` +
+      (ms.length > 2 ? `<div class="match ${k}">and ${ms.length - 2} more</div>` : "") + `</div>`;
   }
   const qs = S.show.walton ? (MAP.suggestions.walton || []).filter(s => s.parent === id && s.role === "question" && !S.installed[s.id] && !S.dismissed[s.id]) : [];
   if (qs.length) h += UI.qs
-    ? `<div class="sect"><div class="lbl">Questions this type of argument raises</div>` + qs.map(s => `<div class="sq">${esc(s.text)} <a data-ask="${s.id}">+ add</a></div>`).join("") + `<a data-act="qs">Hide</a></div>`
-    : `<div class="sect"><a data-act="qs">${qs.length} question${qs.length > 1 ? "s" : ""} this type of argument raises</a></div>`;
+    ? `<div class="sect"><div class="lbl">Worth asking</div>` + qs.map(s => `<div class="sq">${esc(s.text)} <a data-ask="${s.id}">+ add</a></div>`).join("") + `<a data-act="qs">Hide</a></div>`
+    : `<div class="sect"><a data-act="qs">Worth asking (${qs.length})</a></div>`;
   if (isArg(id)) {
     const note = S.notes[id];
-    if (UI.note) h += `<div class="sect"><div class="lbl">Your note</div><textarea rows="3" id="notebox">${esc(note || "")}</textarea></div>`;
-    else if (note) h += `<div class="sect"><div class="lbl">Your note</div><div class="notetext">${esc(note)}</div><a data-act="note">Edit</a></div>`;
+    if (UI.note) h += `<div class="sect"><textarea rows="3" id="notebox" placeholder="Your note">${esc(note || "")}</textarea></div>`;
+    else if (note) h += `<div class="sect"><div class="notetext">${esc(note)}</div><a data-act="note">Edit note</a></div>`;
     else h += `<div class="sect"><a data-act="note">Add a note</a></div>`;
     if (it.kind === "user") h += `<div class="sect"><a data-act="remove">Remove this</a></div>`;
   }
   return h ? `<div class="side">${h}</div>` : "";
+}
+// "Argument from Negative Consequences" -> "This is an argument from negative consequences."
+function kindOf(title) {
+  const t = String(title).replace(/\s*[-(].*$/, "").trim().toLowerCase();
+  return /^argument/.test(t) ? `This is an ${t}.` : `This is ${t}.`;
 }
 
 // what to ask about the focus
 function framesFor(F) {
   const it = item(F), n = N[F]; if (!it) return [];
   if (it.kind === "walton" || it.kind === "ai")
-    return [{ key: "sug", where: "below", center: true, pills: PILLS.suggestion,
-              q: it.kind === "walton" ? "Arguments of this type usually need this as well. Is it missing here?" : "An AI suggests this is also needed. Is it?" }];
+    return [{ key: "sug", where: "below", pills: PILLS.suggestion, q: it.kind === "walton" ? "Is this missing here?" : "Is this needed?" }];
   const gs = groupsOf(F);
   if (gs.length) return gs.map((g, k) => {
     const key = vkey(F, k);
-    return { key, group: k, where: "hull", pills: PILLS.group, value: S.verdicts[key], follow: ASK.followNo, add: ASK.addInGroup,
-             q: (k > 0 ? ASK.separate : "") + pick(g.length > 1 ? ASK.together : ASK.single, key)(claimText(it.text)) };
+    return { key, group: k, where: "link", pills: PILLS.group, value: S.verdicts[key], follow: ASK.follow, add: ASK.addMissing,
+             q: pick(g.length > 1 ? ASK.together : ASK.single, key) };
   });
   if (n && n.role === "objection")
-    return [{ key: F, where: "below", center: true, q: n.answers.length ? ASK.objAnswered : ASK.objOpen,
+    return [{ key: F, where: "below", q: n.answers.length ? ASK.objAnswered : ASK.objOpen,
               pills: n.answers.length ? PILLS.objection : PILLS.objectionOpen, value: S.verdicts[F] }];
-  if (n && n.speaker) return [{ key: F, where: "below", center: true, q: pick(ASK.leaf, F), pills: PILLS.leaf, value: S.verdicts[F], follow: ASK.followNeeds, add: ASK.addSupport }];
-  if (it.kind === "user") return [{ key: F, where: "below", center: true, q: "", add: ASK.addUnder }];
+  if (n && n.speaker) return [{ key: F, where: "below", q: pick(ASK.leaf, F), pills: PILLS.leaf, value: S.verdicts[F], follow: ASK.follow, add: ASK.addSupport }];
+  if (it.kind === "user") return [{ key: F, where: "below", q: "", add: ASK.addUnder }];
   return [];
 }
 
@@ -347,7 +352,7 @@ const zoom = d3.zoom().scaleExtent([0.25, 1.8]).on("zoom", e => cam.attr("transf
 svg.call(zoom).on("dblclick.zoom", null);
 const measurer = document.getElementById("measure");
 function measure(html, width) { measurer.style.width = width + "px"; measurer.innerHTML = html; const el = measurer.firstElementChild; return el ? el.getBoundingClientRect().height : 0; }
-const GAPX = 34, BASEGAP = 60, PAD = 16, SIDEW = 250;
+const GAPX = 34, BASEGAP = 60, PAD = 16, SIDEW = 250, BUS = 20, R = 10;
 
 function buildTree() {
   const F = S.focus, open = new Set(pathTo(F));
@@ -367,50 +372,48 @@ function render() {
   d3.tree().nodeSize([W + GAPX, 1]).separation((a, b) => {
     if ((a.data.id === F || b.data.id === F) && side) return 1 + (SIDEW + 24) / (W + GAPX);  // room for the notes beside the focus
     if (a.parent !== b.parent) return 1.3;
-    if (a.parent.data.id === F && a.data.group !== b.data.group) return 1.4;                // room between outlined groups
+    if (a.data.group !== b.data.group) return 1.25;                                          // room between outlined groups
     return a.data.group != null && a.data.group === b.data.group ? 1 : 1.15;
   })(root);
   const fd = all.find(d => d.data.id === F);
   const kidsF = fd.children || [];
 
-  // the framing around the focus: one question per group of reasons, on that group's outline
-  const frames = framesFor(F);
-  frames.forEach(f => {
-    if (f.where === "hull") {
-      const xs = kidsF.filter(c => c.data.group === f.group).map(c => c.x);
-      const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
-      f.width = Math.max(400, Math.max(...xs) - Math.min(...xs) + W) ; f.x = mid; f.hx0 = mid - (f.width + 2 * PAD) / 2; f.hx1 = mid + (f.width + 2 * PAD) / 2;
-    } else { f.width = W; f.x = fd.x; }
-    f.h = measure(frameHTML(f), f.width);
-  });
-  const hullTop = d3.max(frames.filter(f => f.where === "hull"), f => f.h) || 0;
-  const below = d3.max(frames.filter(f => f.where === "below"), f => f.h) || 0;
-
-  // rows: each depth as tall as its tallest box; the gap under the focus holds its framing
+  // rows: each depth as tall as its tallest box; the gap under the focus holds the questions
   const depth = d3.max(all, d => d.depth), top = [0], maxH = [];
   for (let k = 0; k <= depth; k++) maxH[k] = d3.max(all.filter(d => d.depth === k), d => d.h) || 0;
-  const gapF = hullTop ? hullTop + 30 + BASEGAP : below ? below + 26 + (kidsF.length ? 44 : 0) : BASEGAP;
-  const gap = k => k !== fd.depth ? BASEGAP : Math.max(gapF, sideH - maxH[k] + (hullTop ? hullTop + 52 : 24));
+  const frames = framesFor(F);
+  // each question sits beside the line from the point to its reasons, at the line's middle
+  const linkFrames = frames.filter(f => f.where === "link");
+  linkFrames.forEach(f => {
+    const ms = kidsF.filter(c => c.data.group === f.group);
+    f.tx = (d3.min(ms, c => c.x) + d3.max(ms, c => c.x)) / 2;
+    f.mx = f.tx;
+  });
+  linkFrames.sort((a, b) => a.tx - b.tx).forEach((f, i, arr) => {
+    const room = i < arr.length - 1 ? arr[i + 1].tx - f.tx - 40 : 320;
+    f.width = Math.max(200, Math.min(300, room)); f.h = measure(frameHTML(f), f.width);
+  });
+  frames.filter(f => f.where === "below").forEach(f => { f.width = W; f.h = measure(frameHTML(f), f.width); });
+  const qH = d3.max(linkFrames, f => f.h) || 0, below = d3.max(frames.filter(f => f.where === "below"), f => f.h) || 0;
+  const gapF = qH ? qH + 30 + BUS + 20 : below ? below + 30 + (kidsF.length ? 40 : 0) : BASEGAP;
+  const gap = k => k !== fd.depth ? BASEGAP : Math.max(gapF, BASEGAP);
   for (let k = 1; k <= depth + 1; k++) top[k] = top[k - 1] + maxH[k - 1] + gap(k - 1);
   all.forEach(d => { d.y = top[d.depth]; });
-  const rowF = top[fd.depth + 1], rowH = maxH[fd.depth + 1] || 0;
-  frames.forEach(f => {
-    if (f.where === "hull") {
-      const members = kidsF.filter(c => c.data.group === f.group);
-      f.hy0 = rowF - f.h - 22; f.hy1 = rowF + d3.max(members, c => c.h) + PAD;
-      f.y = f.hy0 + 12; f.left = f.x - f.width / 2;
-    } else { f.y = fd.y + fd.h + 18; f.left = f.x - f.width / 2; }
+  const fBottom = fd.y + fd.h, rowF = top[fd.depth + 1];
+  linkFrames.forEach(f => {
+    const end = kidsF.filter(c => c.data.group === f.group).length > 1 ? rowF - 12 : rowF;   // the outline's top, or the box's
+    f.my = (fBottom + BUS + end) / 2; f.left = f.mx + 14; f.y = f.my - f.h / 2;
   });
-  const hullOf = {}; frames.forEach(f => { if (f.where === "hull") hullOf[f.group] = f; });
+  frames.filter(f => f.where === "below").forEach(f => { f.left = fd.x - f.width / 2; f.y = fBottom + 16; });
 
-  // faint outlines for groups that work together elsewhere in the tree
-  const hulls = frames.filter(f => f.where === "hull").map(f => ({ key: `${F}#${f.group}`, x0: f.hx0, x1: f.hx1, y0: f.hy0, y1: f.hy1, hot: true }));
+  // light outlines round reasons that work together (the outline is structure, not framing)
+  const hulls = [];
   all.forEach(p => {
-    if (p.data.id === F || !p.children) return;
+    if (!p.children) return;
     groupsOf(p.data.id).forEach((g, k) => {
-      if (g.length < 2) return;
       const ms = p.children.filter(c => c.data.group === k); if (ms.length < 2) return;
-      hulls.push({ key: `${p.data.id}#${k}`, x0: d3.min(ms, c => c.x) - W / 2 - 10, x1: d3.max(ms, c => c.x) + W / 2 + 10, y0: ms[0].y - 10, y1: ms[0].y + d3.max(ms, c => c.h) + 10, owner: p.data.id });
+      hulls.push({ key: `${p.data.id}#${k}`, x0: d3.min(ms, c => c.x) - W / 2 - 12, x1: d3.max(ms, c => c.x) + W / 2 + 12,
+                   y0: ms[0].y - 12, y1: ms[0].y + d3.max(ms, c => c.h) + 12, owner: p.data.id, hot: p.data.id === F });
     });
   });
 
@@ -423,7 +426,7 @@ function render() {
   const from = d => { const p = d.parent && (old[d.parent.data.id] || d.parent); return p ? { x: p.x, y: p.y + (p.h || 0) } : { x: d.x, y: d.y }; };
 
   d3.select("#hulls").selectAll("rect").data(hulls, h => h.key).join(e => e.append("rect").style("opacity", 0), u => u, x => x.transition().duration(T * .5).style("opacity", 0).remove())
-    .attr("class", h => `hull${h.hot ? " hot" : ""} ${h.hot ? "" : state(h.owner) === "" ? "" : "dim"}`).attr("rx", 18)
+    .attr("class", h => `hull${h.hot ? " hot" : ""} ${h.hot || state(h.owner) === "" ? "" : "dim"}`).attr("rx", 18)
     .transition().duration(T).ease(ease).style("opacity", null).attr("x", h => h.x0).attr("y", h => h.y0).attr("width", h => h.x1 - h.x0).attr("height", h => h.y1 - h.y0);
 
   // links: into the top of an outlined group, or straight to the box
@@ -440,9 +443,12 @@ function render() {
     }
     links.push({ key: d.data.id, edge: d.data.edge, s, t: { x: d.x, y: d.y }, hot: pid === F, st });
   });
-  const curve = (s, t) => { const m = (s.y + t.y) / 2; return `M${s.x},${s.y}C${s.x},${m} ${t.x},${m} ${t.x},${t.y}`; };
+  const curve = (s, t) => {
+    const by = Math.min(s.y + BUS, t.y), dx = Math.sign(t.x - s.x), r = Math.min(R, Math.abs(t.x - s.x) / 2, (by - s.y), (t.y - by) || R);
+    return `M${s.x},${s.y}L${s.x},${by - r}Q${s.x},${by} ${s.x + dx * r},${by}L${t.x - dx * r},${by}Q${t.x},${by} ${t.x},${by + r}L${t.x},${t.y}`;
+  };
   d3.select("#links").selectAll("path").data(links, l => l.key).join(
-    e => e.append("path").attr("d", l => curve(l.s, l.s)), u => u, x => x.transition().duration(T * .5).style("opacity", 0).remove())
+    e => e.append("path").attr("d", l => curve(l.s, { x: l.s.x, y: l.s.y + 1 })), u => u, x => x.transition().duration(T * .5).style("opacity", 0).remove())
     .attr("class", l => `link ${l.edge}${l.hot ? " hot" : ""} ${l.st}`)
     .transition().duration(T).ease(ease).attr("d", l => curve(l.s, l.t));
 
@@ -460,7 +466,10 @@ function render() {
 
   // the framing: questions on the outlines or under the box, notes beside the focus
   const items = frames.map(f => ({ key: "f|" + F + "|" + f.key, x: f.left, y: f.y, w: f.width, h: f.h, html: frameHTML(f), f }));
-  if (side) items.push({ key: "side|" + F, x: fd.x + W / 2 + 22, y: fd.y + 2, w: SIDEW, h: sideH, html: side });
+  if (side) items.push({ key: "side|" + F, x: fd.x - W / 2 - 22 - SIDEW, y: fd.y + 2, w: SIDEW, h: sideH, html: side });
+  d3.select("#frames").selectAll("circle").data(linkFrames, f => F + "|" + f.key).join(
+    e => e.append("circle").attr("class", "marker").attr("r", 5).style("opacity", 0).call(c => c.transition().delay(T * .5).duration(300).style("opacity", 1)),
+    u => u, x => x.remove()).attr("cx", f => f.mx).attr("cy", f => f.my);
   d3.select("#frames").selectAll("foreignObject").data(items, i => i.key).join(
     e => e.append("foreignObject").style("overflow", "visible").style("opacity", 0).call(s => s.transition().delay(T * .5).duration(350).style("opacity", 1)),
     u => u, x => x.remove())
@@ -478,6 +487,7 @@ function render() {
   const core = [fd, ...kidsF.filter(c => isArg(c.data.id))];
   let c0 = d3.min(core, d => d.x - W / 2), c1 = d3.max(core, d => d.x + W / 2);
   hulls.filter(h => h.hot).forEach(h => { c0 = Math.min(c0, h.x0); c1 = Math.max(c1, h.x1); });
+  linkFrames.forEach(f => { c1 = Math.max(c1, f.left + f.width); });
   const cx = k * (x1 - x0) <= vw - 2 * pad ? (x0 + x1) / 2 : k * (c1 - c0) <= vw - 2 * pad ? (c0 + c1) / 2
     : Math.min(fd.x, c0 + (vw - 2 * pad) / (2 * k));
   const t = d3.zoomIdentity.translate(vw / 2 - k * cx, 52 + pad + Math.max(0, (vh - 2 * pad - k * (y1 - y0)) / 2) - k * y0).scale(k);
@@ -492,7 +502,7 @@ function render() {
 // ---------------------------------------------------------------- interaction
 function focusOn(id) {
   if (!item(id)) return;
-  if (S.focus !== id) { UI.adding = null; UI.draft = ""; UI.note = false; UI.qs = false; }
+  if (S.focus !== id) { UI.adding = null; UI.draft = ""; UI.note = false; UI.qs = false; UI.words = false; }
   S.focus = id; S.open[id] = true; save(); render();
 }
 function wireCard(fo, id) {
@@ -504,7 +514,7 @@ function wireCard(fo, id) {
 function wireFrame(fo, f) {
   fo.querySelectorAll("[data-ask]").forEach(a => a.addEventListener("click", () => install(a.dataset.ask)));
   fo.querySelectorAll("[data-act]").forEach(a => a.addEventListener("click", () => {
-    if (a.dataset.act === "note") { UI.note = true; render(); } else if (a.dataset.act === "qs") { UI.qs = !UI.qs; render(); } else removeAdded(S.focus);
+    if (a.dataset.act === "note") { UI.note = true; render(); } else if (a.dataset.act === "qs") { UI.qs = !UI.qs; render(); } else if (a.dataset.act === "words") { UI.words = !UI.words; render(); } else removeAdded(S.focus);
   }));
   const nb = fo.querySelector("#notebox");
   if (nb) {

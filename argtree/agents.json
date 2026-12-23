@@ -17,6 +17,12 @@
   "thinking": "medium",
   "prompt": "schemes.md"
  },
+ "phrasing": {
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "low",
+  "prompt": "phrasing.md"
+ },
  "regression": {
   "provider": "gemini",
   "model": "gemini-3.1-pro-preview",

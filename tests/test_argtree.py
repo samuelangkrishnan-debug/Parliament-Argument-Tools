@@ -27,6 +27,7 @@ def pt(pid, ns, gist, **kw):
 
 
 GOOD = {"points": [pt("P1", [1, 2], "We should ban single-use plastic bags this year"),
+                   pt("P8", [], "Plastic bags on our beaches cost tourism jobs", implied=True),
                    pt("P2", [3, 4], "Plastic bags make up a large share of beach litter, on some beaches most of what volunteers collect"),
                    pt("P3", [7], "Litter on beaches costs jobs"),
                    pt("P4", [5, 6], "Tourism is our biggest employer, and tourists come for clean beaches"),
@@ -34,7 +35,8 @@ GOOD = {"points": [pt("P1", [1, 2], "We should ban single-use plastic bags this 
                    pt("P6", [9], "Shops in Rwanda adapted within a year"),
                    pt("P7", [11], "A ban will hurt the small shops")],
         "conclusion": "P1",
-        "supports": [{"claim": "P1", "groups": [["P2", "P3"]]}, {"claim": "P3", "groups": [["P4"]]}],
+        "supports": [{"claim": "P1", "groups": [["P8"]]}, {"claim": "P8", "groups": [["P2", "P3"]]},
+                     {"claim": "P3", "groups": [["P4"]]}],
         "objections": [{"point": "P5", "against": "P1"}, {"point": "P7", "against": "P1"}],
         "answers": [{"point": "P6", "answers": "P5"}],
         "aside": [{"statements": [10], "why": "background"}]}
@@ -62,13 +64,22 @@ def fake(system, prompt, sample):
         return json.dumps(GOOD if retry else BAD)
     if "[agent:schemes]" in system:
         assert "## Reasoning - Practical Reasoning" in prompt and "positive_consequences" in prompt
-        assert '[p3] CLAIM: "Litter on beaches costs jobs"' in prompt and "reason p4:" in prompt
+        assert '[p3] CLAIM: "Litter on beaches costs jobs"' in prompt and "reason p4:" in prompt and "[p8] CLAIM:" in prompt
         p1 = {"claim": "p1", "scheme": "positive_consequences" if retry else "made_up_scheme",
               "bindings": {"A": "banning single-use plastic bags", "G": "keeping tourism jobs", "Z": "ignored"},
-              "premises": [{"i": 1, "stated_by": ["p3"]}, {"i": 2, "stated_by": []}]}
+              "premises": [{"i": 1, "stated_by": ["p8"]}, {"i": 2, "stated_by": []}]}
         p3 = {"claim": "p3", "scheme": "cause_to_effect", "bindings": {"E1": "beach litter", "E2": "lost jobs"},
               "premises": [{"i": 1, "stated_by": ["p2"]}, {"i": 2, "stated_by": ["p4"]}]}
-        return json.dumps({"steps": [p1, p3]})
+        return json.dumps({"steps": [p1, p3, {"claim": "p8", "scheme": "none"}]})
+    if "[agent:phrasing]" in system:
+        lines = [l.split(". ", 1)[1] for l in prompt.splitlines() if l[:1].isdigit() and ". " in l]
+        def fix(t):
+            if t.startswith("The action banning"):
+                return "Banning single-use plastic bags keeps tourism jobs."
+            if t.startswith("Keeping tourism jobs"):
+                return "Keeping tourism jobs matters enormously for the national economy."   # adds words: not used
+            return t
+        return json.dumps({"sentences": [fix(t) for t in lines]})
     assert "[agent:regression]" in system and "10. [MINISTER]" in prompt
     shops = req("The ban would not close many small shops", "prediction", [9], [8, 11],
                 [req("Shops here are like shops in Rwanda", "fact")])
@@ -101,6 +112,15 @@ def main():
     left = [p for p in st["unplaced"] if st["points"][p]["ns"] in ([10], [11])]
     assert len(left) == 2, st["unplaced"]                   # leftover statements are kept, as 'not placed'
 
+    # an implied point that sums up only one point is refused, then removed with its point moved up
+    THIN = json.loads(json.dumps(GOOD))
+    THIN["supports"][1]["groups"] = [["P2"]]
+    THIN["supports"][0]["groups"] = [["P8", "P3"]]
+    assert any("P8 is implied but has 1 point" in p for p in check_structure(THIN, statements, "MINISTER", PASSAGE))
+    st, notes = repair_structure(THIN, statements, "MINISTER")
+    assert "P8" not in st["points"] and st["supports"][0]["groups"] == [["P2", "P3"]], st["supports"]
+    assert any("implied P8 removed" in n for n in notes)
+
     # Walton wording
     d = W.describe("expert_opinion", {"W": "the Treasury", "D": "public finance", "S": "the plan pays for itself"})
     assert d["premises"][0] == "The Treasury is an expert in the public finance domain.", d
@@ -110,12 +130,14 @@ def main():
     # the whole thing
     tmp = Path(tempfile.mkdtemp())
     (tmp / "speech.json").write_text(json.dumps({"T1": {"intervention_id": "T1", "intervention": PASSAGE}}))
-    pages = run.main(["--data", str(tmp / "speech.json"), "--walton", "--ai", "--out", str(tmp / "out")], fake=fake)
+    pages = run.main(["--data", str(tmp / "speech.json"), "--walton", "--ai", "--out", str(tmp / "out"),
+                      "--cache", str(tmp / "cache")], fake=fake)
     assert len(pages) == 1, pages
     m = json.loads((tmp / "out/T1/map.json").read_text())
     N = m["nodes"]
     assert m["speaker"] == "MINISTER" and m["roots"] == [{"id": "p1", "main": True}]
-    assert N["p1"]["groups"] == [["p2", "p3"]] and N["p3"]["groups"] == [["p4"]]
+    assert N["p1"]["groups"] == [["p8"]] and N["p8"]["groups"] == [["p2", "p3"]] and N["p3"]["groups"] == [["p4"]]
+    assert N["p8"]["origin"] == "unstated" and N["p8"]["quotes"] == []
     assert N["p1"]["objections"] == ["p5", "p7"] and N["p5"]["answers"] == ["p6"]
     assert [q["n"] for q in N["p2"]["quotes"]] == [3, 4] and N["p1"]["text"] == "We should ban single-use plastic bags this year"
     assert m["aside"][0]["text"] == "I grew up by the sea" and m["unplaced"] == []
@@ -126,9 +148,12 @@ def main():
 
     w = m["suggestions"]["walton"]
     assert m["schemes"]["p1"]["title"] == "Argument from Positive Consequences" and "Z" not in m["schemes"]["p1"]["bindings"]
-    assert {"claim": "p1", "premise": "The action banning single-use plastic bags brings about keeping tourism jobs.",
-            "scheme": "Argument from Positive Consequences"} in m["matches"]["walton"]["p3"]
-    assert any(s["id"] == "w-p1-p2" and s["text"] == "Keeping tourism jobs is good." for s in w), w
+    assert {"claim": "p1", "premise": "Banning single-use plastic bags keeps tourism jobs.",
+            "scheme": "Argument from Positive Consequences"} in m["matches"]["walton"]["p8"]
+    assert any(s["id"] == "w-p1-p2" and s["text"] == "Keeping tourism jobs is good." for s in w), w   # rewrite rejected
+    assert m["meta"]["phrasing"]["rewritten"] == m["meta"]["phrasing"]["of"] - 1, m["meta"]["phrasing"]
+    q = next(s for s in w if s["id"] == "w-p1-a1")
+    assert q["text"].startswith("Is it true that ") and q["text"].endswith("?") and "lead" not in q
     assert any(s["id"] == "w-p1-a1" and s["role"] == "question" for s in w)
     assert all(s["kind"] == "walton" and s["parent"] in N for s in w)
 

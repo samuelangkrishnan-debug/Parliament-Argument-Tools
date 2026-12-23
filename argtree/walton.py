@@ -136,6 +136,9 @@ def check(raw: dict, steps: list[dict]) -> list[str]:
         if sid not in lib:
             problems.append(f"step {c}: scheme {sid!r} is not in the list; use an exact id or \"none\"")
             continue
+        empty = [v for v in lib[sid].get("variables") or [] if not str((x.get("bindings") or {}).get(v) or "").strip()]
+        if empty:
+            problems.append(f"step {c}: fill every slot of {sid} with words from the passage; empty: {', '.join(empty)}")
         k = len(lib[sid].get("premises") or [])
         for p in x.get("premises") or []:
             i, st = (p or {}).get("i"), (p or {}).get("stated_by") or []
@@ -189,12 +192,50 @@ def add_walton(m: dict, pdir: Path, agents: dict, retries: int = 1) -> dict:
             else:
                 m["suggestions"]["walton"].append({"id": f"w-{c}-p{i}", "kind": "walton", "role": "premise", "parent": c,
                                                    "text": text, "scheme": d["title"]})
-        for j, text in enumerate(d["assumptions"], 1):
+        for j, text in enumerate(d["assumptions"], 1):          # what it takes for granted
             m["suggestions"]["walton"].append({"id": f"w-{c}-a{j}", "kind": "walton", "role": "question", "parent": c,
-                                               "text": f"Does this hold: {text}", "scheme": d["title"]})
-        for j, text in enumerate(d["exceptions"], 1):
+                                               "text": text, "lead": "Is it true that", "scheme": d["title"]})
+        for j, text in enumerate(d["exceptions"], 1):           # what would undo it
             m["suggestions"]["walton"].append({"id": f"w-{c}-e{j}", "kind": "walton", "role": "question", "parent": c,
-                                               "text": f"Is there reason to think that {text[:1].lower() + text[1:]}",
-                                               "scheme": d["title"]})
+                                               "text": text, "lead": "Could it be that", "scheme": d["title"]})
     m["meta"]["schemes"] = {"model": agents["schemes"].model, "attempts": tries, "problems_after_retry": problems}
+    if "phrasing" in agents:
+        smooth(m, pdir, agents["phrasing"])
+    for sug in m["suggestions"]["walton"]:
+        lead = sug.pop("lead", None)
+        if lead:
+            t = sug["text"]
+            sug["text"] = f"{lead} {t[:1].lower() + t[1:].rstrip('.?')}?"
     return m
+
+
+def _close(new: str, old: str) -> bool:
+    """The rewrite uses the template sentence's own words (4-letter stems, so 'keeps' matches 'keeping')."""
+    src = {w[:4] for w in re.findall(r"[a-z]+", old.lower())}
+    words = [w for w in re.findall(r"[a-z]+", new.lower()) if len(w) >= 4]
+    return bool(new.strip()) and (not words or sum(w[:4] in src for w in words) / len(words) >= 0.75)
+
+
+def smooth(m: dict, pdir: Path, agent) -> None:
+    """One cheap request: template sentences into plain grammar, same words, same meaning. A rewrite that
+    brings in words of its own is not used."""
+    items = [x for x in m["suggestions"]["walton"]] + [y for ys in m["matches"]["walton"].values() for y in ys]
+    texts = [x["text"] if "text" in x else x["premise"] for x in items]
+    if not texts:
+        return
+    listing = "\n".join(f"{i}. {t}" for i, t in enumerate(texts, 1))
+    try:
+        raw = agent.run(pdir / "logs", "a4b_phrasing", sentences=listing, count=len(texts))
+    except Exception as e:                                       # the template wording still works
+        m["meta"]["phrasing"] = {"failed": f"{type(e).__name__}: {e}"}
+        return
+    new = raw.get("sentences") if isinstance(raw, dict) else None
+    if not isinstance(new, list) or len(new) != len(texts):
+        m["meta"]["phrasing"] = {"failed": "wrong number of sentences"}
+        return
+    kept = 0
+    for x, old, s in zip(items, texts, new):
+        if isinstance(s, str) and _close(s, old):
+            x["text" if "text" in x else "premise"] = s.strip()
+            kept += 1
+    m["meta"]["phrasing"] = {"model": agent.model, "rewritten": kept, "of": len(texts)}

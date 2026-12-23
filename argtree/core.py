@@ -53,7 +53,7 @@ said says yeah well really going thing things""".split())
 
 
 def stems(text: str) -> set:
-    return {w[:5] for w in re.findall(r"[a-z]+", text.lower()) if len(w) >= 4 and w not in STOP}
+    return {w[:4] for w in re.findall(r"[a-z]+", text.lower()) if len(w) >= 4 and w not in STOP}
 
 
 def faithful(gist: str, source: str) -> tuple[float, list[str]]:
@@ -62,7 +62,7 @@ def faithful(gist: str, source: str) -> tuple[float, list[str]]:
     words = [w for w in re.findall(r"[A-Za-z]+", gist) if len(w) >= 4 and w.lower() not in STOP]
     if not words:
         return 1.0, []
-    new = [w for w in words if w.lower()[:5] not in src]
+    new = [w for w in words if w.lower()[:4] not in src]
     return 1 - len(new) / len(words), new
 
 
@@ -108,23 +108,24 @@ def check_structure(raw: dict, statements: list[dict], speaker: str, passage: st
             continue
         ns = _nums(p.get("statements"))
         gist = (p.get("gist") or "").strip()
-        points[pid] = {"ns": ns, "unstated": bool(p.get("unstated")), "gist": gist}
+        implied = bool(p.get("implied") or p.get("unstated"))
+        points[pid] = {"ns": ns, "unstated": implied, "gist": gist}
         for n in ns:
             take(n, pid)
         if not gist:
             problems.append(f"{pid} has no gist")
         elif len(gist.split()) > GIST_WORDS:
             problems.append(f"{pid}'s gist is {len(gist.split())} words; keep it to at most 25")
-        if p.get("unstated"):
+        if implied:
             if ns:
-                problems.append(f"{pid} is marked unstated but has statements; an unstated point has none")
+                problems.append(f"{pid} is marked implied but has statements; an implied point has none")
             ok, new = faithful(gist, own_text)
             if ok < UNSTATED_MIN:
                 problems.append(f"{pid}'s gist goes beyond what {speaker} said (words not in the passage: "
                                 f"{', '.join(new)}); keep to what their statements point to")
             continue
         if not ns:
-            problems.append(f"{pid} has no statements; only the unstated conclusion may have none")
+            problems.append(f"{pid} has no statements; mark it implied, or give it its statements")
             continue
         people = {by_n[n]["by"] for n in ns if n in by_n}
         if len({x.lower() for x in people}) > 1:
@@ -161,9 +162,6 @@ def check_structure(raw: dict, statements: list[dict], speaker: str, passage: st
         give(c, "the conclusion")
         if c in points and not is_own(c):
             problems.append(f"the conclusion {c} is not {speaker}'s")
-    unstated = [pid for pid, p in points.items() if p["unstated"]]
-    if [u for u in unstated if u != c]:
-        problems.append("only the conclusion may be unstated: " + ", ".join(u for u in unstated if u != c))
     parent = {}
     for s in raw.get("supports") or []:
         claim = _pid((s or {}).get("claim"))
@@ -195,6 +193,15 @@ def check_structure(raw: dict, statements: list[dict], speaker: str, passage: st
             problems.append(f"answer {pid} is not {speaker}'s")
         if target not in objections:
             problems.append(f"answer {pid}: 'answers' {a.get('answers')!r} is not an objection")
+    under = {}
+    for sup in raw.get("supports") or []:
+        claim = _pid((sup or {}).get("claim"))
+        under[claim] = under.get(claim, 0) + sum(len(g) for g in (sup or {}).get("groups") or [] if isinstance(g, list))
+    for pid, pt in points.items():
+        need = 1 if pid == c else 2
+        if pt["unstated"] and under.get(pid, 0) < need:
+            problems.append(f"{pid} is implied but has {under.get(pid, 0)} point(s) under it; an implied point sums up "
+                            f"at least {need} of {speaker}'s points, so give it its points or drop it")
     loose = [pid for pid in points if pid not in role]
     if loose:
         problems.append("these points have no place: make each the conclusion, a reason, an objection or an "
@@ -223,10 +230,10 @@ def repair_structure(raw: dict, statements: list[dict], speaker: str) -> tuple[d
         if not pid or pid in points:
             continue
         gist = (p.get("gist") or "").strip()
-        if p.get("unstated"):
+        if p.get("implied") or p.get("unstated"):
             if gist:
                 ok, _ = faithful(gist, own_text)
-                points[pid] = {"ns": [], "unstated": True, "gist": gist, "weak": ok < UNSTATED_MIN}
+                points[pid] = {"ns": [], "unstated": True, "gist": gist, "weak": ok < UNSTATED_MIN or len(gist.split()) > GIST_WORDS}
             continue
         ns = [n for n in _nums(p.get("statements")) if n in by_n and n not in used]
         if not ns:
@@ -275,17 +282,66 @@ def repair_structure(raw: dict, statements: list[dict], speaker: str) -> tuple[d
         if pid in points and pid not in role and target in objections and is_own(pid):
             role[pid] = "answer"
             out["answers"].append({"point": pid, "answers": target})
+    # an implied point must sum up at least two of the speaker's points (the conclusion: one) and keep to
+    # their words; otherwise it goes, and its points move up to where it stood
+    changed = True
+    while changed:
+        changed = False
+        for pid in [p for p, pt in points.items() if pt["unstated"]]:
+            sup = next((x for x in out["supports"] if x["claim"] == pid), None)
+            kids = [x for g in (sup["groups"] if sup else []) for x in g]
+            if pid == out["conclusion"] and kids and not points[pid].get("weak"):
+                continue
+            if pid != out["conclusion"] and len(kids) >= 2 and not points[pid].get("weak"):
+                continue
+            if pid == out["conclusion"]:
+                if kids:
+                    continue                       # a weak implied conclusion is kept: there is nothing to fall back to
+                out["conclusion"] = None
+            for x in out["supports"]:
+                x["groups"] = [[y for z in g for y in ([*kids] if z == pid else [z])] for g in x["groups"]]
+            if sup:
+                out["supports"].remove(sup)
+            role.pop(pid, None)
+            del points[pid]
+            notes.append(f"implied {pid} removed: it did not sum up enough of the speaker's points in their words")
+            changed = True
+            break
+    for o in list(out["objections"]):                # objections to a removed point lose their place
+        if o["against"] not in points:
+            out["objections"].remove(o); role.pop(o["point"], None)
+    live = {o["point"] for o in out["objections"]}
+    for a in list(out["answers"]):
+        if a["answers"] not in live:
+            out["answers"].remove(a); role.pop(a["point"], None)
+    for pid in [p for p, pt in points.items() if pt["unstated"] and p not in role and p != out["conclusion"]]:
+        del points[pid]                                # an implied point with no place says nothing
+        out["supports"] = [x for x in out["supports"] if x["claim"] != pid]
     if not out["conclusion"]:
         cand = [p for p in points if p not in role and is_own(p)] or [p for p in points if is_own(p)]
         if cand:
             out["conclusion"] = cand[0]
             role.setdefault(cand[0], "conclusion")
             notes.append(f"no valid conclusion; {cand[0]} used")
-    # claims must reach the conclusion: supports of a claim with no place are kept but flagged
-    placed = set(role)
-    for s in list(out["supports"]):
-        if s["claim"] not in placed:
-            notes.append(f"reasons for {s['claim']} kept, but {s['claim']} has no place")
+    # everything shown must hang from the conclusion; what does not is listed as not placed
+    reach, todo = set(), [out["conclusion"]] if out["conclusion"] else []
+    while todo:
+        x = todo.pop()
+        if x in reach:
+            continue
+        reach.add(x)
+        todo += [y for sup in out["supports"] if sup["claim"] == x for g in sup["groups"] for y in g]
+        todo += [o["point"] for o in out["objections"] if o["against"] == x]
+        todo += [a["point"] for a in out["answers"] if a["answers"] == x]
+    for pid in list(points):
+        if pid in reach:
+            continue
+        role.pop(pid, None)
+        if points[pid]["unstated"]:
+            del points[pid]
+    out["supports"] = [x for x in out["supports"] if x["claim"] in reach]
+    out["objections"] = [o for o in out["objections"] if o["point"] in reach]
+    out["answers"] = [a for a in out["answers"] if a["point"] in reach]
     k = max([int(p[1:]) for p in points] + [0])
     unplaced = []
     for pid in [p for p in points if p not in role]:
