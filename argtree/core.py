@@ -66,6 +66,45 @@ def faithful(gist: str, source: str) -> tuple[float, list[str]]:
     return 1 - len(new) / len(words), new
 
 
+# What a summary must not lose or add (fix 1). Word lists, so the check is the same for every speaker.
+HEDGE = set("""may might could would can perhaps maybe possibly probably likely unlikely seem seems seemed appear
+appears apparently some many most few several almost nearly often sometimes usually generally mostly partly""".split())
+CONDITION = set("if unless provided assuming whether".split())
+NEGATION = set("not no never none nothing nobody neither nor without cannot".split())
+OVERSTATE = set("all always every everyone everything completely totally certainly definitely entirely never none nothing".split())
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"[a-z]+(?:'[a-z]+)?", text.lower())
+
+
+def _neg(words) -> bool:
+    return any(w in NEGATION or w.endswith("n't") for w in words)
+
+
+def fidelity(gist: str, quotes: list[str]) -> list[str]:
+    """Ways a summary changes what the quotes claim: a condition or hedge dropped, a 'not' added or dropped,
+    an overstatement added. Empty list = keeps them."""
+    g, qs = _words(gist), [_words(q) for q in quotes]
+    every = [w for q in qs for w in q]
+    out = []
+    for w in sorted({w for w in every if w in CONDITION}):
+        if not any(x in CONDITION for x in g):
+            out.append(f"drops the condition \"{w} ...\"")
+            break
+    lost = sorted({w for w in (qs[0] if qs else []) if w in HEDGE} - set(g))   # the main statement's hedges
+    if lost and not any(x in HEDGE for x in g):
+        out.append(f"drops the hedge \"{lost[0]}\"")
+    if _neg(g) and not _neg(every):
+        out.append("adds a \"not\" the speaker did not say")
+    if qs and all(_neg(q) for q in qs) and not _neg(g):
+        out.append("drops the speaker's \"not\"")
+    added = sorted({w for w in g if w in OVERSTATE} - set(every))
+    if added:
+        out.append(f"adds \"{added[0]}\", which overstates what was said")
+    return out
+
+
 GIST_MIN, UNSTATED_MIN, GIST_WORDS = 0.6, 0.5, 30
 JOINERS = re.compile(r"\b(because|since|therefore|thus|hence)\b|, so\b|\bso that\b", re.I)
 
@@ -137,6 +176,8 @@ def check_structure(raw: dict, statements: list[dict], speaker: str, passage: st
         if JOINERS.search(gist):
             problems.append(f"{pid}'s gist joins a claim and its reason (\"{JOINERS.search(gist).group(0).strip()}\"); "
                             "make the reason its own point")
+        for f in fidelity(gist, [by_n[n]["quote"] for n in ns if n in by_n]):
+            problems.append(f"{pid}'s gist {f}; keep the speaker's claim exactly as strong as they made it")
     for a in raw.get("aside") or []:
         for n in _nums((a or {}).get("statements")):
             take(n, "an aside")
@@ -197,6 +238,19 @@ def check_structure(raw: dict, statements: list[dict], speaker: str, passage: st
     for sup in raw.get("supports") or []:
         claim = _pid((sup or {}).get("claim"))
         under[claim] = under.get(claim, 0) + sum(len(g) for g in (sup or {}).get("groups") or [] if isinstance(g, list))
+    below = {}
+    for sup in raw.get("supports") or []:
+        claim = _pid((sup or {}).get("claim"))
+        for g in (sup or {}).get("groups") or []:
+            for x in g if isinstance(g, list) else []:
+                x = _pid(x)
+                if x in points:
+                    below.setdefault(claim, []).append(points[x]["gist"] + " " + " ".join(by_n[n]["quote"] for n in points[x]["ns"] if n in by_n))
+    for pid, pt in points.items():
+        if pt["unstated"] and below.get(pid):
+            for f in fidelity(pt["gist"], below[pid]):
+                if "overstates" in f:
+                    problems.append(f"implied {pid} {f} by the points under it")
     for pid, pt in points.items():
         need = 1 if pid == c else 2
         if pt["unstated"] and under.get(pid, 0) < need:
@@ -242,7 +296,12 @@ def repair_structure(raw: dict, statements: list[dict], speaker: str) -> tuple[d
         ns = [n for n in ns if same_name(by_n[n]["by"], first) or by_n[n]["by"] == first]
         used.update(ns)
         source = own_text if set(ns) <= own else " ".join(by_n[n]["quote"] for n in ns)
-        if not gist or faithful(gist, source)[0] < GIST_MIN or len(gist.split()) > GIST_WORDS:
+        changes = fidelity(gist, [by_n[n]["quote"] for n in ns]) if gist else []
+        if changes:
+            first = by_n[ns[0]]["quote"]
+            gist = first if not fidelity(first, [by_n[n]["quote"] for n in ns]) else " … ".join(by_n[n]["quote"] for n in ns)
+            notes.append(f"{pid}: gist {changes[0]}; replaced by the speaker's words")
+        elif not gist or faithful(gist, source)[0] < GIST_MIN or len(gist.split()) > GIST_WORDS:
             notes.append(f"{pid}: gist replaced by the speaker's first statement")
             gist = by_n[ns[0]]["quote"]
         points[pid] = {"ns": ns, "unstated": False, "gist": gist}
@@ -257,6 +316,37 @@ def repair_structure(raw: dict, statements: list[dict], speaker: str) -> tuple[d
     c = _pid(raw.get("conclusion"))
     if c in points and is_own(c):
         out["conclusion"], role[c] = c, "conclusion"
+    # a point filed under two claims keeps the more specific one: the claim that sits under the other
+    edges = {}
+    for sup in raw.get("supports") or []:
+        claim = _pid((sup or {}).get("claim"))
+        for g in (sup or {}).get("groups") or []:
+            for x in g if isinstance(g, list) else []:
+                if _pid(x) and claim:
+                    edges.setdefault(claim, set()).add(_pid(x))
+    def below(a, b):                                   # is b somewhere under a?
+        seen, todo = set(), [a]
+        while todo:
+            x = todo.pop()
+            for y in edges.get(x, ()):
+                if y == b:
+                    return True
+                if y not in seen:
+                    seen.add(y); todo.append(y)
+        return False
+    parents = {}
+    for claim, kids in edges.items():
+        for x in kids:
+            parents.setdefault(x, []).append(claim)
+    home = {}
+    for x, ps in parents.items():
+        best = ps[0]
+        for q in ps[1:]:
+            if below(best, q) and not below(q, best):
+                best = q
+        home[x] = best
+        if len(ps) > 1:
+            notes.append(f"{x} was under {', '.join(ps)}; kept under {best}, the most specific")
     for s in raw.get("supports") or []:
         claim = _pid((s or {}).get("claim"))
         if claim not in points:
@@ -264,7 +354,7 @@ def repair_structure(raw: dict, statements: list[dict], speaker: str) -> tuple[d
         groups = []
         for g in (s or {}).get("groups") or []:
             kept = [_pid(x) for x in (g if isinstance(g, list) else []) if _pid(x) in points and _pid(x) not in role
-                    and is_own(_pid(x)) and _pid(x) != claim]
+                    and is_own(_pid(x)) and _pid(x) != claim and home.get(_pid(x), claim) == claim]
             for x in kept:
                 role[x] = "reason"
             if kept:
@@ -383,7 +473,9 @@ def stage3(item: dict, speaker: str, statements: list[dict], st: dict) -> dict:
             quotes.append({"n": n, "text": q, "span": [i, i + len(q)] if i >= 0 else None})
         by = by_n[p["ns"][0]]["by"] if p["ns"] else speaker
         nodes[nid(pid)] = {"id": nid(pid), "text": p["gist"], "quotes": quotes, "by": by,
-                           "speaker": same_name(by, speaker), "origin": "unstated" if p["unstated"] else "speaker",
+                           "speaker": same_name(by, speaker),
+                           "origin": p.get("origin") or ("unstated" if p["unstated"] else "speaker"),
+                           **({"scheme": p["scheme"]} if p.get("scheme") else {}),
                            "groups": [], "objections": [], "answers": [], "role": "unplaced"}
     c = nid(st["conclusion"]) if st["conclusion"] else next(iter(nodes))
     nodes[c]["role"] = "conclusion"
@@ -398,6 +490,9 @@ def stage3(item: dict, speaker: str, statements: list[dict], st: dict) -> dict:
     for a in st["answers"]:
         nodes[nid(a["answers"])]["answers"].append(nid(a["point"]))
         nodes[nid(a["point"])]["role"] = "answer"
+    for p, w in (st.get("why") or {}).items():           # why a point was left out of the tree
+        if p.lower() in nodes:
+            nodes[p.lower()]["why"] = w
     statement_node = {str(q["n"]): n["id"] for n in nodes.values() for q in n["quotes"]}
     asides = [{"text": " … ".join(by_n[n]["quote"] for n in a["ns"]), "why": a["why"],
                "spans": [[passage.find(by_n[n]["quote"]), passage.find(by_n[n]["quote"]) + len(by_n[n]["quote"])]
@@ -409,15 +504,51 @@ def stage3(item: dict, speaker: str, statements: list[dict], st: dict) -> dict:
             "meta": {"built": time.strftime("%Y-%m-%d %H:%M:%S"), "structure": st.get("meta", {})}}
 
 
-def build_map(item: dict, pdir: Path, agents: dict, walton: bool = True, ai: bool = False, retries: int = 1) -> dict:
-    """All stages for one passage. Writes map.json in pdir and returns the map."""
-    from . import walton as W, suggest_ai as AI
+def build_map(item: dict, pdir: Path, agents: dict, walton: bool = True, ai: bool = False, retries: int = 1,
+              structure: str = "speaker") -> dict:
+    """All stages for one passage. Writes map.json in pdir and returns the map.
+    structure="free": the AI groups the points (stage 2). structure="walton": the argument type's premises
+    are the groups, and the AI only files each point under one (walton_structure.py)."""
+    from . import walton as W, suggest_ai as AI, walton_structure as WS, speaker_structure as SS, guided as G
+    from . import synth as SY, frame as FR
     pdir.mkdir(parents=True, exist_ok=True)
     passage = item["intervention"]
     speaker = name_of(split_passage(passage)[0])
-    s1 = stage1(passage, pdir, agents, retries)
-    st = stage2(passage, speaker, s1["points"], pdir, agents, retries)
-    m = stage3(item, speaker, s1["points"], st)
+    if structure in ("speaker", "code", "synth", "frame"):   # the speaker's connectives give the links
+        if structure != "code":                      # the AI maps, bound by them (guided.py)
+            speaker, statements, st = G.stages12(passage, pdir, agents, retries)
+            if structure == "synth":                 # then the AI writes main premises over the boxes
+                st = SY.synthesize(st, passage, speaker, pdir, agents, retries)
+            elif structure == "frame":               # then the argument types supply them
+                st = FR.fit(st, passage, speaker, pdir, agents, retries)
+        else:                                        # code splits; the AI places only the rest (speaker_structure.py)
+            speaker, statements, st = SS.stages12(passage, pdir, agents, retries)
+        s1 = {"points": statements, "meta": {"split_by": "code"}}
+        m = stage3(item, speaker, statements, st)
+        for p, l in st["links"].items():
+            if p.lower() in m["nodes"]:
+                m["nodes"][p.lower()]["link"] = l
+        if structure == "frame":                     # the checklist comes from the same argument types
+            WS.add_frame(m, st)
+            walton = False
+            if "phrasing" in agents:
+                W.smooth(m, pdir, agents["phrasing"])
+            W.add_leads(m)
+    else:
+        s1 = stage1(passage, pdir, agents, retries)
+    if structure in ("speaker", "code", "synth", "frame"):
+        pass
+    elif structure == "walton":
+        st = WS.stage2w(passage, speaker, s1["points"], pdir, agents, retries)
+        m = stage3(item, speaker, s1["points"], st)
+        WS.add_frame(m, st)                       # the checklist comes from the same argument types
+        walton = False
+        if "phrasing" in agents:
+            W.smooth(m, pdir, agents["phrasing"])
+        W.add_leads(m)
+    else:
+        st = stage2(passage, speaker, s1["points"], pdir, agents, retries)
+        m = stage3(item, speaker, s1["points"], st)
     m["meta"]["statements"] = s1["meta"]
     for on, name, step in ((walton, "schemes", lambda: W.add_walton(m, pdir, agents, retries)),
                            (ai, "ai", lambda: AI.add_ai(m, s1["points"], pdir, agents, retries))):

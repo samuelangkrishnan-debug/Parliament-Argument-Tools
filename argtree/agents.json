@@ -5,15 +5,45 @@
   "thinking": "low",
   "prompt": "s1a_points.md"
  },
+ "map": {
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "thinking": "low",
+  "prompt": "map.md"
+ },
+ "synth": {
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "thinking": "low",
+  "prompt": "synth.md"
+ },
+ "frame": {
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "thinking": "low",
+  "prompt": "frame.md"
+ },
+ "place": {
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "thinking": "low",
+  "prompt": "place.md"
+ },
  "structure": {
   "provider": "gemini",
-  "model": "gemini-3.1-flash-lite",
-  "thinking": "high",
+  "model": "gemini-3.8-flash",
+  "thinking": "medium",
   "prompt": "structure.md"
+ },
+ "structure_walton": {
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "thinking": "medium",
+  "prompt": "structure_walton.md"
  },
  "schemes": {
   "provider": "gemini",
-  "model": "gemini-3.1-flash-lite",
+  "model": "gemini-3.5-flash-lite",
   "thinking": "medium",
   "prompt": "schemes.md"
  },

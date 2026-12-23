@@ -42,7 +42,9 @@ GEMINI_MAX_OUTPUT = 65536   # Gemini 3.1 Pro's maximum output, thinking included
 # List prices in US dollars per million tokens (prompts up to 200K tokens). Hidden thinking is
 # billed as output. Used only to report what a run cost; check against the AI Studio billing page.
 PRICES = {"gemini-3.1-pro-preview": (2.00, 12.00), "gemini-3-pro-preview": (2.00, 12.00),
-          "gemini-3-flash-preview": (0.50, 3.00), "gemini-3.1-flash-lite": (0.25, 1.50)}
+          "gemini-3-flash-preview": (0.50, 3.00), "gemini-3.1-flash-lite": (0.25, 1.50),
+          "gemini-3.8-flash": (0.75, 3.75),       # rises to (1.50, 7.50) on 1 Jan 2027
+          "gemini-3.5-flash-lite": (0.30, 2.50)}
 
 
 class LLM:

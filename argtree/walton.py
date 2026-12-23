@@ -201,12 +201,17 @@ def add_walton(m: dict, pdir: Path, agents: dict, retries: int = 1) -> dict:
     m["meta"]["schemes"] = {"model": agents["schemes"].model, "attempts": tries, "problems_after_retry": problems}
     if "phrasing" in agents:
         smooth(m, pdir, agents["phrasing"])
+    add_leads(m)
+    return m
+
+
+def add_leads(m: dict) -> None:
+    """Assumptions and exceptions read as questions: 'Is it true that ...?', 'Could it be that ...?'."""
     for sug in m["suggestions"]["walton"]:
         lead = sug.pop("lead", None)
         if lead:
             t = sug["text"]
             sug["text"] = f"{lead} {t[:1].lower() + t[1:].rstrip('.?')}?"
-    return m
 
 
 def _close(new: str, old: str) -> bool:
@@ -220,7 +225,13 @@ def smooth(m: dict, pdir: Path, agent) -> None:
     """One cheap request: template sentences into plain grammar, same words, same meaning. A rewrite that
     brings in words of its own is not used."""
     items = [x for x in m["suggestions"]["walton"]] + [y for ys in m["matches"]["walton"].values() for y in ys]
-    texts = [x["text"] if "text" in x else x["premise"] for x in items]
+    pairs = [(x, "text" if "text" in x else "premise") for x in items]
+    pairs += [(n, "text") for n in m["nodes"].values() if n.get("origin") == "scheme"]
+    smooth_pairs(m, pdir, agent, pairs)
+
+
+def smooth_pairs(m: dict, pdir: Path, agent, pairs: list) -> None:
+    texts = [obj[key] for obj, key in pairs]
     if not texts:
         return
     listing = "\n".join(f"{i}. {t}" for i, t in enumerate(texts, 1))
@@ -234,8 +245,8 @@ def smooth(m: dict, pdir: Path, agent) -> None:
         m["meta"]["phrasing"] = {"failed": "wrong number of sentences"}
         return
     kept = 0
-    for x, old, s in zip(items, texts, new):
+    for (obj, key), old, s in zip(pairs, texts, new):
         if isinstance(s, str) and _close(s, old):
-            x["text" if "text" in x else "premise"] = s.strip()
+            obj[key] = s.strip()
             kept += 1
     m["meta"]["phrasing"] = {"model": agent.model, "rewritten": kept, "of": len(texts)}

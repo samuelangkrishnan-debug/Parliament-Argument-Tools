@@ -22,8 +22,9 @@ The reader does the thinking, and the AI does as little as it can:
     argument to hold, from the critical-question pipeline (below).
 
   Either kind can be installed into the reader's own tree or dismissed.
-- **Cheap.** A tree costs three requests to a small model (Gemini Flash-Lite), plus one larger-model
-  request (Gemini Pro) if AI suggestions are wanted.
+- **Cheap.** A tree costs one request to Gemini Flash-Lite (the statements) and one to Gemini 3.5 Flash-Lite (the
+  structure); the checklist adds one 3.5 Flash-Lite and one 3.1 Flash-Lite request, and AI suggestions one Gemini Pro
+  request. Models per step are set in `argtree/agents.json`.
 
 The page is a single HTML file that works offline. The reader's work is saved in their browser and can
 be exported to a file and imported again.
@@ -55,7 +56,7 @@ open runs/argtree/speech/map.html
 
 | Flag | What it does |
 | --- | --- |
-| `--walton` | Adds argument-type suggestions (1 Flash-Lite request) |
+| `--walton` | Adds the checklist (argument types): 2 Flash-Lite requests (choosing the type, then phrasing it) |
 | `--ai` | Adds AI suggestions (1 Gemini Pro request) |
 | `--ids A,B` / `--limit N` | Which passages of `--data` to build |
 | `--page-only` | Rebuilds `map.html` from an existing `map.json`, with no requests (after editing the page) |
@@ -66,12 +67,51 @@ sent and every reply).
 
 ## How it works
 
+By default (`--structure speaker`) the tree follows the speaker's own connecting language. Code first
+finds the connectives and signposts in the speech ("because", "since", "as", "so", "therefore", "which
+means", "for example"; "but"/"however" as advisory contrasts) with `argtree/discourse.py`. One AI request
+(`argtree/prompts/map.md`) then splits the speech into units, each an exact quote, and links them, with
+those connectives given as binding. Code checks the map (`argtree/guided.py`): every quote is in the speech
+word for word, every sentence is used, every link word was actually said, and every binding connective
+appears as a link in the direction it gives. A map that breaks one is sent back once with the mistakes
+listed; if it still breaks one, code imposes the speaker's link. Links carry the speaker's word on the page
+("since…", "…so"); links the speaker gave no word for are marked as the AI's reading. Boxes hold the
+speaker's exact words.
+
+Two versions add a CQ-tree-style middle layer on top of that map (each one more request):
+
+- `--structure synth` (`argtree/synth.py`, prompt `synth.md`): the AI groups the speaker's boxes under
+  **main premises**, up to three levels, tagged **AI inferred** on the page. Code holds it to the text: a
+  box the speaker linked with a reason, result or example connective stays under the box they attached it
+  to; every box is filed once; a main premise has at least two things under it, takes at least half its
+  content words from the boxes under it, and adds no overstatement and no "not"; a failing one is removed
+  and its children move up.
+- `--structure frame` (`argtree/frame.py`, prompt `frame.md`): the AI only picks the conclusion's
+  argument type from the Walton compendium, fills its slots with phrases from the passage, and files the
+  speaker's boxes under that type's premises. A premise with more than three boxes must get its own type,
+  so the tree goes down level by level (at most three). Premise wording comes from the compendium's
+  templates (then smoothed into plain grammar); a speaker box that says a premise outright is tagged
+  "Premise (said)"; premises nobody argues go to the Checklist.
+
+On the page, reasons point up into the claim they support. Reasons that work together join a bar, and
+one arrow goes from the bar to the claim; the question sits on that arrow ("Given that X, must it be true
+that Y?"). A solid line with a word above the box ("since…") is the speaker's own link; a dashed line is
+the AI's reading. Points the AI could not connect to the argument are kept out of the tree and listed under
+"not connected" (bottom right), with its reason. Lists the speaker announces ("First … Second …") are a
+binding signal too: their items must hang from the same claim.
+
+`--structure code` is the stricter variant: code does the splitting too, and the AI only places what the
+speaker left unconnected.
+
+The two earlier versions are kept for comparison: `--structure free` (the AI groups and summarises the
+statements, table below) and `--structure walton` (the argument type's premises are the groups).
+
 | Stage | What happens | Model | File |
 | --- | --- | --- | --- |
 | 1. Statements | Every argumentative statement in the speech, as an exact quote. Code checks each quote is really in the speech. | Flash-Lite | `prompts/s1a_points.md` (shared with the CQ pipeline) |
-| 2. Points | Groups the statements into points: statements that only restate, spell out, narrow or illustrate a claim join that claim's point; a statement offered as a reason to believe another stays separate. Each point gets a one-line gist in the speaker's own words (code checks its words come from those statements; if not, the quotes are used instead). Then: the conclusion (what the speaker needs the audience to accept, which may be implied, e.g. a comparison with the opponent), which points support which, in groups (reasons that only work together vs independent ones), objections and replies, asides. Code checks every statement is used once, that only the speaker's points are reasons, and that there are no loops. One retry, then code keeps what is valid; anything left is shown as "not placed", never dropped. | Flash-Lite | `argtree/prompts/structure.md`, `argtree/core.py` |
+| 2. Points | Groups the statements into points: statements that only restate, spell out, narrow or illustrate a claim join that claim's point; a statement offered as a reason to believe another stays separate. Each point gets a one-line gist in the speaker's own words (code checks its words come from those statements; if not, the quotes are used instead). Then: the conclusion (what the speaker needs the audience to accept, which may be implied, e.g. a comparison with the opponent), which points support which, in groups (reasons that only work together vs independent ones), objections and replies, asides. Code checks every statement is used once, that only the speaker's points are reasons, and that there are no loops. One retry, then code keeps what is valid; anything left is shown as "not placed", never dropped. | Gemini 3.5 Flash-Lite | `argtree/prompts/structure.md`, `argtree/core.py` |
 | 3. The tree | Builds `map.json`: each point with its gist and its quotes, linked to their place in the speech. | code | `argtree/core.py` |
-| 4. Argument types (`--walton`) | For each step: the scheme it fits, its slots filled with the speaker's words, and which reasons state which premise. The premises themselves are written by code from the scheme library's own wording, not by the AI. | Flash-Lite | `argtree/prompts/schemes.md`, `argtree/walton.py` |
+| 4. Argument types (`--walton`) | For each step: the scheme it fits, its slots filled with the speaker's words, and which reasons state which premise. The premises themselves are written by code from the scheme library's own wording, not by the AI. | 3.5 Flash-Lite, then 3.1 Flash-Lite to phrase it | `argtree/prompts/schemes.md`, `argtree/walton.py` |
 | 5. AI suggestions (`--ai`) | The CQ pipeline's "what must be true?" breakdown, run on the same statements. What the speaker argued becomes "this covers …" on their statement; the rest becomes AI suggestions under the nearest claim they made. | Gemini Pro | `prompts/s1b_regression_v1.md`, `argtree/suggest_ai.py` |
 | Page | The collapsible tree, run-through, switches, notes, speech view and outline. The wording of the run-through prompts is in the `T` block at the top of the script. | — | `argtree/viewer.html`, `argtree/page.py` |
 

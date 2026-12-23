@@ -50,6 +50,11 @@ def main(argv=None, fake=None):
     ap.add_argument("--id", help="name for the output folder (with --text)")
     ap.add_argument("--walton", action="store_true", help="add argument-type (Walton scheme) suggestions")
     ap.add_argument("--ai", action="store_true", help="add AI suggestions (one Gemini Pro request per passage)")
+    ap.add_argument("--structure", choices=["synth", "frame", "speaker", "code", "free", "walton"], default="speaker",
+                    help="synth: the map below, then AI-inferred main premises over it; frame: the map, then the "
+                         "argument types' premises over it; speaker: the AI maps the speech, bound by the speaker's own connectives (default); code: code "
+                         "splits and the AI places only the rest; free: the AI groups the points; walton: the argument "
+                         "type's premises are the groups")
     ap.add_argument("--agents", default=str(HERE / "agents.json"))
     ap.add_argument("--out", default="runs/argtree")
     ap.add_argument("--retries", type=int, default=1)
@@ -69,7 +74,8 @@ def main(argv=None, fake=None):
                 m = json.loads((pdir / "map.json").read_text())
             else:
                 print(f"{it['intervention_id']}: building ...", flush=True)
-                m = build_map(it, pdir, agents, walton=args.walton, ai=args.ai, retries=args.retries)
+                m = build_map(it, pdir, agents, walton=args.walton, ai=args.ai, retries=args.retries,
+                              structure=args.structure)
             page = write_page(m, pdir / "map.html")
         except Exception as e:                              # keep going with the other passages
             print(f"{it['intervention_id']}: FAILED ({type(e).__name__}: {e})", flush=True)

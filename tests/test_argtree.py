@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 from argtree import run, walton as W
-from argtree.core import check_structure, faithful, repair_structure
+from argtree.core import check_structure, faithful, fidelity, repair_structure
 
 PASSAGE = ("MINISTER: We should ban single-use plastic bags, and we should do it this year. Plastic bags make up "
            "a large share of the litter on our beaches. On some beaches they are most of what volunteers collect. "
@@ -59,6 +59,59 @@ def fake(system, prompt, sample):
     retry = "previous answer had these problems" in prompt
     if "[agent:points]" in system:
         return json.dumps({"points": [{"quote": q} for q in QUOTES]})
+    if "[agent:synth]" in system:
+        assert "TO FILE: P2, P5" in prompt and '(FIXED: the speaker linked it with "So")' in prompt
+        if not retry:
+            return json.dumps({"tree": [{"premise": "Plastic bags always cost every job", "children": [{"box": "P2"}]}, {"box": "P5"}]})
+        return json.dumps({"tree": [{"premise": "Plastic bags on our beaches cost jobs", "children": [{"box": "P2"}, {"box": "P5"}]}]})
+    if "[agent:frame]" in system:
+        assert "TO FILE: P2, P5" in prompt and "positive_consequences" in prompt
+        g = "clean beaches" if retry else ""
+        return json.dumps({"frame": {"scheme": "positive_consequences", "bindings": {"A": "a ban on single-use plastic bags", "G": g},
+                                     "premises": [{"i": 1, "stated_by": None, "children": [{"box": "P2"}, {"box": "P5"}]}]},
+                           "unfitted": []})
+    if "[agent:map]" in system:
+        assert '"so": "Tourism is our biggest employer, and tourists come for clean beaches." is a reason for "So litter' in prompt
+        U = lambda i, q, by="MINISTER": {"id": i, "by": by, "quote": q}
+        units = [U("U1", "We should ban single-use plastic bags, and we should do it this year."),
+                 U("U2", "Plastic bags make up a large share of the litter on our beaches."),
+                 U("U3", "On some beaches they are most of what volunteers collect." if retry else "On some beaches bags are most of what volunteers collect."),
+                 U("U4", "Tourism is our biggest employer, and tourists come for clean beaches."),
+                 U("U5", "So litter on beaches costs jobs."), U("U6", "Some say a ban hurts small shops."),
+                 U("U7", "But shops in Rwanda adapted within a year."), U("U8", "A ban will hurt the small shops.", "FISHER")]
+        links = [{"from": "U2", "to": "U1", "type": "reason", "word": None},
+                 {"from": "U4", "to": "U5" if retry else "U1", "type": "reason", "word": "So" if retry else None},
+                 {"from": "U5", "to": "U1", "type": "reason", "word": None},
+                 {"from": "U6", "to": "U1", "type": "objection", "word": None},
+                 {"from": "U7", "to": "U6", "type": "reply", "word": "But"},
+                 {"from": "U8", "to": "U1", "type": "objection", "word": None}]
+        return json.dumps({"units": units, "conclusion": "U1", "links": links, "same_box": [["U2", "U3"]],
+                           "separate": [], "aside": [{"quote": "I grew up by the sea.", "why": "background"}]})
+    if "[agent:place]" in system:
+        assert "4 is a reason for 5 (\"so\")" in prompt and "7 replies to 6 (\"but\")" in prompt
+        assert "TO PLACE: 1, 2, 3, 5, 6, 8, 9" in prompt
+        place = [{"n": 2, "supports": 1}, {"n": 3, "same_as": 2}, {"n": 5, "supports": 1},
+                 {"n": 6, "objection_to": 1}, {"n": 9, "objection_to": 1}]
+        if retry:
+            place.append({"n": 8, "aside": "background"})
+        else:
+            place.append({"n": 3, "supports": 1})                       # placed twice, and 8 left out
+        return json.dumps({"conclusion": 1, "place": place})
+    if "[agent:structure_walton]" in system:
+        assert "positive_consequences" in prompt and '7. [MINISTER] "So litter on beaches costs jobs"' in prompt
+        pts = [pt("P1", [1, 2], "We should ban single-use plastic bags this year"),
+               pt("P2", [3, 4], "Plastic bags make up a large share of beach litter, on some beaches most of what volunteers collect"),
+               pt("P3", [7], "Litter on beaches costs jobs"),
+               pt("P4", [5, 6], "Tourism is our biggest employer, and tourists come for clean beaches"),
+               pt("P5", [8], "Some say a ban hurts small shops"), pt("P6", [9], "Shops in Rwanda adapted within a year"),
+               pt("P7", [11], "A ban will hurt the small shops")]
+        inner = {"scheme": "cause_to_effect", "bindings": {"E1": "plastic bags littering our beaches", "E2": "lost tourism jobs"},
+                 "premises": [{"i": 1, "points": ["P2"]}, {"i": 2, "stated_by": "P3", "points": ["P4"]}]}
+        frame = {"scheme": "positive_consequences", "bindings": {"A": "banning single-use plastic bags", "G": "clean beaches"},
+                 "premises": [{"i": 1, "stated_by": None, "points": [] if retry else ["P4"], "frame": inner}]}
+        return json.dumps({"points": pts, "conclusion": "P1", "frame": frame, "unfitted": [],
+                           "objections": [{"point": "P5", "against": "P1"}, {"point": "P7", "against": "P1"}],
+                           "answers": [{"point": "P6", "answers": "P5"}], "aside": [{"statements": [10], "why": "background"}]})
     if "[agent:structure]" in system:
         assert '7. [MINISTER] "So litter on beaches costs jobs"' in prompt and "11. [FISHER]" in prompt
         return json.dumps(GOOD if retry else BAD)
@@ -101,6 +154,12 @@ def main():
     ok, new = faithful("Plastic pollution devastates marine wildlife", "Plastic bags make up a large share of the litter")
     assert ok < 0.6 and "devastates" in new, (ok, new)
 
+    # fix 1: a summary keeps conditions, hedges and negations, and adds no overstatement
+    assert fidelity("Shops close", ["Shops may close"]) == ['drops the hedge "may"']
+    assert fidelity("A ban is worse", ["a ban would be worse if the plane could land"])[0].startswith("drops the condition")
+    assert fidelity("Tourists never come", ["tourists come for clean beaches"])
+    assert fidelity("Tourists come for clean beaches", ["and tourists come for clean beaches"]) == []
+
     # structure checks, on their own
     assert check_structure(GOOD, statements, "MINISTER", PASSAGE) == []
     bad = check_structure(BAD, statements, "MINISTER", PASSAGE)
@@ -121,16 +180,115 @@ def main():
     assert "P8" not in st["points"] and st["supports"][0]["groups"] == [["P2", "P3"]], st["supports"]
     assert any("implied P8 removed" in n for n in notes)
 
+    # a point filed twice keeps the more specific place (free version and Walton version)
+    TWICE = json.loads(json.dumps(GOOD))
+    TWICE["supports"][1]["groups"] = [["P2", "P3", "P4"]]             # P4 also listed beside the claim it supports
+    st, notes = repair_structure(TWICE, statements, "MINISTER")
+    assert {"claim": "P3", "groups": [["P4"]]} in st["supports"] and ["P2", "P3"] in st["supports"][1]["groups"], st["supports"]
+    from argtree import walton_structure as WS
+    WRAW = {"points": [pt("P1", [1, 2], "We should ban single-use plastic bags this year"),
+                       pt("P2", [3, 4], "Plastic bags make up a large share of beach litter, on some beaches most of what volunteers collect"),
+                       pt("P3", [7], "Litter on beaches costs jobs"),
+                       pt("P4", [5, 6], "Tourism is our biggest employer, and tourists come for clean beaches")],
+            "conclusion": "P1", "supports": [{"claim": "P3", "points": ["P4"]}],
+            "frame": {"scheme": "positive_consequences", "bindings": {"A": "banning bags", "G": "clean beaches"},
+                      "premises": [{"i": 1, "points": ["P2", "P3", "P4"]}]},
+            "aside": [{"statements": [8, 9, 10, 11], "why": "test"}]}
+    assert any("P4 is placed twice" in p for p in WS.check(WRAW, statements, "MINISTER"))
+    st, _ = WS.build(WRAW, statements, "MINISTER")
+    assert {"claim": "S1", "groups": [["P2", "P3"]]} in st["supports"] and {"claim": "P3", "groups": [["P4"]]} in st["supports"]
+    WRAW["frame"]["premises"][0]["points"] = ["P2", "P3", "P4", "P1"][:3] + []
+    WRAW["supports"] = []
+    WRAW["points"].append(pt("P5", [8], "Some say a ban hurts small shops")); WRAW["aside"] = [{"statements": [9, 10, 11], "why": "test"}]
+    WRAW["frame"]["premises"][0]["points"] = ["P2", "P3", "P4", "P5"]
+    assert any("4 points straight under it" in p for p in WS.check(WRAW, statements, "MINISTER"))
+
     # Walton wording
     d = W.describe("expert_opinion", {"W": "the Treasury", "D": "public finance", "S": "the plan pays for itself"})
     assert d["premises"][0] == "The Treasury is an expert in the public finance domain.", d
     assert W.describe("negative_consequences")["conclusions"][0].startswith("It is not the case that"), "negation"
     assert len(W.library()["schemes"]) == 149 and "## Source-based" in W.catalogue()
 
-    # the whole thing
     tmp = Path(tempfile.mkdtemp())
     (tmp / "speech.json").write_text(json.dumps({"T1": {"intervention_id": "T1", "intervention": PASSAGE}}))
-    pages = run.main(["--data", str(tmp / "speech.json"), "--walton", "--ai", "--out", str(tmp / "out"),
+
+    # the speaker version (default): the AI maps the speech, bound by the speaker's connectives
+    run.main(["--data", str(tmp / "speech.json"), "--out", str(tmp / "outg"), "--cache", str(tmp / "cache")], fake=fake)
+    m = json.loads((tmp / "outg/T1/map.json").read_text())
+    N, meta = m["nodes"], m["meta"]["structure"]
+    assert meta["attempts"] == 2 and meta["problems_after_retry"] == [], meta     # misquote and broken "So", then fixed
+    assert N["p1"]["groups"] == [["p2", "p5"]] and N["p5"]["groups"] == [["p4"]], (N["p1"], N["p5"])
+    assert N["p2"]["text"] == "Plastic bags make up a large share of the litter on our beaches. On some beaches they are most of what volunteers collect."
+    assert N["p5"]["text"] == "Litter on beaches costs jobs." and N["p4"]["link"] == {"word": "So", "said": True, "result": True}
+    assert N["p2"]["link"] == {"word": None, "said": False} and N["p6"]["answers"] == ["p7"] and N["p7"]["link"]["word"] == "But"
+    assert N["p1"]["objections"] == ["p6", "p9"] and m["aside"][0]["text"] == "I grew up by the sea."
+    from argtree import guided as G
+    bad = G.check({"units": [{"id": "U1", "by": "MINISTER", "quote": "Tourism is our biggest employer, and tourists come for clean beaches."},
+                             {"id": "U2", "by": "MINISTER", "quote": "So litter on beaches costs jobs."}],
+                   "conclusion": "U2", "links": [{"from": "U1", "to": "U2", "type": "reason", "word": "because"}]},
+                  PASSAGE, "MINISTER", G.signals(PASSAGE))
+    assert any('did not say "because"' in p for p in bad) and any("is in no unit or aside" in p for p in bad)
+
+    # synthesis: AI-inferred main premises over the speaker's boxes, held to their words and links
+    run.main(["--data", str(tmp / "speech.json"), "--structure", "synth", "--out", str(tmp / "outy"), "--cache", str(tmp / "cache")], fake=fake)
+    m = json.loads((tmp / "outy/T1/map.json").read_text())
+    N, meta = m["nodes"], m["meta"]["structure"]["synthesis"]
+    assert meta["attempts"] == 2 and meta["problems_after_retry"] == [] and meta["main_premises"] == 1, meta
+    assert N["p1"]["groups"] == [["h1"]] and N["h1"]["origin"] == "inferred" and N["h1"]["groups"] == [["p2", "p5"]], N["p1"]
+    assert N["p5"]["groups"] == [["p4"]] and N["p4"]["link"]["word"] == "So"                    # the speaker's link held
+    assert N["p2"]["link"] == {"word": None, "said": False} and N["p1"]["objections"] == ["p6", "p9"]
+
+    # Walton: the argument type's premises over the speaker's boxes
+    run.main(["--data", str(tmp / "speech.json"), "--structure", "frame", "--out", str(tmp / "outf"), "--cache", str(tmp / "cache")], fake=fake)
+    m = json.loads((tmp / "outf/T1/map.json").read_text())
+    N, meta = m["nodes"], m["meta"]["structure"]["frame"]
+    assert meta["attempts"] == 2 and meta["types"] == ["Argument from Positive Consequences"], meta
+    assert N["p1"]["groups"] == [["s1"]] and N["s1"]["origin"] == "scheme" and N["s1"]["groups"] == [["p2", "p5"]], N["p1"]
+    assert N["s1"]["text"] == "The action a ban on single-use plastic bags brings about clean beaches." and N["p5"]["groups"] == [["p4"]]
+    w = m["suggestions"]["walton"]
+    assert any(x["role"] == "premise" and x["parent"] == "p1" and x["text"] == "Clean beaches is good." for x in w), w
+
+    # a unit the AI cannot connect goes to the side, with why
+    reply = json.loads(fake("[agent:map]", "previous answer had these problems " + "".join(
+        [prompt_signals for prompt_signals in [G._signals_text(G.signals(PASSAGE))]]), 0))
+    reply["links"] = [l for l in reply["links"] if l["from"] != "U2"]
+    reply["same_box"] = []
+    reply["unconnected"] = [{"unit": "U2", "why": "no link to the ban"}]
+    st, _ = G.assemble(reply, PASSAGE, "MINISTER", G.signals(PASSAGE))
+    assert "P2" in st["unplaced"] and st["why"]["P2"] == "no link to the ban", (st["unplaced"], st.get("why"))
+
+    # a list the speaker announces ("First ... Second ...") must hang from one claim
+    LIST = ('ADVOCATE: The rule should go, for two reasons: First, it was never approved by the board. '
+            'Second, it costs more than it saves. Thank you.')
+    sigs = G.signals(LIST)
+    assert [x["kind"] for x in sigs] == ["list"], sigs
+    U = lambda i, q: {"id": i, "by": "ADVOCATE", "quote": q}
+    split = {"units": [U("U1", "The rule should go, for two reasons:"), U("U2", "First, it was never approved by the board."),
+                       U("U3", "Second, it costs more than it saves.")], "conclusion": "U1",
+             "links": [{"from": "U2", "to": "U1", "type": "reason", "word": None},
+                       {"from": "U3", "to": "U2", "type": "reason", "word": None}],
+             "aside": [{"quote": "Thank you.", "why": "thanks"}]}
+    assert any("items of this list should hang from the same claim" in p for p in G.check(split, LIST, "ADVOCATE", sigs))
+    st, notes = G.assemble(split, LIST, "ADVOCATE", sigs)
+    assert {"claim": "P1", "groups": [["P2", "P3"]]} in st["supports"], st["supports"]
+
+    # the code version: code splits, the speaker's connectives give the links, the AI places the rest
+    run.main(["--data", str(tmp / "speech.json"), "--structure", "code", "--out", str(tmp / "outs"), "--cache", str(tmp / "cache")], fake=fake)
+    m = json.loads((tmp / "outs/T1/map.json").read_text())
+    N = m["nodes"]
+    assert m["meta"]["structure"]["attempts"] == 2 and m["roots"] == [{"id": "p1", "main": True}]
+    assert N["p1"]["groups"] == [["p2", "p5"]] and N["p5"]["groups"] == [["p4"]], (N["p1"], N["p5"])
+    assert N["p2"]["text"] == "Plastic bags make up a large share of the litter on our beaches. On some beaches they are most of what volunteers collect."
+    assert N["p5"]["text"] == "Litter on beaches costs jobs."                      # "So" sits on the link, not in the box
+    assert N["p4"]["link"] == {"word": "so", "said": True, "result": True} and N["p2"]["link"] == {"word": None, "said": False}
+    assert N["p1"]["objections"] == ["p6", "p9"] and N["p6"]["answers"] == ["p7"] and N["p7"]["link"]["word"] == "but"
+    assert m["aside"][0]["text"] == "I grew up by the sea."
+    for n in N.values():                                    # every box is the speaker's exact words
+        for q in n["quotes"]:
+            assert " ".join(PASSAGE[q["span"][0]:q["span"][1]].split()) == q["text"], q
+
+    # the free version, with the checklist and AI suggestions
+    pages = run.main(["--data", str(tmp / "speech.json"), "--structure", "free", "--walton", "--ai", "--out", str(tmp / "out"),
                       "--cache", str(tmp / "cache")], fake=fake)
     assert len(pages) == 1, pages
     m = json.loads((tmp / "out/T1/map.json").read_text())
@@ -167,7 +325,23 @@ def main():
     assert "/*MAP_JSON*/" not in html and "/*D3_JS*/" not in html and "Litter on beaches costs jobs" in html
     assert "cdnjs" not in html and "</script" not in html.split('id="map-data"')[1].split("</script>")[0]
 
-    run.main(["--data", str(tmp / "speech.json"), "--out", str(tmp / "out"), "--page-only"])   # no model needed
+    run.main(["--data", str(tmp / "speech.json"), "--structure", "free", "--out", str(tmp / "out"), "--page-only"])
+
+    # the Walton version: the argument type's premises are the groups; the AI only files the points
+    run.main(["--data", str(tmp / "speech.json"), "--structure", "walton", "--out", str(tmp / "outw"),
+              "--cache", str(tmp / "cache")], fake=fake)
+    m = json.loads((tmp / "outw/T1/map.json").read_text())
+    N = m["nodes"]
+    assert m["meta"]["structure"]["attempts"] == 2, m["meta"]["structure"]       # P4 placed twice, then fixed
+    assert N["p1"]["groups"] == [["s1"]] and N["s1"]["origin"] == "scheme", N["p1"]
+    assert N["s1"]["groups"] == [["s2", "p3"]] and N["s2"]["groups"] == [["p2"]] and N["p3"]["groups"] == [["p4"]]
+    assert N["s1"]["text"] == "The action banning single-use plastic bags brings about clean beaches." and N["s1"]["scheme"]
+    assert N["s2"]["text"] == "An event plastic bags littering our beaches has occurred."
+    w = m["suggestions"]["walton"]
+    assert any(x["role"] == "premise" and x["parent"] == "p1" and x["text"] == "Clean beaches is good." for x in w), w
+    assert any(x["role"] == "question" and x["text"].startswith("Is it true that") for x in w)
+    assert m["matches"]["walton"]["p3"][0]["premise"] == "Event plastic bags littering our beaches causes event lost tourism jobs."
+    assert N["p1"]["objections"] == ["p5", "p7"] and m["aside"][0]["text"] == "I grew up by the sea"
     print("test_argtree: all checks passed")
 
 

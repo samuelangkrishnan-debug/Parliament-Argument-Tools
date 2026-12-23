@@ -46,8 +46,13 @@ REASONS THAT WORK TOGETHER. List each point's reasons in GROUPS. A group is reas
 separate groups are independent reasons. The test for each reason: if it were false, would the other
 reasons still support the claim just as well? If not, they belong in the same group. The main lines of a
 case are usually one group: each needs the others. A general rule and the facts it is applied to are one
-group too: the facts are not reasons for the rule. Use separate groups only for reasons that would each
-make the case on their own. A point is a reason for one point only.
+group too, side by side: the facts are not reasons for the rule. For example, for "The council should give
+our street bins", the rule "Streets that pay rates should get bins" and the facts "We pay rates" and "We
+have no bins" are one group of three; "We pay rates" never goes under the rule. Use separate groups only
+for reasons that would each make the case on their own.
+EACH POINT IN ONE PLACE. A point is a reason for one point only: the most specific claim it supports. If a
+point explains why another point is true (why a measure fails, what an example shows), it goes under that
+point, not beside it. Never list a point under two claims.
 
 OBJECTIONS. A point stating a view against one of $speaker's points (from another speaker, or one $speaker
 reports in order to reject it: "some say ...") is an objection: say which point it is against. A point

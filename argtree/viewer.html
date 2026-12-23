@@ -48,6 +48,10 @@
   .link.user { stroke: var(--user); opacity: .8; }
   .link.walton { stroke: var(--walton); stroke-dasharray: 5 4; opacity: .75; }
   .link.ai { stroke: var(--ai); stroke-dasharray: 1.5 4; stroke-linecap: round; opacity: .85; }
+  .link.guess { stroke-dasharray: 4 4; }
+  .link.bar { stroke-width: 2.2; stroke-linecap: round; }
+  .lbl-said { font-size: 12px; font-style: italic; font-weight: 600; fill: var(--accent); }
+  .lbl-guess { font-size: 11px; font-style: italic; fill: var(--faint); }
   .hull { fill: rgba(47,95,167,.035); stroke: rgba(47,95,167,.16); stroke-width: 1.2; }
   .hull.hot { fill: rgba(47,95,167,.055); stroke: rgba(47,95,167,.32); }
   .node, .hull, .link, .frame { transition: opacity .45s var(--ease); }
@@ -67,6 +71,8 @@
   .card.conclusion .txt { font-size: 15.5px; font-weight: 600; line-height: 1.4; }
   .card.unstated .txt { font-style: italic; }
   .card.unstated .tag { color: var(--accent); }
+  .card.inferred { background: #f7f9fd; border-style: dashed; border-color: #b9c6dc; }
+  .card.inferred .tag { color: #6b7fa3; }
   .card.objection { border-left: 4px solid var(--objection); background: #fffaf6; }
   .card.objection .tag { color: var(--objection); }
   .card.answer .tag { color: var(--soft); }
@@ -118,6 +124,16 @@
   .side .notetext { white-space: pre-wrap; color: var(--ink); font-size: 13px; }
   .side .match { color: var(--walton); } .side .match.ai { color: var(--ai); }
 
+  #key { position: fixed; left: 16px; bottom: 22px; display: flex; gap: 14px; font-size: 11.5px; color: var(--faint); z-index: 4; }
+  #key .w { color: var(--accent); font-style: italic; }
+  #key .dash { display: inline-block; width: 22px; border-top: 2px dashed #b9c1cd; vertical-align: middle; margin-right: 5px; }
+  #loosebox { position: fixed; right: 16px; bottom: 18px; z-index: 4; max-width: 340px; text-align: right; }
+  #loosebtn { border: 1px solid #dfe3e8; background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; color: var(--soft); }
+  #loosebtn:hover { color: var(--ink); }
+  #looselist { margin-bottom: 8px; background: #fff; border-radius: 12px; box-shadow: 0 8px 28px rgba(16,24,40,.12); padding: 12px 14px; text-align: left; font-size: 13px; max-height: 50vh; overflow: auto; }
+  #looselist .why { color: var(--faint); font-size: 12px; margin-bottom: 8px; }
+  #looselist .item { padding: 7px 0; border-top: 1px solid #f0f2f4; color: var(--ink); }
+  #looselist .item small { display: block; color: var(--faint); }
   /* step through */
   #walk { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 999px; box-shadow: 0 6px 24px rgba(16,24,40,.13); padding: 5px; z-index: 5; font-size: 13px; }
   #walk button { border: 0; background: none; border-radius: 999px; padding: 6px 14px; color: var(--soft); }
@@ -142,7 +158,11 @@
 </style>
 </head>
 <body>
-<svg id="svg"><g id="cam"><g id="hulls"></g><g id="links"></g><g id="nodes"></g><g id="frames"></g></g></svg>
+<svg id="svg"><defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#c4cbd6"/></marker>
+  <marker id="arr-hot" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#7d889a"/></marker>
+  <marker id="arr-obj" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#d9480f"/></marker>
+</defs><g id="cam"><g id="hulls"></g><g id="links"></g><g id="nodes"></g><g id="frames"></g></g></svg>
 <div id="bar">
   <div id="crumbs"></div>
   <label class="toggle" id="tg-walton" style="--c: var(--walton)" title="What arguments of this kind usually rely on"><input type="checkbox"><span class="track"></span>Checklist</label>
@@ -157,6 +177,8 @@
   <input type="file" id="file" accept="application/json" class="hidden">
 </div>
 <div id="drawer"><div id="speech"></div><div id="loose"></div></div>
+<div id="key"><span><b class="w">since…</b> the speaker's own link</span><span><i class="dash"></i> the AI's reading</span></div>
+<div id="loosebox" class="hidden"><button id="loosebtn"></button><div id="looselist" class="hidden"></div></div>
 <div id="walk"><button id="w-prev">Back</button><span class="where" id="w-where"></span><button class="primary" id="w-next">Next</button></div>
 <div id="measure"></div>
 <script id="map-data" type="application/json">/*MAP_JSON*/</script>
@@ -164,12 +186,13 @@
 "use strict";
 // ---------------------------------------------------------------- wording (edit freely; each list is varied by step)
 const ASK = {
-  together: ["If these are all true, must the point above be true?",
-             "Do these, together, prove the point above?",
-             "Are these enough to prove the point above?"],
-  single:   ["If this is true, must the point above be true?",
-             "Does this prove the point above?",
-             "Is this enough to prove the point above?"],
+  // s: the reason(s) below, m: the point above, n: how many reasons
+  together: [(s, m, n) => `Given ${s}, must it be true that <b>${m}</b>?`,
+             (s, m, n) => `If ${s} all hold, does it follow that <b>${m}</b>?`,
+             (s, m, n) => `Granting ${s}, is it necessarily true that <b>${m}</b>?`],
+  single:   [(s, m) => `Given that ${s}, must it be true that <b>${m}</b>?`,
+             (s, m) => `If ${s}, does it follow that <b>${m}</b>?`,
+             (s, m) => `Granting that ${s}, is it necessarily true that <b>${m}</b>?`],
   leaf:     ["No reason is given. Accept it as it stands?",
              "Nothing backs this up. Take it as given?",
              "Unsupported. Is it safe to accept?"],
@@ -206,6 +229,14 @@ const UI = { adding: null, kind: "premise", draft: "", note: false };   // addin
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
 const pick = (list, key) => list[hash(key) % list.length];
+// a box's words inside a question: lower-case the first word only if it is an ordinary word ("The", "It"), never "I" or a name
+const LOWER = new Set("a an the this that these those it its there here we you they he she our their his her my your some many most all no every each people what when if".split(" "));
+const clip = (t, max = 110) => {
+  t = String(t).trim().replace(/[.?!]+$/, "");
+  const w = t.split(/\s+/)[0] || "";
+  if (LOWER.has(w.toLowerCase())) t = t.charAt(0).toLowerCase() + t.slice(1);
+  return esc(t.length > max ? t.slice(0, max - 10).replace(/\s+\S*$/, "") + "…" : t);
+};
 const claimText = t => { t = String(t).trim().replace(/[.?!]+$/, ""); return esc(t.charAt(0).toLowerCase() + t.slice(1)); };
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 let seq = 0; const newId = () => "u" + Date.now().toString(36) + (seq++);
@@ -214,8 +245,9 @@ let seq = 0; const newId = () => "u" + Date.now().toString(36) + (seq++);
 function item(id) {
   if (N[id]) {
     const n = N[id], cls = [n.role === "conclusion" ? "conclusion" : n.role === "objection" ? "objection" : n.role === "answer" ? "answer" : "point"];
-    if (n.origin === "unstated") cls.push("unstated");
-    const tag = n.origin === "unstated" ? "Implied" : n.role === "objection" ? (n.speaker ? "Objection" : `Objection · ${n.by}`) : n.role === "answer" ? "Reply" : "";
+    if (n.origin === "unstated" || n.origin === "scheme" || n.origin === "inferred") cls.push("unstated");
+    if (n.origin === "inferred") cls.push("inferred");
+    const tag = n.origin === "unstated" ? "Implied" : n.origin === "scheme" ? "Premise (argument type)" : n.origin === "inferred" ? "AI inferred" : n.states ? "Premise (said)" : n.role === "objection" ? (n.speaker ? "Objection" : `Objection · ${n.by}`) : n.role === "answer" ? "Reply" : "";
     return { id, kind: "speaker", cls: cls.join(" "), tag, text: n.text };
   }
   const a = S.added.find(x => x.id === id);
@@ -300,6 +332,9 @@ function sideHTML(id) {
     h += UI.words ? `<div class="sect">${n.quotes.map(q => `<div class="qt">“${esc(q.text)}”</div>`).join("")}<a data-act="words">Hide</a></div>`
                   : `<div class="sect"><a data-act="words">Their exact words</a></div>`;
   if (n && n.origin === "unstated") h += `<div class="sect">Never said outright: what their points add up to.</div>`;
+  if (n && n.origin === "inferred") h += `<div class="sect">Not said by the speaker. This is the AI's summary of the points under it, kept to their words; check it against them.</div>`;
+  if (n && n.states) h += `<div class="sect">The speaker says this premise of ${esc(kindOf(n.states.scheme).replace(/^This is /, "").replace(/\.$/, ""))} outright: “${esc(n.states.premise)}”</div>`;
+  if (n && n.origin === "scheme") h += `<div class="sect">Not said outright. ${esc(kindOf(n.scheme))} Arguments like this need this premise; the points under it are the speaker's case for it.</div>`;
   if (S.show.walton && MAP.schemes && MAP.schemes[id]) h += `<div class="sect">${esc(kindOf(MAP.schemes[id].title))}</div>`;
   if (it.scheme) h += `<div class="sect">Arguments like this (${esc(kindOf(it.scheme).replace(/^This is /, "").replace(/\.$/, ""))}) usually rely on it.</div>`;
   for (const k of ["walton", "ai"]) {
@@ -323,7 +358,7 @@ function sideHTML(id) {
 }
 // "Argument from Negative Consequences" -> "This is an argument from negative consequences."
 function kindOf(title) {
-  const t = String(title).replace(/\s*[-(].*$/, "").trim().toLowerCase();
+  const t = String(title).replace(/\s*\(.*$/, "").replace(/\s+-\s+.*$/, "").trim().toLowerCase();
   return /^argument/.test(t) ? `This is an ${t}.` : `This is ${t}.`;
 }
 
@@ -335,8 +370,10 @@ function framesFor(F) {
   const gs = groupsOf(F);
   if (gs.length) return gs.map((g, k) => {
     const key = vkey(F, k);
+    const sub = g.length === 1 ? clip(item(g[0]).text) : g.length === 2 && (item(g[0]).text + item(g[1]).text).length < 150
+      ? `that ${clip(item(g[0]).text)} and that ${clip(item(g[1]).text)}` : `these ${g.length} points`;
     return { key, group: k, where: "link", pills: PILLS.group, value: S.verdicts[key], follow: ASK.follow, add: ASK.addMissing,
-             q: pick(g.length > 1 ? ASK.together : ASK.single, key) };
+             q: pick(g.length > 1 ? ASK.together : ASK.single, key)(sub, clip(it.text, 140), g.length) };
   });
   if (n && n.role === "objection")
     return [{ key: F, where: "below", q: n.answers.length ? ASK.objAnswered : ASK.objOpen,
@@ -352,13 +389,13 @@ const zoom = d3.zoom().scaleExtent([0.25, 1.8]).on("zoom", e => cam.attr("transf
 svg.call(zoom).on("dblclick.zoom", null);
 const measurer = document.getElementById("measure");
 function measure(html, width) { measurer.style.width = width + "px"; measurer.innerHTML = html; const el = measurer.firstElementChild; return el ? el.getBoundingClientRect().height : 0; }
-const GAPX = 34, BASEGAP = 60, PAD = 16, SIDEW = 250, BUS = 20, R = 10;
+const GAPX = 34, BASEGAP = 70, PAD = 16, SIDEW = 250, BUS = 20, R = 10, ROWGAP = 30, BLOCKGAP = 70;
 
 function buildTree() {
   const F = S.focus, open = new Set(pathTo(F));
   const make = (id, depth, info) => {
     const d = Object.assign({ id, children: [] }, info || {});
-    if (depth < 40 && (open.has(id) || S.open[id])) d.children = kids(id).map(k => make(k.id, depth + 1, k));
+    if (depth < 40 && open.has(id)) d.children = kids(id).map(k => make(k.id, depth + 1, k));
     return d;
   };
   return d3.hierarchy(make(ROOT, 0), d => d.children.length ? d.children : null);
@@ -377,45 +414,52 @@ function render() {
   })(root);
   const fd = all.find(d => d.data.id === F);
   const kidsF = fd.children || [];
+  const blocks = [];
+  kidsF.forEach(c => {                                    // one block per group of reasons, one per other box
+    const g = c.data.group, same = g != null && blocks.find(b => b.group === g);
+    if (same) same.members.push(c); else blocks.push({ group: g, members: [c] });
+  });
+  let packed = 0;
+  blocks.forEach(b => {
+    const n = b.members.length; b.cols = n <= 3 ? n : n === 4 ? 2 : 3;
+    b.rows = []; for (let i = 0; i < n; i += b.cols) b.rows.push(b.members.slice(i, i + b.cols));
+    b.width = b.cols * W + (b.cols - 1) * GAPX;
+    let dy = 0;
+    b.rows.forEach(row => { row.forEach((c, j) => { c.dx = j * (W + GAPX) + W / 2; c.dy = dy; }); dy += d3.max(row, c => c.h) + ROWGAP; });
+    b.height = dy - ROWGAP; b.left = packed; packed += b.width + BLOCKGAP;
+  });
+  packed -= BLOCKGAP;
+  blocks.forEach(b => { b.members.forEach(c => { c.x = fd.x - packed / 2 + b.left + c.dx; }); b.cx = fd.x - packed / 2 + b.left + b.width / 2; });
+  const blockH = d3.max(blocks, b => b.height) || 0;
 
   // rows: each depth as tall as its tallest box; the gap under the focus holds the questions
   const depth = d3.max(all, d => d.depth), top = [0], maxH = [];
   for (let k = 0; k <= depth; k++) maxH[k] = d3.max(all.filter(d => d.depth === k), d => d.h) || 0;
+  if (kidsF.length) maxH[fd.depth + 1] = blockH;
   const frames = framesFor(F);
   // each question sits beside the line from the point to its reasons, at the line's middle
   const linkFrames = frames.filter(f => f.where === "link");
   linkFrames.forEach(f => {
-    const ms = kidsF.filter(c => c.data.group === f.group);
-    f.tx = (d3.min(ms, c => c.x) + d3.max(ms, c => c.x)) / 2;
+    const blk = blocks.find(b => b.group === f.group);
+    f.tx = blk ? blk.cx : fd.x;
     f.mx = f.tx;
   });
   linkFrames.sort((a, b) => a.tx - b.tx).forEach((f, i, arr) => {
     const room = i < arr.length - 1 ? arr[i + 1].tx - f.tx - 40 : 320;
-    f.width = Math.max(200, Math.min(300, room)); f.h = measure(frameHTML(f), f.width);
+    f.width = Math.max(220, Math.min(340, room)); f.h = measure(frameHTML(f), f.width);
   });
   frames.filter(f => f.where === "below").forEach(f => { f.width = W; f.h = measure(frameHTML(f), f.width); });
   const qH = d3.max(linkFrames, f => f.h) || 0, below = d3.max(frames.filter(f => f.where === "below"), f => f.h) || 0;
-  const gapF = qH ? qH + 30 + BUS + 20 : below ? below + 30 + (kidsF.length ? 40 : 0) : BASEGAP;
+  const gapF = qH ? qH + 40 + BUS + 24 : below ? below + 30 + (kidsF.length ? 50 : 0) : BASEGAP;
   const gap = k => k !== fd.depth ? BASEGAP : Math.max(gapF, BASEGAP);
   for (let k = 1; k <= depth + 1; k++) top[k] = top[k - 1] + maxH[k - 1] + gap(k - 1);
-  all.forEach(d => { d.y = top[d.depth]; });
+  all.forEach(d => { d.y = top[d.depth] + (d.parent === fd ? d.dy || 0 : 0); });
   const fBottom = fd.y + fd.h, rowF = top[fd.depth + 1];
   linkFrames.forEach(f => {
-    const end = kidsF.filter(c => c.data.group === f.group).length > 1 ? rowF - 12 : rowF;   // the outline's top, or the box's
+    const end = kidsF.filter(c => c.data.group === f.group).length > 1 ? rowF - 26 : rowF - 18;   // the bar, or above the label
     f.my = (fBottom + BUS + end) / 2; f.left = f.mx + 14; f.y = f.my - f.h / 2;
   });
   frames.filter(f => f.where === "below").forEach(f => { f.left = fd.x - f.width / 2; f.y = fBottom + 16; });
-
-  // light outlines round reasons that work together (the outline is structure, not framing)
-  const hulls = [];
-  all.forEach(p => {
-    if (!p.children) return;
-    groupsOf(p.data.id).forEach((g, k) => {
-      const ms = p.children.filter(c => c.data.group === k); if (ms.length < 2) return;
-      hulls.push({ key: `${p.data.id}#${k}`, x0: d3.min(ms, c => c.x) - W / 2 - 12, x1: d3.max(ms, c => c.x) + W / 2 + 12,
-                   y0: ms[0].y - 12, y1: ms[0].y + d3.max(ms, c => c.h) + 12, owner: p.data.id, hot: p.data.id === F });
-    });
-  });
 
   // focus, near, dim
   const kidIds = new Set(kidsF.map(c => c.data.id)), parentF = fd.parent ? fd.parent.data.id : null;
@@ -425,40 +469,72 @@ function render() {
   const T = first ? 0 : 550, ease = d3.easeCubicOut;
   const from = d => { const p = d.parent && (old[d.parent.data.id] || d.parent); return p ? { x: p.x, y: p.y + (p.h || 0) } : { x: d.x, y: d.y }; };
 
-  d3.select("#hulls").selectAll("rect").data(hulls, h => h.key).join(e => e.append("rect").style("opacity", 0), u => u, x => x.transition().duration(T * .5).style("opacity", 0).remove())
-    .attr("class", h => `hull${h.hot ? " hot" : ""} ${h.hot || state(h.owner) === "" ? "" : "dim"}`).attr("rx", 18)
-    .transition().duration(T).ease(ease).style("opacity", null).attr("x", h => h.x0).attr("y", h => h.y0).attr("width", h => h.x1 - h.x0).attr("height", h => h.y1 - h.y0);
-
-  // links: into the top of an outlined group, or straight to the box
-  const links = [];
-  const seenGroup = new Set();
-  all.forEach(d => {
-    if (!d.parent) return;
-    const p = d.parent, g = d.data.group, pid = p.data.id, s = { x: p.x, y: p.y + p.h };
-    const hull = g != null ? hulls.find(h => h.key === `${pid}#${g}`) : null;
-    const st = pid === F ? "" : state(d.data.id);
-    if (hull) {
-      if (!seenGroup.has(hull.key)) { seenGroup.add(hull.key); links.push({ key: hull.key, edge: "reason", s, t: { x: (hull.x0 + hull.x1) / 2, y: hull.y0 }, hot: pid === F, st: pid === F ? "" : state(pid) === "" ? "" : "dim" }); }
-      return;
-    }
-    links.push({ key: d.data.id, edge: d.data.edge, s, t: { x: d.x, y: d.y }, hot: pid === F, st });
+  // the tree's lines. Reasons point up into the claim they support. Reasons that work together first
+  // join a bar; one arrow goes up from the bar. A line the AI drew (no connective from the speaker) is dashed.
+  const links = [], bars = [];
+  const guessed = id => N[id] && N[id].link && !N[id].link.said;
+  all.forEach(p => {
+    if (!p.children) return;
+    const pid = p.data.id, s = { x: p.x, y: p.y + p.h }, hot = pid === F, st = hot ? "" : state(pid) === "" ? "" : "dim";
+    const done = new Set();
+    p.children.forEach(c => {
+      const g = c.data.group;
+      const ms = g != null ? p.children.filter(x => x.data.group === g) : [c];
+      if (done.has(ms[0].data.id)) return;
+      ms.forEach(x => done.add(x.data.id));
+      const edge = c.data.edge || "reason";
+      if (ms.length === 1) {
+        const sx = edge === "objection" ? { x: p.x + W * 0.32, y: s.y } : s;     // objections meet the box off-centre
+        links.push({ key: c.data.id, edge: edge + (guessed(c.data.id) ? " guess" : ""), s: sx, t: { x: c.x, y: c.y - 18 }, stub: { x: c.x, y: c.y },
+                     hot, st: hot ? "" : state(c.data.id), arrow: true });
+        return;
+      }
+      const top = d3.min(ms, x => x.y), barY = top - 26;
+      const firstRow = ms.filter(x => x.y === top);
+      const xs = ms.map(x => x.y === top ? x.x : x.x - W / 2 - GAPX / 2);
+      const bx = hot ? (blocks.find(b => b.group === g) || {}).cx || d3.mean(firstRow, x => x.x) : d3.mean(firstRow, x => x.x);
+      bars.push({ key: `${pid}#${g}`, x0: Math.min(d3.min(xs), bx), x1: Math.max(d3.max(xs), bx), y: barY, hot, st });
+      links.push({ key: `${pid}#${g}`, edge: "reason", s, t: { x: bx, y: barY }, hot, st, arrow: true });
+      ms.forEach(x => {
+        const k = `${pid}#${g}>${x.data.id}`, dash = guessed(x.data.id) ? " guess" : "";
+        if (x.y === top) links.push({ key: k, edge: "member" + dash, line: `M${x.x},${x.y}L${x.x},${barY}`, hot, st });
+        else {                                           // a box on a lower row joins through the gap beside the row above
+          const gx = x.x - W / 2 - GAPX / 2;
+          links.push({ key: k, edge: "member" + dash, line: `M${x.x},${x.y}L${x.x},${x.y - 12}L${gx},${x.y - 12}L${gx},${barY}`, hot, st });
+        }
+      });
+    });
   });
   const curve = (s, t) => {
     const by = Math.min(s.y + BUS, t.y), dx = Math.sign(t.x - s.x), r = Math.min(R, Math.abs(t.x - s.x) / 2, (by - s.y), (t.y - by) || R);
     return `M${s.x},${s.y}L${s.x},${by - r}Q${s.x},${by} ${s.x + dx * r},${by}L${t.x - dx * r},${by}Q${t.x},${by} ${t.x},${by + r}L${t.x},${t.y}`;
   };
+  const pathOf = l => l.line || curve(l.s, l.t) + (l.stub ? `L${l.stub.x},${l.stub.y}` : "");
   d3.select("#links").selectAll("path").data(links, l => l.key).join(
-    e => e.append("path").attr("d", l => curve(l.s, { x: l.s.x, y: l.s.y + 1 })), u => u, x => x.transition().duration(T * .5).style("opacity", 0).remove())
+    e => e.append("path").attr("d", l => l.line || curve(l.s, { x: l.s.x, y: l.s.y + 1 })), u => u, x => x.transition().duration(T * .5).style("opacity", 0).remove())
     .attr("class", l => `link ${l.edge}${l.hot ? " hot" : ""} ${l.st}`)
-    .transition().duration(T).ease(ease).attr("d", l => curve(l.s, l.t));
+    .attr("marker-start", l => l.arrow ? `url(#${l.edge.startsWith("objection") ? "arr-obj" : l.hot ? "arr-hot" : "arr"})` : null)
+    .transition().duration(T).ease(ease).attr("d", pathOf);
+  d3.select("#links").selectAll("line.bar").data(bars, b => b.key).join("line")
+    .attr("class", b => `bar link${b.hot ? " hot" : ""} ${b.st}`)
+    .transition().duration(T).ease(ease).attr("x1", b => b.x0).attr("x2", b => b.x1).attr("y1", b => b.y).attr("y2", b => b.y);
+  d3.select("#hulls").selectAll("*").remove();
 
   // boxes
   const sel = d3.select("#nodes").selectAll("g.node").data(all, d => d.data.id).join(
     e => { const g = e.append("g").attr("class", "node").style("opacity", 0).attr("transform", d => { const f = from(d); return `translate(${f.x - W / 2},${f.y})`; });
+           g.append("text").attr("class", "lbl").attr("x", 2).attr("y", -7);
            g.append("foreignObject").attr("width", W).style("overflow", "visible"); return g; },
     u => u, x => x.transition().duration(T * .5).style("opacity", 0).remove());
   sel.attr("class", d => `node ${state(d.data.id)}`)
     .transition().duration(T).ease(ease).style("opacity", null).attr("transform", d => `translate(${d.x - W / 2},${d.y})`);
+  sel.select("text.lbl").each(function (d) {
+    const l = N[d.data.id] && N[d.data.id].link, parent = d.parent;
+    // "since…" reads: the point above, since this. "…so" reads: this, so the point above.
+    const inHull = d.data.group != null && parent && parent.children.filter(c => c.data.group === d.data.group).length > 1;
+    const t = !parent || !l ? "" : !l.said ? (inHull ? "" : "link inferred") : l.result ? `\u2026${l.word}` : `${l.word}\u2026`;
+    d3.select(this).attr("class", "lbl " + (l && l.said ? "lbl-said" : "lbl-guess")).text(t);
+  });
   sel.select("foreignObject").attr("height", d => d.h + 14).each(function (d) {
     const html = cardHTML(d.data.id, d.data.id === F);
     if (this.__html !== html) { this.innerHTML = html; this.__html = html; wireCard(this, d.data.id); }
@@ -480,13 +556,13 @@ function render() {
   const box = [fd, ...kidsF];
   let x0 = d3.min(box, d => d.x - W / 2), x1 = d3.max(box, d => d.x + W / 2), y0 = fd.y, y1 = d3.max(box, d => d.y + d.h);
   items.forEach(i => { x0 = Math.min(x0, i.x); x1 = Math.max(x1, i.x + i.w); y1 = Math.max(y1, i.y + i.h); });
-  hulls.filter(h => h.hot).forEach(h => { x0 = Math.min(x0, h.x0); x1 = Math.max(x1, h.x1); y1 = Math.max(y1, h.y1); });
+  bars.filter(b => b.hot).forEach(b => { x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1); });
   if (fd.parent) y0 -= 40;
   const vw = innerWidth, vh = innerHeight - 52 - 70, pad = 36;
   const k = Math.max(0.72, Math.min(1.1, (vw - 2 * pad) / (x1 - x0), (vh - 2 * pad) / (y1 - y0)));
   const core = [fd, ...kidsF.filter(c => isArg(c.data.id))];
   let c0 = d3.min(core, d => d.x - W / 2), c1 = d3.max(core, d => d.x + W / 2);
-  hulls.filter(h => h.hot).forEach(h => { c0 = Math.min(c0, h.x0); c1 = Math.max(c1, h.x1); });
+  bars.filter(b => b.hot).forEach(b => { c0 = Math.min(c0, b.x0); c1 = Math.max(c1, b.x1); });
   linkFrames.forEach(f => { c1 = Math.max(c1, f.left + f.width); });
   const cx = k * (x1 - x0) <= vw - 2 * pad ? (x0 + x1) / 2 : k * (c1 - c0) <= vw - 2 * pad ? (c0 + c1) / 2
     : Math.min(fd.x, c0 + (vw - 2 * pad) / (2 * k));
@@ -626,6 +702,18 @@ document.getElementById("m-reset").addEventListener("click", e => {
   if (b.textContent !== "Click again to clear everything") { b.textContent = "Click again to clear everything"; return; }
   S = blank(); save(); menu.classList.remove("open"); b.textContent = "Start over"; render();
 });
+// points the AI could not connect to the argument sit to the side, with what it said about them
+(function () {
+  const loose = (MAP.unplaced || []).map(id => N[id]).filter(Boolean).concat((MAP.aside || []).map(a => ({ text: a.text, why: a.why, aside: true })));
+  if (!loose.length) return;
+  const box = document.getElementById("loosebox"), btn = document.getElementById("loosebtn"), list = document.getElementById("looselist");
+  box.classList.remove("hidden");
+  const n = loose.length;
+  btn.textContent = `${n} point${n > 1 ? "s" : ""} not connected`;
+  list.innerHTML = `<div class="why">The AI found no link between these and the argument, so they are kept out of the tree.</div>` +
+    loose.map(x => `<div class="item">${esc(x.text)}${x.why ? `<small>${x.aside ? "Aside: " : ""}${esc(x.why)}</small>` : ""}</div>`).join("");
+  btn.addEventListener("click", () => list.classList.toggle("hidden"));
+})();
 document.title = "Argument tree · " + MAP.id;
 addEventListener("resize", () => render());
 if (!item(S.focus)) S.focus = ROOT;
