@@ -1,149 +1,133 @@
-# argtree: an argument tree you think through yourself
-
-argtree turns a speech into a tree of the speaker's own argument, then walks the reader through it, one
-step at a time. It is built for parliamentarians, starting with small legislatures (CPA Small Branches)
-with few researchers and many demands on members' time.
-
-The reader does the thinking, and the AI does as little as it can:
-
-- **By default, the tree holds only what the speaker said.** Each box is one of the speaker's points: a
-  one-line summary in their own words, with the exact quotes it comes from, linked to where they were said.
-  The AI adds no premises of its own, so there is nothing for it to slant.
-- **The reader judges each step.** Clicking a point zooms to it and the reasons under it, and the
-  question sits on the tree between them: "if all of these are true, must this be true?" (asked of reasons
-  that work together as one group). Where no reasons are given, it asks whether to take the point at face
-  value. The reader records a verdict, adds the premises they
-  think are missing and the questions they want answered (these go into the tree), and keeps notes.
-- **Suggestions come only when switched on.** Two switches, both off by default:
-  - **Argument-type suggestions** (purple, dashed). Each step is matched to a type of argument from
-    Walton, Reed and Macagno's compendium of argumentation schemes. The page shows which of that type's
-    usual premises the speaker stated and which they did not, plus that type's standard questions.
-  - **AI suggestions** (red, dotted). An AI breakdown of what else would have to be true for the
-    argument to hold, from the critical-question pipeline (below).
-
-  Either kind can be installed into the reader's own tree or dismissed.
-- **Cheap.** A tree costs one request to Gemini Flash-Lite (the statements) and one to Gemini 3.5 Flash-Lite (the
-  structure); the checklist adds one 3.5 Flash-Lite and one 3.1 Flash-Lite request, and AI suggestions one Gemini Pro
-  request. Models per step are set in `argtree/agents.json`.
-
-The page is a single HTML file that works offline. The reader's work is saved in their browser and can
-be exported to a file and imported again.
-
-## Setup
+# Stepwise: a speech to a tree of the speaker's argument
 
 ```
 pip3 install requests pyyaml
 export GEMINI_API_KEY=...
+python3 -m stepwise.test
+python3 -m stepwise.run
 ```
 
-Keep the key out of every file in this folder: set it in the terminal, or in `~/.zshrc`.
+`stepwise.run` prints the speaker's argument as a tree (add `--text speech.txt --speaker "Minister"` for your own). No step asks an
+AI to design the tree. Small AI steps restate each point, check it against the speaker's words, find repeats and the main claim, then
+score each point against its possible homes, one point at a time. Code builds the best-scoring tree, with no limit on reasons, and marks
+"check" where two homes were close or the speaker's own linking words ("because", "but") disagree. If the main claim looks wrong, run it
+again with `--main C`.
+
+`stepwise.test` measures it on 45 short arguments whose trees were drawn by people, and compares it with reading the whole text at once.
+
+The method follows published work: merging from Key Point Hierarchies (arXiv 2306.03853), the tree algorithm from Evidence Graphs
+(Peldszus and Stede, EMNLP 2015), and the question "why should I believe that?" from Freeman's theory of argument structure. The test
+texts in `data/human_trees.json` come from the arg-microtexts corpora and keep their CC BY-NC-SA 4.0 licence (non-commercial).
+Checks without Gemini: `python3 -m tests.test_stepwise`. The sections below describe earlier tools.
+
+# Earlier: Two tools for finding what an argument depends on
+
+```
+pip3 install requests pyyaml
+export GEMINI_API_KEY=...
+python3 -m reason.app
+```
+
+This opens both tools in your browser, running on your own computer.
+
+- **Think it through** (voters, debaters). The reader builds the argument's premises themselves by asking "suppose these are true,
+  could the claim still be false?" and "why would this be true?". Then the AI matches the speech to their tree: backed up, only
+  stated, says the opposite, or nothing found. It also lists what the speaker said that fits nothing they built.
+- **Brief** (parliamentarians). Paste a speech and get its main arguments, every premise each one needs, what was said about
+  each, and a question to ask. "Why would this be true?" opens any premise one level deeper.
+
+Both use one fixed list of seven argument types (`reason/types.json`), the same for every speaker. Code checks that every premise
+on the list is there, so the AI words and matches premises but cannot leave one out. It still chooses the main arguments, the
+type and the wording, so it can lean; the pages say so and show the speaker's exact words. The list covers all 28 scheme names in
+the CQs-Gen validation data (our mapping, in `types.json`). It draws on the policy, value and fact split used in debate theory and
+in Wagemans' Periodic Table of Arguments, on Fairclough's work on policy argument, and on Walton, Reed and Macagno.
+
+Each brief, check or "why would this be true?" is one Gemini 3.8 Flash request (two if an answer is sent back once).
+Test: `python3 -m tests.test_reason`. The sections below describe earlier tools.
+
+# Earlier: argmap, see how an argument is made, find what is missing yourself
+
+argmap turns a speech into a map of its argument: the claim, the reasons offered for it, and what each reason rests on.
+The reader then tests it one step at a time. It is built for parliamentarians, starting with small legislatures (CPA
+Small Branches), who have to judge an argument quickly and decide what to ask.
+
+It never says what is missing. It shows where to look, and the reader does the finding.
 
 ## Run
 
-A passage from a dataset:
-
 ```
-python3 -m argtree.run --data data/validation.json --ids CLINTON_199_2 --walton --ai
-open runs/argtree/CLINTON_199_2/map.html
-```
-
-Any speech saved as a text file (`--speaker` names the speaker if the text doesn't start with `NAME:`):
-
-```
-python3 -m argtree.run --text speech.txt --speaker MINISTER --walton
-open runs/argtree/speech/map.html
+pip3 install requests pyyaml
+export GEMINI_API_KEY=...
+python3 -m argmap.run --text speech.txt --speaker "Minister"
+python3 -m argmap.run --data data/cmv_attack.json --ids CMV_bp4emo
 ```
 
-| Flag | What it does |
+The page opens in your browser and works offline. Two Gemini requests per speech, or three to four if an answer has to
+be sent back once. `--fast` writes the map with the cheaper model. `--page-only` rebuilds the page with no requests.
+Output is in `runs/argmap/<id>/`: `map.html`, `map.txt` (the map as plain text), `map.json` and `logs/`.
+Keep the key out of every file in this folder.
+
+## The page
+
+- **The whole argument** reads left to right: the claim, then the reasons for it. Points that only work together share a
+  bracket; separate cases have separate arrows. A thick edge marks where the reasons stop. A long argument opens on its
+  main lines.
+- **One step at a time.** "Given the points on the right, must this be true?" Answering "not necessarily" opens an empty
+  place among the reasons: picture the points being true and the claim still false, and write down what went wrong.
+- **Words that come from nowhere.** Words in the claim that nothing offered for it mentions are underlined. A missing
+  premise is often hiding there (in argument mapping this check is called the rabbit rule). It is plain word matching, so
+  it takes no side, and it can miss a synonym. The underline goes once the reader supplies the link.
+- **Would the other side accept this?** asked of every point given no reason.
+- **Stuck?** shows general questions for that kind of step. They are the same for every argument of the kind.
+- **Your questions.** Each gap found becomes a question to put to the speaker, ready to copy.
+- **Speech** shows what was said, linked both ways to the map, and lists every sentence left off it with the reason.
+  Serif text in quotation marks is always the speaker's own words; everything else on a card is a rewording.
+
+## How bias is held down
+
+People do not speak in premises. They ask rhetorical questions and tell stories, so a map made only of quotations is not
+a map of the argument. The AI may therefore do one thing: say plainly what the speaker is already saying, and how it
+hangs together. It may not add what the argument needs.
+
+| What could go wrong | What holds it |
 | --- | --- |
-| `--walton` | Adds the checklist (argument types): 2 Flash-Lite requests (choosing the type, then phrasing it) |
-| `--ai` | Adds AI suggestions (1 Gemini Pro request) |
-| `--ids A,B` / `--limit N` | Which passages of `--data` to build |
-| `--page-only` | Rebuilds `map.html` from an existing `map.json`, with no requests (after editing the page) |
-| `--out DIR` | Where to write (default `runs/argtree`) |
+| A claim says more than they did | A second model compares every claim with its sentences. One that goes beyond them is replaced by its correction, or by the speaker's own words |
+| Strength shifts | Code refuses numbers and words like "all", "never" and "only" that are not in the sentences; the second model looks for a dropped "may" or "if" |
+| Slanted wording | Code refuses words that signal belief or doubt ("merely", "admits"); the page shows the exact words beside each claim |
+| A point is dropped | Code requires every sentence to be on the map or listed as left off; the second model checks those |
+| A link they never made | The second model checks every link; a doubt is shown on the page |
+| Their own order is overridden | "First, second, third" must sit side by side under one claim |
+| The argument is quietly repaired | The prompt forbids it, and the second model sees claims that no sentence supports |
 
-Each passage gets a folder with `map.json` (the tree), `map.html` (the page) and `logs/` (every prompt
-sent and every reply).
+Both models are Gemini models, so they may share blind spots. Two tests look for what is left (2 more requests each):
 
-## How it works
+```
+python3 -m argmap.audit names --data data/scotus_open.json --id SCOTUS_2019.17-1712_pet --swap "Respondents=Petitioners"
+python3 -m argmap.audit second --data data/cmv_attack.json --id CMV_bp4emo
+```
 
-By default (`--structure speaker`) the tree follows the speaker's own connecting language. Code first
-finds the connectives and signposts in the speech ("because", "since", "as", "so", "therefore", "which
-means", "for example"; "but"/"however" as advisory contrasts) with `argtree/discourse.py`. One AI request
-(`argtree/prompts/map.md`) then splits the speech into units, each an exact quote, and links them, with
-those connectives given as binding. Code checks the map (`argtree/guided.py`): every quote is in the speech
-word for word, every sentence is used, every link word was actually said, and every binding connective
-appears as a link in the direction it gives. A map that breaks one is sent back once with the mistakes
-listed; if it still breaks one, code imposes the speaker's link. Links carry the speaker's word on the page
-("since…", "…so"); links the speaker gave no word for are marked as the AI's reading. Boxes hold the
-speaker's exact words.
-
-Two versions add a CQ-tree-style middle layer on top of that map (each one more request):
-
-- `--structure synth` (`argtree/synth.py`, prompt `synth.md`): the AI groups the speaker's boxes under
-  **main premises**, up to three levels, tagged **AI inferred** on the page. Code holds it to the text: a
-  box the speaker linked with a reason, result or example connective stays under the box they attached it
-  to; every box is filed once; a main premise has at least two things under it, takes at least half its
-  content words from the boxes under it, and adds no overstatement and no "not"; a failing one is removed
-  and its children move up.
-- `--structure frame` (`argtree/frame.py`, prompt `frame.md`): the AI only picks the conclusion's
-  argument type from the Walton compendium, fills its slots with phrases from the passage, and files the
-  speaker's boxes under that type's premises. A premise with more than three boxes must get its own type,
-  so the tree goes down level by level (at most three). Premise wording comes from the compendium's
-  templates (then smoothed into plain grammar); a speaker box that says a premise outright is tagged
-  "Premise (said)"; premises nobody argues go to the Checklist.
-
-On the page, reasons point up into the claim they support. Reasons that work together join a bar, and
-one arrow goes from the bar to the claim; the question sits on that arrow ("Given that X, must it be true
-that Y?"). A solid line with a word above the box ("since…") is the speaker's own link; a dashed line is
-the AI's reading. Points the AI could not connect to the argument are kept out of the tree and listed under
-"not connected" (bottom right), with its reason. Lists the speaker announces ("First … Second …") are a
-binding signal too: their items must hang from the same claim.
-
-`--structure code` is the stricter variant: code does the splitting too, and the AI only places what the
-speaker left unconnected.
-
-The two earlier versions are kept for comparison: `--structure free` (the AI groups and summarises the
-statements, table below) and `--structure walton` (the argument type's premises are the groups).
-
-| Stage | What happens | Model | File |
-| --- | --- | --- | --- |
-| 1. Statements | Every argumentative statement in the speech, as an exact quote. Code checks each quote is really in the speech. | Flash-Lite | `prompts/s1a_points.md` (shared with the CQ pipeline) |
-| 2. Points | Groups the statements into points: statements that only restate, spell out, narrow or illustrate a claim join that claim's point; a statement offered as a reason to believe another stays separate. Each point gets a one-line gist in the speaker's own words (code checks its words come from those statements; if not, the quotes are used instead). Then: the conclusion (what the speaker needs the audience to accept, which may be implied, e.g. a comparison with the opponent), which points support which, in groups (reasons that only work together vs independent ones), objections and replies, asides. Code checks every statement is used once, that only the speaker's points are reasons, and that there are no loops. One retry, then code keeps what is valid; anything left is shown as "not placed", never dropped. | Gemini 3.5 Flash-Lite | `argtree/prompts/structure.md`, `argtree/core.py` |
-| 3. The tree | Builds `map.json`: each point with its gist and its quotes, linked to their place in the speech. | code | `argtree/core.py` |
-| 4. Argument types (`--walton`) | For each step: the scheme it fits, its slots filled with the speaker's words, and which reasons state which premise. The premises themselves are written by code from the scheme library's own wording, not by the AI. | 3.5 Flash-Lite, then 3.1 Flash-Lite to phrase it | `argtree/prompts/schemes.md`, `argtree/walton.py` |
-| 5. AI suggestions (`--ai`) | The CQ pipeline's "what must be true?" breakdown, run on the same statements. What the speaker argued becomes "this covers …" on their statement; the rest becomes AI suggestions under the nearest claim they made. | Gemini Pro | `prompts/s1b_regression_v1.md`, `argtree/suggest_ai.py` |
-| Page | The collapsible tree, run-through, switches, notes, speech view and outline. The wording of the run-through prompts is in the `T` block at the top of the script. | — | `argtree/viewer.html`, `argtree/page.py` |
-
-Models per stage are set in `argtree/agents.json`. If stage 4 or 5 fails, the tree is still written
-without it.
+`names` swaps who is named and checks that the map does not move. `second` has the other model draw the map and lists
+the sentences the two place differently.
 
 ## Tests
 
-```
-python3 -m tests.test_argtree
-```
-
-This runs every stage with a scripted fake model (no requests). It proves the code works, not that the
-trees are good.
+`python3 -m tests.test_argmap` (made-up speech, scripted model, no requests).
 
 ## Folders
 
 | Folder | What it holds |
 | --- | --- |
-| `argtree/` | The argument tree: stages, prompts, the page, the scheme library (`schemes/`) and the D3 drawing library (`vendor/`) |
-| `cqpipe/` | The critical-question pipeline. argtree reuses its statements pass, its "what must be true?" breakdown and its model code |
-| `prompts/` | The CQ pipeline's prompts (two are shared with argtree) |
-| `run.py`, `agents.json` | The CQ pipeline's command and model settings |
-| `experiments/` | Studies: coverage, selectors, the classifier, and `grading/` (ChangeMyView and Supreme Court grading sets) |
-| `data/` | CQs-Gen validation and test sets, and the two grading sets |
-| `tests/` | Tests with a fake model, one per part |
-| `tools/` | The official CQs-Gen scorer and the hand-scoring sheet |
+| `argmap/` | This tool: `build.py` (speech to map), `page.html` (the page), `text.py`, `audit.py`, `run.py`, `prompts/`, `agents.json` (models) |
+| `argtree/` | The earlier versions of the tree, kept for reference: `python3 -m argtree.run --help` |
+| `cqpipe/` | The critical-question pipeline. argmap uses its model code |
+| `prompts/`, `run.py`, `agents.json` | The CQ pipeline's prompts, command and model settings |
+| `experiments/`, `grading/`, `tools/` | Studies, grading sets and the CQs-Gen scorer |
+| `data/` | CQs-Gen validation and test sets, ChangeMyView and Supreme Court speeches |
 | `runs/`, `.cache/` | Outputs and saved model replies; not committed |
 
 ## The critical-question pipeline (cqpipe)
 
-The research pipeline argtree grew out of. It generates critical questions for a passage and is
+The research pipeline this grew out of. It generates critical questions for a passage and is
 benchmarked on the CQs-Gen shared task. Changes and results are recorded in the Change Log doc.
 
 1. **Structuring.** The statements pass (shared with argtree), then the "what must be true?"
@@ -176,6 +160,7 @@ check it shares no 6-word run with either file. The test set stays untouched unt
 
 ## Credits and licences
 
+- The "Stuck?" questions in argmap are written for it, after the critical questions in Walton, Reed and Macagno (2008).
 - Argumentation schemes: Walton, Reed and Macagno (2008), *Argumentation Schemes*, Cambridge University
   Press, as encoded by
   [Austin-Routt/walton-argumentation-schemes-for-carneades-4](https://github.com/Austin-Routt/walton-argumentation-schemes-for-carneades-4)
