@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argument</title>
+<style>
+:root{--paper:#fff;--desk:#eef2f0;--ink:#1b2430;--soft:#5a6470;--rule:#c3ccc8;--yes:#0e6b4f;--unsure:#8a5a00;--no:#b3261e;
+ --own:"Iowan Old Style",Charter,Georgia,serif;--ui:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--paper:#1a2026;--desk:#242c33;--ink:#e8ecea;--soft:#a5b0b5;--rule:#4a565d;--yes:#6cc9a4;--unsure:#e5b45c;--no:#f08a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--ui)}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:36px 28px 80px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0 48px;align-items:start}
+header{grid-column:1/-1;margin-bottom:28px;max-width:72ch}
+header a{color:var(--soft)}
+h1{font-size:19px;font-weight:600;margin:0 0 4px}
+h2{font-size:18px;font-weight:600;margin:0 0 6px}
+header p,.hint{color:var(--soft);margin:0}
+ul{list-style:none;margin:0;padding:0}
+
+.pt{position:relative;display:flex;gap:12px;align-items:flex-start;width:100%;max-width:66ch;text-align:left;background:none;border:0;border-radius:6px;padding:7px 10px 7px 6px}
+.pt:hover{background:var(--desk)}
+.on>.pt{background:var(--desk);box-shadow:inset 0 0 0 2px var(--ink)}
+.node{flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;border:2px solid var(--rule);background:var(--paper);display:grid;place-items:center;font-size:13px;line-height:1;font-weight:700;color:var(--paper)}
+.yes>.pt .node{background:var(--yes);border-color:var(--yes)}
+.unsure>.pt .node{border-color:var(--unsure);color:var(--unsure)}
+.no>.pt .node,.fallen>.pt .node{background:var(--no);border-color:var(--no)}
+.words{display:block}
+.own{font-family:var(--own);font-size:1.06em}
+.main>.pt .words{font-size:23px;line-height:1.3;font-weight:600}
+.main>.pt .node{margin-top:4px}
+.role{font-size:14px;color:var(--soft);display:block}
+.status{display:block;font-size:14px;color:var(--no)}
+.status.maybe{color:var(--unsure)}
+.fallen>.pt .words{color:var(--soft)}
+
+.kids{margin-left:16px}
+.kids>li{position:relative;padding-left:26px}
+.kids>li::before{content:"";position:absolute;left:0;top:-4px;width:30px;height:23px;border:solid var(--rule);border-width:0 0 2px 2px;border-bottom-left-radius:8px}
+.kids>li:not(:last-child)::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--rule)}
+.kids>li.cut::before{border-bottom:2px dashed var(--no);width:20px}
+.trunk>.pt::before{content:"";position:absolute;left:16px;top:31px;bottom:0;border-left:2px solid var(--rule)}
+.main.trunk>.pt::before{top:35px}
+.covers{margin-left:16px;padding:0 0 6px 16px;border-left:2px solid var(--rule)}
+.covers .pt{padding:3px 8px;color:var(--soft);font-size:15px}
+.covers .node{display:none}
+
+.panel{background:var(--desk);border-radius:6px;padding:22px 22px 20px}
+aside .panel{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
+.panel h2{font-size:19px;line-height:1.35;margin-bottom:14px}
+.said{font-family:var(--own);font-size:17px;line-height:1.5;margin:0 0 18px;padding-left:14px;border-left:3px solid var(--ink)}
+.said span{color:var(--soft)}
+.note{font-size:15px;color:var(--soft);margin:0 0 16px}
+fieldset{border:0;margin:0 0 18px;padding:0;min-width:0}
+legend{padding:0;margin-bottom:8px;font-weight:600}
+.pick{display:flex}
+.pick label{flex:1;position:relative}
+.pick input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.pick span{display:block;text-align:center;padding:7px 4px;background:var(--paper);border:1px solid var(--rule);margin-left:-1px}
+.pick label:first-child span{border-radius:6px 0 0 6px;margin:0}
+.pick label:last-child span{border-radius:0 6px 6px 0}
+.pick input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px;position:relative}
+.pick input:checked+span{color:var(--paper);font-weight:600}
+.pick .v-yes:checked+span{background:var(--yes);border-color:var(--yes)}
+.pick .v-unsure:checked+span{background:var(--unsure);border-color:var(--unsure)}
+.pick .v-no:checked+span{background:var(--no);border-color:var(--no)}
+.only{display:block;margin-top:10px}.only b{display:block;font-weight:600;margin-bottom:6px}
+.ask{background:none;border:0;padding:0;text-align:left;font-weight:600}.ask:hover{text-decoration:underline;text-underline-offset:3px}
+.field{display:block;margin-bottom:18px}
+.field b{display:block;font-weight:600;margin-bottom:6px}
+textarea{display:block;width:100%;min-height:62px;resize:vertical;padding:9px 11px;border:1px solid var(--rule);border-radius:6px;background:var(--paper)}
+select{width:100%;padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);margin-bottom:8px}
+.btn{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:8px 14px}
+.btn:hover{border-color:var(--ink)}
+.go{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+.link{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px}
+#pile{margin-top:40px;max-width:72ch}
+summary{cursor:pointer;font-weight:600}#pile>summary{font-size:18px}
+.move{margin-top:20px;padding-top:14px;border-top:1px solid var(--rule)}.move>*+*{margin-top:12px}.move .field{margin-bottom:0}.link{display:inline;text-align:left}
+details .hint{margin:8px 0 12px}
+.view{margin-top:44px;padding-top:24px;border-top:2px solid var(--ink);max-width:72ch}
+.view .big{font-size:19px;line-height:1.4;margin:6px 0 14px}
+.view li{margin:0 0 14px}
+.view li p{margin:2px 0 0}
+.view .actions{display:flex;gap:12px;margin-top:20px}
+@media(max-width:960px){.wrap{display:block;padding:24px 16px 60px}aside{display:none}.panel{margin:8px 0 14px}.kids>li{padding-left:18px}.kids>li::before{width:22px}.kids>li.cut::before{width:14px}.main>.pt .words{font-size:20px}}
+@media print{aside,.panel,.actions,details:not([open]){display:none}.wrap{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1 id="who"></h1><p>An AI put these points into clear words and arranged them. It does not judge them. Start with the points just under the main claim. Each one shows what was actually said, and you can move it if it's in the wrong place.</p></header>
+<main><ul id="tree"></ul><details id="pile"><summary></summary><p class="hint">Remarks that give no reason for or against anything, and points with no clear place. Open one to put it back in.</p><ul></ul></details><section class="view" id="view" aria-live="polite"></section></main>
+<aside id="side"></aside>
+</div>
+<script>
+const DATA=/*DATA*/null;
+const P=Object.fromEntries(DATA.points.map(p=>[p.id,p])),ids=DATA.points.map(p=>p.id);
+const fresh=()=>({ans:{},at:Object.fromEntries(ids.map(i=>[i,{under:P[i].under,against:P[i].against}])),main:DATA.points.find(p=>p.kind==='main').id});
+let h=0;for(const c of JSON.stringify(DATA.points))h=(h*31+c.charCodeAt(0))|0;
+const KEY='argument2:'+DATA.name+':'+h;
+let S=fresh(),open=null,sure=false;
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.at&&P[x.main]&&ids.every(i=>x.at[i]))S=x}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const kids=i=>ids.filter(c=>S.at[c].under===i);
+const reasons=i=>kids(i).filter(c=>!S.at[c].against);
+const inTree=i=>{for(;i;i=S.at[i].under)if(i===S.main)return true;return false};
+const below=i=>[i,...kids(i).flatMap(below)];
+const A=i=>S.ans[i]||{};
+const role=i=>{const u=S.at[i].under;return !u||!S.at[i].against?'':S.at[u].against?'Reply':'Objection the speaker raises'};
+// A point falls if you reject it, reject what it does for the point above, or every reason under it has fallen.
+const lost=i=>reasons(i).length>0&&reasons(i).every(falls);
+const falls=i=>A(i).holds==='no'||(i!==S.main&&A(i).helps==='no')||lost(i);
+// An objection is open if every reply to it has fallen, or if you accept it and the speaker never replies.
+const open_=i=>{if(!inTree(i)||!S.at[i].against||falls(i)||S.at[S.at[i].under].against)return false;const r=kids(i).filter(c=>S.at[c].against);return r.length?r.every(falls):asked(i).every(q=>A(i)[q]==='yes')};
+const asked=i=>i===S.main?['holds']:['holds','helps'];
+const done=i=>asked(i).some(q=>A(i)[q]==='no')||asked(i).every(q=>A(i)[q]);
+const order=()=>below(S.main);
+// The points just under the main claim first, then the main claim itself, then everything deeper.
+const top_=()=>kids(S.main);
+const walk=()=>[...top_(),S.main,...order().filter(i=>i!==S.main&&S.at[i].under!==S.main)];
+const gap=(i,q)=>(A(i)['if_'+q]||'').trim().replace(/^(only )?if /i,'').replace(/[.\s]+$/,'');
+
+function status(i){
+  const a=A(i),r=reasons(i).length>0,out=[];
+  if(a.holds==='no')out.push(r?"You don't think its reasons are enough":"You don't accept this");
+  if(i!==S.main&&a.helps==='no')out.push(S.at[i].against?"You don't think this counts against it":"You don't think this supports the point above");
+  if(lost(i))out.push('None of the reasons for this are left standing');
+  if(open_(i))out.push(kids(i).some(c=>S.at[c].against)?'No reply to this is left standing':'The speaker gives no reply to this');
+  if(out.length)return[out.join('. ')+'.',''];
+  for(const q of asked(i))if(a[q]==='if')out.push((q==='holds'?'Its reasons are only enough if ':S.at[i].against?'Only counts against it if ':'Only supports the point above if ')+(gap(i,q)||'something else is true'));
+  if(a.holds==='unsure')out.push("You're not sure about this");
+  if(out.length)return[out.join('. ')+'.','maybe'];
+  return['',''];
+}
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const words=i=>el('span','words'+(P[i].own_words?' own':''),P[i].text);
+
+function item(i,tree=true){
+  const li=el('li'),b=el('button','pt'),n=el('span','node'),w=el('span'),f=tree&&falls(i),[s,m]=tree?status(i):['',''],a=A(i);
+  li.dataset.id=i;b.type='button';b.setAttribute('aria-expanded',open===i);
+  if(i===S.main&&tree)li.classList.add('main');
+  const v=f?(a.holds==='no'||a.helps==='no'?'no':'fallen'):m?'unsure':done(i)?'yes':'';
+  if(tree&&v)li.classList.add(v);
+  if(f&&i!==S.main)li.classList.add('cut');
+  if(open===i)li.classList.add('on');
+  n.setAttribute('aria-hidden','true');n.textContent=!tree?'':f?'✕':m?'?':v==='yes'?'✓':'';
+  if(tree&&role(i))w.append(el('span','role',role(i)));
+  w.append(words(i));
+  if(v==='yes'&&!s){const x=el('span','role','You accept this');w.append(x)}
+  if(s)w.append(el('span','status '+m,s));
+  b.append(n,w);b.onclick=()=>select(open===i&&narrow()?null:i);
+  li.append(b);
+  if(i===S.main&&tree){const c=ids.filter(x=>P[x].kind==='scope'&&!inTree(x));if(c.length){const u=el('ul','covers');c.forEach(x=>u.append(item(x,false)));li.append(u)}}
+  const k=kids(i);
+  if(k.length){li.classList.add('trunk');const u=el('ul','kids');k.forEach(c=>u.append(item(c,tree)));li.append(u)}
+  return li;
+}
+const narrow=()=>matchMedia('(max-width:960px)').matches;
+
+function draw(){
+  document.title=DATA.speaker+"'s argument";
+  document.getElementById('who').textContent=DATA.speaker+"'s argument";
+  document.getElementById('tree').replaceChildren(item(S.main));
+  const pile=ids.filter(i=>!S.at[i].under&&i!==S.main&&P[i].kind!=='scope'),d=document.getElementById('pile');
+  d.hidden=!pile.length;d.querySelector('summary').textContent=`Left out of the tree (${pile.length})`;
+  d.querySelector('ul').replaceChildren(...pile.map(i=>item(i,false)));
+  if(open&&pile.some(i=>below(i).includes(open)))d.open=true;
+  view();place();
+}
+function place(){
+  const side=document.getElementById('side');document.querySelectorAll('.panel').forEach(x=>x.remove());
+  if(!open)return;
+  const p=panel(open);
+  if(narrow())document.querySelector(`[data-id="${open}"]>.pt`).after(p);else side.append(p);
+}
+function select(i,go){
+  open=i;draw();
+  if(!i)return;
+  const b=document.querySelector(`[data-id="${i}"]>.pt`);b.focus({preventScroll:true});
+  if(go)b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+
+const short=(t,n=70)=>t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t;
+function choice(i,q,ask,mid){
+  const f=el('fieldset'),row=el('div','pick');f.append(el('legend','',ask));
+  for(const[v,t]of[['yes','Yes'],mid,['no','No']]){
+    const l=el('label'),r=el('input','v-'+(v==='if'?'unsure':v));r.type='radio';r.name=q;r.value=v;r.checked=A(i)[q]===v;
+    r.onchange=()=>{S.ans[i]={...A(i),[q]:v};save();draw();document.querySelector(v==='if'?`.panel .only-${q}`:`.panel input[name=${q}][value=${v}]`).focus({preventScroll:true})};
+    l.append(r,el('span','',t));row.append(l);
+  }
+  f.append(row);
+  if(A(i)[q]==='if'){
+    const l=el('label','only'),t=el('textarea','only-'+q);l.append(el('b','','Only if what?'),t);t.rows=2;t.value=A(i)['if_'+q]||'';
+    t.placeholder='What would have to be true, that the speaker has not said?';
+    t.oninput=()=>{S.ans[i]={...A(i),['if_'+q]:t.value};save();refresh(i)};f.append(l);
+  }
+  return f;
+}
+// While someone types, update what they can see change without redrawing the box they are typing in.
+function refresh(i){const x=document.querySelector(`[data-id="${i}"]>.pt .status`);if(x)x.textContent=status(i)[0];view()}
+function move(i,to,against){
+  if(to==='main'){
+    const was=S.main;S.at[i]={under:null,against:false};S.main=i;S.at[was]={under:i,against:false};
+  }else S.at[i]={under:to||null,against:to?!!against:false};
+  save();select(i,true);
+}
+function panel(i){
+  const p=el('section','panel'),d=P[i],inside=inTree(i),up=S.at[i].under;
+  p.setAttribute('aria-label','The point you opened');
+  p.append(el('h2',d.own_words?'own':'',d.text));
+  if(d.said.length){
+    const q=el('blockquote','said');
+    if(d.before)q.append(el('span','',d.before+' '));
+    q.append(document.createTextNode(d.said.join(' ')));p.append(q);
+  }else p.append(el('p','note','The speaker never says this outright. The AI worded it from the rest of the speech, so check it first.'));
+  if(inside){
+    const r=reasons(i).length,only=['if','Only if…'];
+    p.append(choice(i,'holds',r?(r>1?'If the reasons under it are true, are they enough to show this?':'If the reason under it is true, is it enough to show this?'):'Do you accept this?',r?only:['unsure','Not sure']));
+    if(up)p.append(choice(i,'helps',S.at[i].against?`If it's true, does it count against “${short(P[up].text)}”?`:`If it's true, does it support “${short(P[up].text)}”?`,only));
+    if(A(i).note||[A(i).holds,A(i).helps].some(v=>v==='no'||v==='unsure')){
+      const l=el('label','field'),t=el('textarea');l.append(el('b','','Why? (if you want to note it)'),t);t.rows=2;t.value=A(i).note||'';
+      t.oninput=()=>{S.ans[i]={...A(i),note:t.value};save();view()};p.append(l);
+    }
+  }else p.append(el('p','note',up?'This goes with the point above it, which is not in the tree.':d.kind==='scope'?'This says what the claim covers. It is not a reason for it.':d.kind==='unplaced'?'The AI could not settle where this belongs.':d.kind==='aside'?'The AI left this out because it gives no reason for or against anything.':'You took this out of the tree.'));
+  if(inside){
+    const o=walk(),at=o.indexOf(i),next=[...o.slice(at+1),...o.slice(0,at)].find(j=>!done(j));
+    if(next){const b=el('button','btn go','Next point');b.type='button';b.onclick=()=>select(next,true);p.append(b)}
+  }
+  // Moving a point is folded away, unless it is out of the tree and needs a place.
+  const m=el('details','move'),sum=el('summary');
+  if(d.maybe_main&&i!==S.main)m.append(el('p','note','Some of the AI\'s readings took this as the main claim.'));
+  const other=d.also.filter(j=>j!==up&&!below(i).includes(j));
+  if(other.length){
+    const n=el('p','note',"The AI wasn't consistent here. It also put this under ");
+    other.forEach((j,k)=>{const b=el('button','link','“'+short(P[j].text)+'”');b.type='button';b.title='Move it there';b.onclick=()=>move(i,j,S.at[i].against);n.append(k?' and ':'',b)});
+    n.append('. Press to move it there.');m.append(n);
+  }
+  if(i!==S.main){
+    const l=el('label','field'),s=el('select'),mine=below(i);l.append(el('b','','Where it goes'),s);
+    const add=(v,t)=>{const o=el('option','',t);o.value=v;s.append(o)};
+    add('','Left out of the tree');add('main','It is the main claim');
+    order().filter(j=>!mine.includes(j)).forEach(j=>add(j,'Under: '+short(P[j].text,60)));
+    if(up&&!inside)add(up,'Under: '+short(P[up].text,60));
+    s.value=up||'';s.onchange=()=>move(i,s.value,S.at[i].against);m.append(l);
+    if(up){const k=el('select');k.setAttribute('aria-label','What it does there');for(const[v,t]of[['','As a reason for it'],['1','As an objection to it']]){const o=el('option','',t);o.value=v;k.append(o)}
+      k.value=S.at[i].against?'1':'';k.onchange=()=>move(i,up,k.value);l.append(k)}
+  }
+  if(m.childNodes.length){sum.textContent=!inside?'Put it in the tree':other.length?"In the wrong place? The AI wasn't sure":'In the wrong place?';m.prepend(sum);m.open=!inside;p.append(m)}
+  return p;
+}
+
+// Fixed wording, the same for every speaker. Only the reader's own answers decide which questions appear.
+function questions(){
+  const out=[],add=(i,t)=>out.push({i,t}),q=i=>i===S.main?'your main point':'“'+P[i].text+'”';
+  for(const i of walk()){
+    const a=A(i),up=S.at[i].under,r=reasons(i).length,against=S.at[i].against,main=i===S.main;
+    if(against&&!S.at[up].against){if(open_(i))add(i,`You raised the objection that ${q(i)}. What is your answer to it?`);continue}
+    const said=main?'':`You argued that ${q(i)}. `,it=main?q(i):'that';
+    if(a.holds==='unsure')add(i,`${said}Can you show that?`);
+    else if(a.holds==='no')add(i,r?`${said}Even if your reasons are right, why are they enough to show ${it}?`:`${said}What is that based on?`);
+    else if(a.holds==='if'&&gap(i,'holds'))add(i,`${said}Your reasons only show ${it} if ${gap(i,'holds')}. Why should we accept that?`);
+    if(main||a.holds==='no')continue;
+    if(a.helps==='no')add(i,`${said}How does that ${against?'answer':'support'} ${q(up)}?`);
+    else if(a.helps==='if'&&gap(i,'helps'))add(i,`${said}That only ${against?'answers':'supports'} ${q(up)} if ${gap(i,'helps')}. Why should we accept that?`);
+  }
+  return out;
+}
+function headline(){
+  const r=reasons(S.main),up=r.filter(i=>!falls(i)).length;
+  const g=order().filter(open_).length,gaps=g?g===1?' One objection the speaker raises is left unanswered.':` ${g} objections the speaker raises are left unanswered.`:'';
+  if(!r.length)return'No reasons are given for the main claim.'+gaps;
+  if(!up)return'None of the direct reasons for the main claim are left standing.'+gaps;
+  const all=up===r.length;
+  return(all?r.length===1?'The one direct reason for the main claim still stands':`${r.length===2?'Both':'All '+r.length} direct reasons for the main claim still stand`:`${up} of the ${r.length} direct reasons for the main claim still ${up===1?'stands':'stand'}`)
+    +(A(S.main).holds==='no'?", but you don't think the reasons are enough.":'.')+gaps;
+}
+function view(){
+  const v=document.getElementById('view'),t=top_(),n=t.filter(done).length,deep=order().length-1-t.length,qs=questions(),any=order().some(i=>A(i).holds||A(i).helps);
+  v.replaceChildren(el('h2','','Your view so far'));
+  if(!any){v.append(el('p','hint','Answer the questions about a point. What holds up, what falls, and questions you could put to the speaker will show up here.'));return}
+  v.append(el('p','hint',`You've judged ${n} of the ${t.length} main points.`+(n===t.length&&deep?` ${deep} more ${deep===1?'sits':'sit'} underneath, if you want to go further.`:'')),el('p','big',headline()));
+  if(qs.length){
+    const u=el('ul');v.append(el('h2','','Questions you could ask'),u);
+    for(const{i,t}of qs){const li=el('li'),b=el('button','ask',t);b.type='button';b.onclick=()=>select(i,true);li.append(b);
+      if(P[i].said.length){const s=el('p','hint','They said: ');s.append(el('span','own',P[i].said.join(' ')));li.append(s)}
+      if((A(i).note||'').trim())li.append(el('p','','Your note: '+A(i).note.trim()));u.append(li)}
+  }
+  const row=el('div','actions'),c=el('button','btn','Copy as text'),x=el('button','btn',sure?'Press again to erase everything':'Start over');c.type=x.type='button';
+  c.onclick=async()=>{const t=text();try{await navigator.clipboard.writeText(t)}catch(e){const a=el('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}c.textContent='Copied'};
+  x.onclick=()=>{if(!sure){sure=true;view();return}sure=false;S=fresh();save();open=null;draw()};
+  row.append(c,x);v.append(row);
+}
+function text(){
+  const L=[`${DATA.speaker}'s argument`,'',P[S.main].text,'',headline()],qs=questions();
+  if(qs.length)L.push('','Questions to ask');
+  for(const{i,t}of qs){L.push('','- '+t);if(P[i].said.length)L.push('  They said: "'+P[i].said.join(' ')+'"');if((A(i).note||'').trim())L.push('  Note: '+A(i).note.trim())}
+  return L.join('\n');
+}
+let was=narrow();addEventListener('resize',()=>{if(was!==narrow()){was=narrow();place()}});
+if(!narrow())open=top_()[0]||S.main;
+draw();
+</script>
+</body>
+</html>

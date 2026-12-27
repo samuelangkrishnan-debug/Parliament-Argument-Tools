@@ -1,0 +1,1183 @@
+{
+ "about": "SEALED: 45 texts kept for the final test. Do not read them, tune on them or put them in a prompt. 45 short arguments with trees drawn by people, chosen at random from two published corpora. parent = the point each one goes under, counting from 0; -1 is the main claim. Linked premises sit under the shared parent; an attack on a link sits under the point that makes the link.",
+ "source": "arg-microtexts (github.com/peldszus/arg-microtexts) and arg-microtexts-part2 (github.com/discourse-lab/arg-microtexts-part2), adapted from the XML files",
+ "licence": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). This file is shared under the same licence.",
+ "texts": [
+  {
+   "id": "micro_k002",
+   "units": [
+    "Actually it would be justified if all German universities charged tuition fees.",
+    "As long as it is ensured that the funds really benefit the universities directly, one can continue to regard this as social justice.",
+    "Those who study later decide this early on, anyway.",
+    "It's always possible to take out a student loan or to earn a scholarship.",
+    "To oblige non-academics to finance others' degrees through taxes, however, is not just."
+   ],
+   "parent": [
+    -1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "sup",
+    "sup",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_b023",
+   "units": [
+    "No human being or human committee should again be given the permission to rule over 'life or death'.",
+    "Courts are also subject to human error.",
+    "That's why Germany should not introduce capital punishment!",
+    "Every human, even those who have committed a despicable crime, can bring themselves to regret and change their opinion.",
+    "A door must remain open for making amends."
+   ],
+   "parent": [
+    2,
+    2,
+    -1,
+    4,
+    2
+   ],
+   "kind": [
+    "sup",
+    "sup",
+    "root",
+    "sup",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_d01",
+   "units": [
+    "Freddy and I must be siblings.",
+    "We both have the exact same two moles on our left arm",
+    "and you only get that with siblings.",
+    "My parents say this could also be pure coincidence.",
+    "But that much of a coincidence is simply impossible."
+   ],
+   "parent": [
+    -1,
+    0,
+    0,
+    2,
+    3
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "add",
+    "reb",
+    "reb"
+   ]
+  },
+  {
+   "id": "micro_b042",
+   "units": [
+    "The state ought not to restrict medical products or medical treatments for moral reasons as long as they don't do damage to others.",
+    "But without a prescription requirement there's also no medical advice given before intake.",
+    "Since the impact of the morning-after pill is so massive, particularly due to its abortive effect,",
+    "dispensing it without medical advice would be inappropriate.",
+    "Easy access to the morning-after pill could also result in its appearing to be an easier method than other forms of contraception that, however, have fewer health effects.",
+    "For instance the morning-after pill could result in a decrease in the use of condoms and thus lead to an increase in new infections with Aids."
+   ],
+   "parent": [
+    3,
+    0,
+    3,
+    -1,
+    3,
+    4
+   ],
+   "kind": [
+    "reb",
+    "und",
+    "sup",
+    "root",
+    "sup",
+    "exa"
+   ]
+  },
+  {
+   "id": "micro_d09",
+   "units": [
+    "You should watch less television,",
+    "as too much TV makes you stupid in the long run,",
+    "like your brother.",
+    "It would be an exception if you only watched quiz shows,",
+    "but you tend to watch Big Brother and X-Diaries."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    1,
+    3
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "exa",
+    "und",
+    "reb"
+   ]
+  },
+  {
+   "id": "micro_k023",
+   "units": [
+    "The BA dissertation should, if not make up the entire grade, then at least constitute a larger share of it.",
+    "For a good overall grade opens many doors,",
+    "but is not of top priority for employers.",
+    "With a BA dissertation one can, however, demonstrate interests and subject matter expertise particularly well.",
+    "After all one doesn't excel in every subject."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    0,
+    3
+   ],
+   "kind": [
+    "root",
+    "reb",
+    "und",
+    "sup",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_b022",
+   "units": [
+    "No, the retirement age should be raised to 65 again.",
+    "People are getting older on average,",
+    "but they are not sicker and not duller because of it.",
+    "Without them we'd forgo a great deal of collected experience.",
+    "And we'd have to offer more leisure activities for seniors."
+   ],
+   "parent": [
+    -1,
+    2,
+    0,
+    0,
+    0
+   ],
+   "kind": [
+    "root",
+    "und",
+    "sup",
+    "sup",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_d17",
+   "units": [
+    "Excessive consumption of meat is unhealthy.",
+    "Furthermore, the production of meat is comparably resource-intensive.",
+    "We should thus all limit our consumption of meat rigorously.",
+    "One could worry that our farmers would then run into economic difficulties.",
+    "However, no serious economist has confirmed this prediction to date."
+   ],
+   "parent": [
+    2,
+    2,
+    -1,
+    2,
+    3
+   ],
+   "kind": [
+    "sup",
+    "sup",
+    "root",
+    "reb",
+    "reb"
+   ]
+  },
+  {
+   "id": "micro_d07",
+   "units": [
+    "The current tour of Tokio Hotel is breaking all records.",
+    "Never have there been longer queues at the advance ticket offices –",
+    "in Japan there was one exceeding 3.2km –",
+    "aside from, perhaps, during the heyday of Take That.",
+    "But at times even the online sales outlets haven't been coping with the demand."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    1,
+    0
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "exa",
+    "reb",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_b034",
+   "units": [
+    "Tuition fees should not generally be charged by universities.",
+    "Universities are for all citizens, independent of their finances.",
+    "Education and training are fundamental rights which the state, the society must provide.",
+    "If a university lacks the funds, sponsors must be found.",
+    "Unfortunately this can lead to disagreeable dependencies in some cases."
+   ],
+   "parent": [
+    -1,
+    0,
+    0,
+    0,
+    3
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "sup",
+    "sup",
+    "reb"
+   ]
+  },
+  {
+   "id": "micro_d10",
+   "units": [
+    "In a few decades our society will have a disproportionate number of old people:",
+    "the life expectancy is constantly rising,",
+    "and at the same time birth rates are declining.",
+    "Although having children has become more fashionable again in recent years,",
+    "these short-term fluctuations in birth rates don't change the general trend at all."
+   ],
+   "parent": [
+    -1,
+    0,
+    0,
+    2,
+    3
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "add",
+    "reb",
+    "und"
+   ]
+  },
+  {
+   "id": "micro_b001",
+   "units": [
+    "Yes, it's annoying and cumbersome to separate your rubbish properly all the time.",
+    "Three different bin bags stink away in the kitchen and have to be sorted into different wheelie bins.",
+    "But still Germany produces way too much rubbish",
+    "and too many resources are lost when what actually should be separated and recycled is burnt.",
+    "We Berliners should take the chance and become pioneers in waste separation!"
+   ],
+   "parent": [
+    4,
+    0,
+    0,
+    0,
+    -1
+   ],
+   "kind": [
+    "reb",
+    "sup",
+    "und",
+    "add",
+    "root"
+   ]
+  },
+  {
+   "id": "micro_b050",
+   "units": [
+    "Germany's aging society is undergoing demographic change,",
+    "and the age of those who are physically and mentally fit is increasing steadily.",
+    "Thus social security and pension costs are increasing.",
+    "Yet no one should be required to work for more than 40 years.",
+    "Raising the relative retirement age on the basis of the physical fitness of the average citizen is fair."
+   ],
+   "parent": [
+    2,
+    2,
+    4,
+    4,
+    -1
+   ],
+   "kind": [
+    "sup",
+    "sup",
+    "sup",
+    "reb",
+    "root"
+   ]
+  },
+  {
+   "id": "micro_b055",
+   "units": [
+    "Being a pharmacist myself,",
+    "I argue categorically in favour of over-the-counter availability of the morning-after pill in pharmacies.",
+    "From a medical perspective the morning-after pill works best when taken as soon as possible after intercourse.",
+    "Always having to visit the doctor first (including travel and waiting time, possible embarrassment, etc.) leads to more unwanted pregnancies.",
+    "Many opponents of the pill point out that this does away with the consultation at the doctor's and many women take it unnecessarily.",
+    "However, the fact is that we pharmacists are legally required to inform the patients and possess the same subject matter expertise as doctors."
+   ],
+   "parent": [
+    1,
+    -1,
+    1,
+    1,
+    1,
+    4
+   ],
+   "kind": [
+    "sup",
+    "root",
+    "sup",
+    "add",
+    "reb",
+    "und"
+   ]
+  },
+  {
+   "id": "micro_k031",
+   "units": [
+    "Pieces of dog poo on the pavements are a real danger.",
+    "Time and again children or the elderly slip on them.",
+    "A fine for leaving dog waste behind admittedly seems rather authoritarian,",
+    "but similar rules are often in place for bicycles on park paths, after all.",
+    "Increasing penalties is therefore the right way.",
+    "A dog dirt-free city will be more attractive not only for its residents but also for tourists!"
+   ],
+   "parent": [
+    4,
+    0,
+    4,
+    2,
+    -1,
+    4
+   ],
+   "kind": [
+    "sup",
+    "sup",
+    "reb",
+    "und",
+    "root",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_k013",
+   "units": [
+    "Supermarket employees and people who work in shopping centres also have the right to a Sunday off work.",
+    "Likewise public holidays should remain what they are: for some a day of introspection, for others a paid day off that is not taken away from the annual paid leave proper.",
+    "Hence it is good when shops are not open on Sundays and public holidays.",
+    "People, however, who work during the week and on Saturdays then have a problem: everyone else can shop weekdays, but they can't.",
+    "For those people the late opening hours, which meanwhile already extend to 12:00 midnight, present a good alternative."
+   ],
+   "parent": [
+    2,
+    2,
+    -1,
+    2,
+    3
+   ],
+   "kind": [
+    "sup",
+    "sup",
+    "root",
+    "reb",
+    "und"
+   ]
+  },
+  {
+   "id": "micro_b007",
+   "units": [
+    "Dog dirt on the pavement requires my complete, ground-focused attention on my way to work.",
+    "This results in a lack of alertness in the road traffic comparable to a minor offense of the traffic regulations.",
+    "That's why causing such obstacles must to be more urgently punished.",
+    "Dog owners may think that dog dirt is only a harmless secretion of an animal like any other.",
+    "Yet then they misjudge its impact on road traffic."
+   ],
+   "parent": [
+    1,
+    2,
+    -1,
+    2,
+    3
+   ],
+   "kind": [
+    "sup",
+    "sup",
+    "root",
+    "reb",
+    "reb"
+   ]
+  },
+  {
+   "id": "micro_b029",
+   "units": [
+    "The TV/radio licence fee can only be required of all citizens/households equally.",
+    "Critics point out that they are not using what's on offer by public broadcasting.",
+    "I do doubt that there is anyone who has never at least indirectly watched the programming of the public broadcasters.",
+    "However, it is impossible to monitor this and collect more customized fees.",
+    "Just as with other choices in culture or infrastructure, public broadcasters are also to be financed, regardless of whether individuals make use of their programming or not."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    1,
+    0
+   ],
+   "kind": [
+    "root",
+    "reb",
+    "reb",
+    "und",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_k018",
+   "units": [
+    "Our society is in danger of overheating due to 'never clocking off'.",
+    "Even though politicians stress the Christian character of our country,",
+    "the last 20 years have seen the Sunday off work increasingly sacrificed to commerce.",
+    "But after all, the purpose of having a day off is not just to make time to go to church.",
+    "Rather it should give people the chance to have a mental break.",
+    "That's why there ought to be one day a week when supermarkets and shopping centres stay closed."
+   ],
+   "parent": [
+    5,
+    2,
+    0,
+    5,
+    5,
+    -1
+   ],
+   "kind": [
+    "sup",
+    "reb",
+    "sup",
+    "sup",
+    "sup",
+    "root"
+   ]
+  },
+  {
+   "id": "micro_d22",
+   "units": [
+    "Large events that stir national or even international attention attract many visitors,",
+    "and nothing will get Berlin out of its financial jam more than a lot of spending visitors.",
+    "Hence the Mayor of Berlin ought to keep the hurdles for organizing such events as low as possible.",
+    "Of course a higher federal subsidy would be even better for Berlin's coffers,",
+    "but you shouldn't bother hoping for that."
+   ],
+   "parent": [
+    2,
+    2,
+    -1,
+    1,
+    3
+   ],
+   "kind": [
+    "sup",
+    "add",
+    "root",
+    "reb",
+    "und"
+   ]
+  },
+  {
+   "id": "micro_k003",
+   "units": [
+    "Usually you only have eight weeks to complete a bachelor thesis in linguistics degrees.",
+    "Adjusting the portion of the total grade upwards anyway would not be commensurate to other study assignments and examinations.",
+    "Current regulations for the calculation of the total grade should therefore be maintained.",
+    "Indeed the preparation of such a scientific work is a fundamental competency that must be acquired in philological degrees.",
+    "Throughout the six or seven semesters, however, topics are covered that likewise ought to carry weight."
+   ],
+   "parent": [
+    2,
+    2,
+    -1,
+    2,
+    3
+   ],
+   "kind": [
+    "sup",
+    "add",
+    "root",
+    "reb",
+    "und"
+   ]
+  },
+  {
+   "id": "micro_d19",
+   "units": [
+    "A bank bailout is very, very costly.",
+    "For instance, the taxpayer stood in for the failed bank 'Hypo Real Estate' with a three-figure billion amount.",
+    "That's why we should not allow any additional bank rescues.",
+    "The politicians are trying to appease us with the fact that actually only a tiny amount of all that money was really spent.",
+    "But even with that tiny amount you could do a lot of good elsewhere."
+   ],
+   "parent": [
+    2,
+    0,
+    -1,
+    0,
+    3
+   ],
+   "kind": [
+    "sup",
+    "exa",
+    "root",
+    "reb",
+    "und"
+   ]
+  },
+  {
+   "id": "micro_b026",
+   "units": [
+    "The statutory health insurance companies should also cover treatments with non-medical and alternative practitioners.",
+    "Their treatment methods and successes are not amply researched or proven.",
+    "Yet many patients subjectively experience relief or are cured of their complaints,",
+    "which ultimately also saves costs for conventional treatments and medication.",
+    "Also conventional medicine is in many cases not successful,",
+    "and, moreover, entails significant risks and side effects."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "kind": [
+    "root",
+    "reb",
+    "und",
+    "sup",
+    "sup",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_d08",
+   "units": [
+    "Although IBM's numbers haven't been staggering recently,",
+    "and the mood in the stock market could be better on the whole,",
+    "you should buy IBM shares if you want to invest.",
+    "Because for one thing, their products will still sell in bad times,",
+    "and in addition, such a share is not as sensitive as those of other IT companies."
+   ],
+   "parent": [
+    2,
+    2,
+    -1,
+    2,
+    2
+   ],
+   "kind": [
+    "reb",
+    "reb",
+    "root",
+    "sup",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_k010",
+   "units": [
+    "Considering what's on television these days, it would be appropriate to only have those people pay who actually (want to) follow the programming.",
+    "In some cases there are only shows for older generations on at prime times, so why then should everyone pay for this?",
+    "By now you have advertising on all channels,",
+    "so there's no advantage for the current paying viewers of the public broadcasters.",
+    "Nevertheless one has to point out that there'd probably be way fewer stations if it weren’t the whole of Germany that’s obliged to pay.",
+    "That shouldn't be an issue though, given the sheer number of programmes and stations that essentially show the same things anyway."
+   ],
+   "parent": [
+    -1,
+    0,
+    3,
+    0,
+    0,
+    4
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "sup",
+    "sup",
+    "reb",
+    "und"
+   ]
+  },
+  {
+   "id": "micro_b036",
+   "units": [
+    "Video games ought to be included in the ranks of Olympic events.",
+    "The performance often required by players is considerable and by all means comparable to physical efforts.",
+    "Various skills are promoted and required by different games,",
+    "including planning abilities, reaction time, and reasoning to name but a few.",
+    "Considering their requirements, some video games are not relevant as sports,",
+    "but this issue should be solvable through a clearly structured preselection process."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    2,
+    0,
+    4
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "sup",
+    "exa",
+    "reb",
+    "und"
+   ]
+  },
+  {
+   "id": "micro_b048",
+   "units": [
+    "Every German citizen has a right to education.",
+    "Quality at universities has its price,",
+    "which is why students also ought to be involved in this cost factor.",
+    "But education must not be a question of money in a wealthy society such as Germany.",
+    "Therefore universities should not charge tuition fees in Germany."
+   ],
+   "parent": [
+    4,
+    2,
+    4,
+    2,
+    -1
+   ],
+   "kind": [
+    "sup",
+    "sup",
+    "reb",
+    "und",
+    "root"
+   ]
+  },
+  {
+   "id": "micro_c104",
+   "units": [
+    "Composting helps the natural environment Composting helps the environment. and be environmentally friendly.",
+    "and aids in organic farming.",
+    "Composting helps the environment by reducing the amount of waste households produce and turning it into natural compost. Composting is a good way to reduce your household waste",
+    "One drawback of composting is that not all material is beneficial to the environment.",
+    "Some materials when composted damage plant life.",
+    "However much household waste is encouraged to be composted."
+   ],
+   "parent": [
+    -1,
+    0,
+    0,
+    0,
+    3,
+    3
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "sup",
+    "reb",
+    "sup",
+    "und"
+   ]
+  },
+  {
+   "id": "micro_c134",
+   "units": [
+    "Government regulation is a powerful and influential entity.",
+    "By either enforcing or encouraging solar energy use government may be a driving force.",
+    "Though force creates resistance from individuals and corporations.",
+    "Solar energy is an untapped resource in many areas of the world.",
+    "If regulated, solar energy has the potential to solve energy problems."
+   ],
+   "parent": [
+    1,
+    -1,
+    1,
+    4,
+    1
+   ],
+   "kind": [
+    "sup",
+    "root",
+    "reb",
+    "sup",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_c072",
+   "units": [
+    "Supermarkets should charge for plastic bags",
+    "in order to encourage the use of reusable bags.",
+    "The approximately one trillion plastic bags used annually across the world pose a serious threat to various animals",
+    "and a long term environmental menace.",
+    "Although alternatives like paper and cotton reusable bags potentially create a negative impact greater than plastic bags,",
+    "a well-informed and properly motivated population can significantly reduce environmental hazards.",
+    "Existing disposable plastic bags aren't going anywhere any time soon",
+    "since it takes up to a 1000 years for one to breakdown.",
+    "If a charge for plastic bags leads to even a small reduction in usage, the world will be better for it."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    1,
+    1,
+    4,
+    1,
+    6,
+    0
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "sup",
+    "sup",
+    "reb",
+    "und",
+    "sup",
+    "sup",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_c143",
+   "units": [
+    "Wind energy is a viable form of alternative energy production that should be encouraged in use.",
+    "Government regulation is important for this,",
+    "as it provides incentives for using wind energy",
+    "and penalties for relying on other, more polluting forms of energy.",
+    "The world must reduce its reliance on fossil fuels as a main source of energy,",
+    "as fossil fuel is finite",
+    "and it's use causes widespread damage to the environment.",
+    "Another option of alternate energy, nuclear power, has its own environmental and safety risks that make it non-viable as a main source of power.",
+    "Wind energy, along with other types of energy such as solar power, is self-renewing, clean, and relatively safe for both people and the surrounding ecosystems."
+   ],
+   "parent": [
+    1,
+    -1,
+    1,
+    1,
+    0,
+    4,
+    4,
+    0,
+    0
+   ],
+   "kind": [
+    "sup",
+    "root",
+    "sup",
+    "sup",
+    "sup",
+    "sup",
+    "sup",
+    "sup",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_c003",
+   "units": [
+    "We should continue hunting Overall, hunting poses no real threat to the environment.",
+    "as it provides a sustainable resource.",
+    "Hunting thins the herd of animals and makes the group as a whole healthier.",
+    "Some would argue that hunting puts a species at risk for extinction,",
+    "but good wildlife management practices mitigate this risk."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    0,
+    3
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "sup",
+    "reb",
+    "und"
+   ]
+  },
+  {
+   "id": "micro_c062",
+   "units": [
+    "Social media has improved the lives of teenagers.",
+    "As an umbrella term, its impact can be nebulous,",
+    "but the simple fact remains that young people today can find it easier to find like-minded others and new friends who share even uncommon interests.",
+    "They can reach out for support or camaraderie at pretty much any time rather than being limited to time spent physically with others their own age.",
+    "They can share what matters to them and feel validation that adolescents in the past may have been unable to find.",
+    "Though many point out the dangers of online bullying or even adult predators,",
+    "the overarching truth is that social media afford teenagers the opportunity for meaningful interaction impossible before its advent."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    5
+   ],
+   "kind": [
+    "root",
+    "reb",
+    "und",
+    "sup",
+    "sup",
+    "reb",
+    "und"
+   ]
+  },
+  {
+   "id": "micro_c142",
+   "units": [
+    "The government can regulate electric companies so that they have to incorporate more wind energy into their plans. By forcing them to use wind energy this will indeed speed it up.",
+    "Also as more and more customers are offered it in their utility plans and thus, there will be an increase in demand for it which will speed it up also.",
+    "There are those that say that government regulation always comes with too much red tape and inevitably slows progress.",
+    "In the case of wind energy, even with red tape regulation can only speed up the spread.",
+    "Without regulation companies will not use it."
+   ],
+   "parent": [
+    -1,
+    0,
+    0,
+    2,
+    3
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "reb",
+    "reb",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_c081",
+   "units": [
+    "Being a vegetarian or vegan helps the environment Overall, being vegetarian is easier on the environment",
+    "by using less resources. because production of fruit, vegetables and grain relieve strain on resources",
+    "For example, the production of meat use more resources in terms of cattle feed, energy, and human labor.",
+    "Harvesting  vegetables will reduce waste.",
+    "The proper crops will also feed more people.",
+    "However, being vegetarian requires more vigilance in terms of sufficient vitamins, which meat eaters need not concern.",
+    "and is a healthier life style."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "exa",
+    "sup",
+    "sup",
+    "reb",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_c095",
+   "units": [
+    "Using LED lights can make a positive impact on energy consumption.",
+    "This has been widely acknowledged.",
+    "Every light we use makes a tiny difference so full scale conversion to LED lights can have a vast impact in aggregate.",
+    "But we all need to do our part.",
+    "Some feel it is too small an impact to matter",
+    "but you have to look beyond your personal contribution and view the savings in aggregate."
+   ],
+   "parent": [
+    -1,
+    0,
+    0,
+    2,
+    2,
+    4
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "sup",
+    "und",
+    "add",
+    "reb"
+   ]
+  },
+  {
+   "id": "micro_c179",
+   "units": [
+    "Being an only child is not a good thing.",
+    "Often single children are spoiled",
+    "and because of this, they think they are entitled to more and better things than others as they grow up.",
+    "Being an only child can also cause feelings of loneliness and isolation, which are not good for a child's mental health.",
+    "Being an only child can be boring for a child, so it is also more of a strain on the parents to keep the child busy and to socialize the child."
+   ],
+   "parent": [
+    -1,
+    2,
+    0,
+    0,
+    0
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "sup",
+    "sup",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_c190",
+   "units": [
+    "Video games are the enemy of quality family time.",
+    "There are few times in the average family were they can interact with each other on a close level without any interruptions.",
+    "Video games can become addictive and time consuming.",
+    "On the other hand, they can also teach meaningful skills to the users.",
+    "The time playing video games should be limited by parents or caregivers."
+   ],
+   "parent": [
+    4,
+    0,
+    4,
+    4,
+    -1
+   ],
+   "kind": [
+    "sup",
+    "sup",
+    "sup",
+    "reb",
+    "root"
+   ]
+  },
+  {
+   "id": "micro_c096",
+   "units": [
+    "Most studies show that LED lights tend to consume less energy for the same amount of light emitted.",
+    "They are generally considered to be much more efficient than incandescent light bulbs for example.",
+    "So it seems logical to think that LED lights would indeed make a difference, that is they would decrease, our energy consumption.",
+    "It might be argued that some people could end up using LED lights more heavily because knowing that they are less expensive to operate,",
+    "but it's generally understood that people don't necessarily increase their lighting uses easily, it's something that tends to remain stable."
+   ],
+   "parent": [
+    2,
+    0,
+    -1,
+    2,
+    3
+   ],
+   "kind": [
+    "sup",
+    "exa",
+    "root",
+    "reb",
+    "reb"
+   ]
+  },
+  {
+   "id": "micro_c061",
+   "units": [
+    "Social media has been largely detrimental to teenagers",
+    "specifically because they are not yet developed enough to handle it.",
+    "Social media has eliminated many barriers and limited privacy in such a way that has made teens very vulnerable.",
+    "Social bullying is a rampant issue,",
+    "and teens are often unable to place reasonable limits on their social media time.",
+    "It is true that social media is very beneficial for staying in contact with people far away,",
+    "but because there are no limits teens often wind up spending more time in that virtual world than in the real world."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    5
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "sup",
+    "sup",
+    "sup",
+    "reb",
+    "und"
+   ]
+  },
+  {
+   "id": "micro_c130",
+   "units": [
+    "The trash needs to go somewhere.",
+    "The garbage needs to be dumped somewhere.",
+    "There are places in the world without landfills, and they suck.",
+    "Landfills are nasty and toxic, this is reasonably true.",
+    "Where then should the trash get put? Out the window?",
+    "Landfills are necessary."
+   ],
+   "parent": [
+    5,
+    5,
+    5,
+    5,
+    3,
+    -1
+   ],
+   "kind": [
+    "sup",
+    "sup",
+    "sup",
+    "reb",
+    "und",
+    "root"
+   ]
+  },
+  {
+   "id": "micro_c001",
+   "units": [
+    "Hunting is good for the environment",
+    "because overpopulated species can be thinned out.",
+    "Getting rid of an overpopulation enables the smaller animals in the food chain to grow.",
+    "It also allows for nature to take back the woods and grasslands, which will also enable other wildlife to grow.",
+    "Some people may object to hunting on the basis of humane treatment of animals.",
+    "Animals do not necessarily feel pain as we do,",
+    "and if there are not enough resources to sustain an overpopulation, then a quick bullet or arrow is better than slow starvation."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    1,
+    0,
+    4,
+    4
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "sup",
+    "sup",
+    "reb",
+    "reb",
+    "reb"
+   ]
+  },
+  {
+   "id": "micro_c080",
+   "units": [
+    "Violent video games do not themselves cause people to act out violently.",
+    "Video games may contribute to the overall mindset of a violent person who acts out violently,",
+    "but cannot in and of themselves cause violence.",
+    "A violent person will seek out justification and violence in whatever forms exist.",
+    "Violent video games can also contribute to the normalization and desensitization of violence,",
+    "but is only one factor among a whole host of factors leading to violence, the most important of which is individual choice."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    0,
+    0,
+    4
+   ],
+   "kind": [
+    "root",
+    "reb",
+    "und",
+    "sup",
+    "reb",
+    "und"
+   ]
+  },
+  {
+   "id": "micro_c006",
+   "units": [
+    "Older people do not necessarily make better parents.",
+    "While it might be tempting to think that older parents will exercise better judgment in childrearing,",
+    "it is simply not the case that growing older means growing wiser.",
+    "Younger parents will likely have levels of physical energy and stamina more closely aligned to their children's.",
+    "Young mothers are more likely to bear healthy children,",
+    "which is no small part of being a good parent.",
+    "Finally, older parents will reach the age at which they need support from their children when their children are relatively young and not yet in the peak earning years."
+   ],
+   "parent": [
+    -1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "kind": [
+    "root",
+    "reb",
+    "reb",
+    "sup",
+    "sup",
+    "add",
+    "sup"
+   ]
+  },
+  {
+   "id": "micro_c005",
+   "units": [
+    "I believe that older people don't make better parents.",
+    "While they do have more experience in life While I do acknowledge that older parents do have more life knowledge,",
+    "and may be able to offer their child more guidance when it comes to difficult decisions that child will have to face,",
+    "they also are going to have a more difficult time staying active with the child.",
+    "Children are INCREDIBLY active",
+    "and it takes a lot of energy to keep up with them.",
+    "It would seem to me to discourage physical activity if the parents are older, and this is at a time when children as a whole are becoming less physically fit and less active.",
+    "the inexperience of a young parent can be offset by their parents (the child's grandparents), god parents, and family friends."
+   ],
+   "parent": [
+    -1,
+    2,
+    0,
+    6,
+    3,
+    3,
+    2,
+    1
+   ],
+   "kind": [
+    "root",
+    "sup",
+    "reb",
+    "sup",
+    "sup",
+    "add",
+    "und",
+    "und"
+   ]
+  }
+ ]
+}

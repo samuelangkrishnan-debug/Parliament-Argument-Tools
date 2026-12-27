@@ -102,8 +102,10 @@ class LLM:
         self._local.usage = None
         text = self._call_with_backoff(system, prompt, temperature, sample, thinking)
         usage = self._local.usage
-        path.write_text(json.dumps({"model": self.model, "thinking": thinking, "system": system, "prompt": prompt,
+        part = path.with_suffix(f".{threading.get_ident()}.part")      # whole or not at all: another thread may be reading
+        part.write_text(json.dumps({"model": self.model, "thinking": thinking, "system": system, "prompt": prompt,
                                     "text": text, "usage": usage}))
+        os.replace(part, path)
         with self._lock:
             self.stats["calls"] += 1
             if usage:

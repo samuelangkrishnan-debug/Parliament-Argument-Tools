@@ -1,165 +1,177 @@
 """How often does the AI put a point where a person put it?  45 short arguments whose trees were drawn by people.
 
-  python3 -m stepwise.test                 both ways, about 24 requests
-  python3 -m stepwise.test --only homes    version 1's way: each point sees only its possible homes
-  python3 -m stepwise.test --only whole    the whole argument at once
-  python3 -m stepwise.test --model gemini-3.8-flash
+  python3 -m stepwise.test                                  about 45 requests, with the model the tool uses
+  python3 -m stepwise.test --model gemini-3.5-flash-lite    the same with another model
+  python3 -m stepwise.test --final                          45 other texts nobody has tested the AI on. Run it once, when the design is finished.
 
-Both ways read the same words, with opening words like "because" and "but" removed. In the first, points from the same text never share a
-request, so the AI cannot piece the argument together. Texts: data/human_trees.json.
+"Links found" is the measure used in published work (F1 for real links). Texts: data/human_trees.json and data/sealed_trees.json.
 """
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
-import re
+import random
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from cqpipe.llm import QuotaExhausted
 
-from .run import SMALL, find_main, load, near_homes, place, rows, spent
-from .tree import assemble, points_back
+from .link import READINGS, count, overview, spread, study
+from .run import STRONG, load, spent
+from .tree import OPENERS, assemble
 
-OPENING = re.compile(r"^(?:and |but |so |or )?(?:because|since|as|for|therefore|thus|so|hence|consequently|accordingly|but|however|yet|although|though|even though"
-                     r"|even if|nevertheless|nonetheless|still|admittedly|whereas|while|despite|also|moreover|furthermore|besides|additionally|in addition|and|plus"
-                     r"|secondly|firstly|first of all|finally|then|for example|for instance)\b[ ,]*", re.I)
-BEFORE = {"everything under the first sentence": 41, "small trained model (RoBERTa)": 64, "Claude, reading the whole text": 77}
+BEFORE = "every point straight under the true main claim 61%; Gemini 3.5 Flash-Lite 66%; Gemini 3.8 Flash 75%; Claude 77%"
+# Made up for this test. The first group should be set aside; the second says what the claim covers.
+REMARKS = ["Thank you for the chance to speak on this.", "I have been thinking about this all week.", "People have been talking about this a lot lately.",
+           "I read an article about this on the train.", "I will try to keep this short.", "There are many opinions on this question.",
+           "My neighbour and I discussed it over dinner.", "This topic comes up every few years.", "I hope I am explaining myself clearly.",
+           "Some people's views on this are just silly.", "I was not going to say anything at first.", "Everyone here will have their own view."]
+SCOPE = ["I am only talking about this country here.", "I mean this as a general rule, not for every single case.", "I am speaking about the next few years, not forever."]
 
 
 def bare(t: str) -> str:
-    s = OPENING.sub("", t).strip()
+    """The point without its opening "because" or "but", as restating leaves it."""
+    s = OPENERS.sub("", t).strip(" ,")
     return s[:1].upper() + s[1:] if s else t
 
 
 def ups(parent, i):
     out = []
-    while parent[i] != -1 and len(out) < len(parent):
+    while parent[i] not in (None, -1) and len(out) < len(parent):
         i = parent[i]
         out.append(i)
     return out
 
 
-def mark(texts: list[dict], got: list[list[int]], flags=None) -> dict:
-    r, wrong, lit = Counter(), Counter(), Counter()
-    for k, (d, q) in enumerate(zip(texts, got)):
+def mark(texts: list[dict], got: list[list]) -> dict:
+    r, wrong = Counter(), Counter()
+    hit = ours = theirs = 0
+    for d, q in zip(texts, got):
         p = d["parent"]
         r["texts"] += 1
         r["main"] += q[p.index(-1)] == -1
         r["whole"] += p == q
-        for i in range(len(p)):
-            if flags is not None and q[i] != -1:
-                lit[(bool(flags[k][i]), p[i] == q[i])] += 1
-            if p[i] == -1:
+        for i, (x, y) in enumerate(zip(p, q)):
+            ours += y not in (None, -1)
+            theirs += x != -1
+            hit += x == y != -1
+            if x == -1:
                 continue
             r["points"] += 1
-            r["right"] += p[i] == q[i]
-            deep = p[p[i]] != -1
-            r["deep"] += deep
-            r["deep_right"] += deep and p[i] == q[i]
-            if p[i] != q[i]:
-                wrong["made it the main claim" if q[i] == -1 else "too high" if q[i] in ups(p, i) else "under one of its own reasons" if i in ups(p, q[i])
-                      else "under a point it should sit beside" if p[q[i]] == p[i] else "wrong branch"] += 1
-    return {**r, "wrong": dict(wrong.most_common()), "lit": {f"{a}{b}": n for (a, b), n in lit.items()}}
+            r["right"] += x == y
+            r["deep"] += p[x] != -1
+            r["deep_right"] += p[x] != -1 and x == y
+            if x != y:
+                wrong["left out" if y is None else "made it the main claim" if y == -1 else "too high" if y in ups(p, i) else "under one of its own reasons" if y < len(p) and i in ups(p, y)
+                      else "under a point it should sit beside" if y < len(p) and p[y] == x else "wrong branch"] += 1
+    return {**r, "f1": 200 * hit / max(1, ours + theirs), "wrong": dict(wrong.most_common())}
 
 
-def report(name: str, m: dict) -> str:
-    pc = lambda a, b: f"{100 * a / b:.0f}%" if b else "-"
-    out = [name, f'  points in the right place   {pc(m["right"], m["points"])}  ({m["right"]} of {m["points"]})',
-           f'  main claim right            {pc(m["main"], m["texts"])}', f'  deeper points right         {pc(m["deep_right"], m["deep"])}',
-           f'  whole tree identical        {pc(m["whole"], m["texts"])}', f'  mistakes                    {", ".join(f"{k} {v}" for k, v in m["wrong"].items()) or "none"}']
-    if m["lit"]:
-        g = lambda k: m["lit"].get(k, 0)
-        on, off = g("TrueTrue") + g("TrueFalse"), g("FalseTrue") + g("FalseFalse")
-        out.append(f'  marked "check"              {pc(on, on + off)} of points; right {pc(g("TrueTrue"), on)} of the time, unmarked right {pc(g("FalseTrue"), off)}')
-    return "\n".join(out)
+def drawn(d: dict, readings: list[dict], n: int) -> list:
+    """The tree run.py would draw from these readings of one argument, cut back to its n real points."""
+    got = [r for r in readings if r]
+    votes, _ = count(got, len(d["texts"]))
+    return assemble(votes, d["main"], d["out"], len(got))[0][:n]
 
 
-def by_homes(texts, agents, log):
-    clean, mains = [[bare(t) for t in d["units"]] for d in texts], {}
-    for b in range(0, len(texts), 15):
-        part = {k: [(i + 1, t, False) for i, t in enumerate(clean[k - 1])] for k in range(b + 1, min(b + 15, len(texts)) + 1)}
-        mains |= find_main(part, agents["main"], log, f"main_{b // 15 + 1}")
-    roots = [int(max(mains[k]["scores"], key=mains[k]["scores"].get)) - 1 if k in mains else 0 for k in range(1, len(texts) + 1)]
-    turn = lambda i, k: i - (i > roots[k])                   # request number: points of one text always fall in different ones
-    batches = {}
-    for k, c in enumerate(clean):
-        for i in range(len(c)):
-            if i != roots[k]:
-                batches.setdefault((turn(i, k), k % 2), []).append((k, i))
-    jobs = sorted(batches.items())
-
-    def go(x):
-        (r, h), items = x
-        return items, place([{"texts": clean[k], "i": i, "root": roots[k], "homes": near_homes(i, roots[k], clean[k])} for k, i in items], agents["place"], log, f"place_{r + 1}{'ab'[h]}")
-    homes = [[{} for _ in c] for c in clean]
-    missing = 0
-    with ThreadPoolExecutor(4) as pool:
-        for items, ans in pool.map(go, jobs):
-            for (k, i), a in zip(items, ans):
-                homes[k][i] = a["homes"]
-                missing += not a["answered"]
-    done = [assemble(len(c), roots[k], homes[k], [points_back(t) for t in texts[k]["units"]]) for k, c in enumerate(clean)]
-    return [p for p, _ in done], [f for _, f in done], missing
+def agreement(texts, res) -> dict:
+    """How far can the AI be trusted when its readings agree, and is the right place among its answers when they do not?"""
+    r = Counter()
+    for d, t in zip(res, texts):
+        votes, _ = count([x for x in d["whole"] if x], len(d["texts"]))
+        for i, x in enumerate(t["parent"]):
+            if x == -1 or not votes[i]:
+                continue
+            kind = "same" if len(votes[i]) == 1 else "split"
+            r[kind] += 1
+            r[kind + "_right"] += votes[i].most_common(1)[0][0] == x
+            r[kind + "_named"] += x in votes[i]
+    return dict(r)
 
 
-def by_whole(texts, agents, log):
-    def go(b):
-        part = range(b, min(b + 9, len(texts)))
+def averaged(texts, res, pick) -> dict:
+    """pick(d) -> the ways of choosing readings. Scores are averaged over them."""
+    sums, runs = Counter(), len(pick(res[0]))
+    for c in range(runs):
+        m = mark(texts, [drawn(d, pick(d)[c], len(t["parent"])) for d, t in zip(res, texts)])
+        for k, v in m.items():
+            if k != "wrong":
+                sums[k] += v
+    return {**sums, "f1": sums["f1"] / runs}
 
-        def tree(a):
-            n = len(texts[a["item"] - 1]["units"])
-            p, m = [None] * n, a.get("main")
-            if not isinstance(m, int) or not 1 <= m <= n:
-                return None
-            p[m - 1] = -1
-            for x in a.get("links") or []:
-                if isinstance(x, list) and len(x) >= 2 and all(isinstance(v, int) and 1 <= v <= n for v in x[:2]) and x[0] != x[1] and x[0] != m:
-                    p[x[0] - 1] = x[1] - 1
-            return p if None not in p and all(p[(ups(p, i) or [i])[-1]] == -1 for i in range(n)) else None
-        good = lambda r: {a["item"]: tree(a) for a in rows(r, "answers") if isinstance(a.get("item"), int) and a["item"] - 1 in part and tree(a)}
-        listing = "\n\n".join(f"ARGUMENT {k + 1}\n" + "\n".join(f"{i}. {bare(t)}" for i, t in enumerate(texts[k]["units"], 1)) for k in part)
-        raw, _, _ = agents["whole"].ask(log, f"whole_{b // 9 + 1}", lambda r: [f"argument {k + 1}: every point except the main claim needs exactly one home, with no circles" for k in part if k + 1 not in good(r)], items=listing)
-        got = good(raw)
-        return [got.get(k + 1) for k in part]
-    with ThreadPoolExecutor(4) as pool:
-        out = [p for ps in pool.map(go, range(0, len(texts), 9)) for p in ps]
-    missing = sum(p is None for p in out)
-    return [p or [-1] + [0] * (len(d["units"]) - 1) for p, d in zip(out, texts)], missing
+
+def line(name: str, m: dict) -> str:
+    pc = lambda a, b: f"{100 * m.get(a, 0) / max(1, m.get(b, 0)):.0f}%"
+    return f'  {name:<44}{pc("right", "points"):>6}{m["f1"]:>9.0f}{pc("deep_right", "deep"):>9}{pc("whole", "texts"):>9}{pc("main", "texts"):>8}'
+
+
+HEAD = f'  {"":<44}{"placed":>6}{"links":>9}{"deeper":>9}{"exact":>9}{"main":>8}'
+
+
+def remarks(texts, agents, log):
+    """Slip one or two made-up remarks into each text, then see what gets set aside."""
+    rnd, mixed = random.Random(4), []
+    for k, d in enumerate(texts):
+        mix = [(bare(t), True) for t in d["units"]]
+        for x in rnd.sample(REMARKS, 1 if k % 3 == 0 else 2) + ([rnd.choice(SCOPE)] if k % 3 == 0 else []):
+            mix.insert(rnd.randint(0, len(mix)), (x, False))
+        mixed.append(mix)
+    got = spread([{"texts": [t for t, _ in m]} for m in mixed], READINGS, lambda j, tag, b: overview(j, agents["main"], log, tag, b), "remarks")
+    r, lost, stayed = Counter(), [], []
+    for d, mix, reads in zip(texts, mixed, got):
+        ok = [x for x in reads if x]
+        for i, (t, real) in enumerate(mix):
+            gone = sum(i in x["out"] for x in ok) * 2 > len(ok)
+            r["real" if real else "made"] += 1
+            r["real_out" if real else "made_out"] += gone
+            if gone == real:
+                (lost if real else stayed).append(f"{d['id']}: {t}")
+    return {**r, "lost": lost, "stayed": stayed}
 
 
 def main(argv=None, fake=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", choices=["homes", "whole"])
-    ap.add_argument("--model", default=SMALL)
-    ap.add_argument("--data", default="data/human_trees.json")
+    ap.add_argument("--first", type=int, default=0, help="only the first N texts")
+    ap.add_argument("--model", default=STRONG)
+    ap.add_argument("--final", action="store_true", help="the sealed texts; once only")
     ap.add_argument("--out", default="runs/stepwise_test")
     ap.add_argument("--cache", default=".cache")
     a = ap.parse_args(argv)
-    texts, agents, res = json.loads(Path(a.data).read_text())["texts"], load(a.cache, fake, a.model), {}
-    out = Path(a.out) / a.model
+    texts = json.loads(Path("data/sealed_trees.json" if a.final else "data/human_trees.json").read_text())["texts"]
+    texts, agents, res = texts[:a.first or None], load(a.cache, fake, a.model), {}
+    out = Path(a.out) / (a.model + ("_final" if a.final else "") + "_v4")
     out.mkdir(parents=True, exist_ok=True)
     print(f"{len(texts)} texts, {a.model}. This takes a few minutes.\n", flush=True)
+    trees = {}
     try:
-        if a.only != "whole":
-            trees, flags, missing = by_homes(texts, agents, out / "logs")
-            res["homes"] = mark(texts, trees, flags) | {"trees": trees, "missing": missing}
-            print(report("Each point sees only its possible homes (version 1)", res["homes"]) + (f"\n  no answer for {missing} points" if missing else ""), "\n", flush=True)
-        if a.only != "homes":
-            trees, missing = by_whole(texts, agents, out / "logs")
-            res["whole"] = mark(texts, trees) | {"trees": trees, "missing": missing}
-            print(report("Reads the whole argument at once", res["whole"]) + (f"\n  no usable tree for {missing} texts" if missing else ""), "\n", flush=True)
+        s = study([[bare(t) for t in d["units"]] for d in texts], agents, out / "logs", say=lambda x: print(f"  {x}", flush=True))
+        print("\n" + HEAD)
+        for name, k in (("One reading", 1), (f"{READINGS} readings (what the tool uses)", READINGS)):
+            res[name] = averaged(texts, s, lambda d: [list(c) for c in itertools.combinations(d["whole"], k)])
+            print(line(name, res[name]), flush=True)
+        trees = [drawn(d, d["whole"], len(t["parent"])) for d, t in zip(s, texts)]
+        m, g = mark(texts, trees), agreement(texts, s)
+        res["mistakes"], res["agreement"] = m["wrong"], g
+        pc = lambda a, b: f"{100 * g.get(a, 0) / max(1, g.get(b, 0)):.0f}%"
+        bad = sum(r is None for d in s for r in d["whole"])
+        print(f'\n  Readings all agree        {g.get("same", 0)} of {g.get("same", 0) + g.get("split", 0)} points, right {pc("same_right", "same")} of the time'
+              f'\n  Readings differ           {g.get("split", 0)} points; the place most chose is right {pc("split_right", "split")}, one of the places named is right {pc("split_named", "split")}'
+              f'\n  Mistakes                  {", ".join(f"{k} {v}" for k, v in m["wrong"].items()) or "none"}'
+              f'\n  Unusable readings         {bad} of {sum(len(d["whole"]) for d in s)}', flush=True)
+        res["unusable"] = bad
+        x = res["remarks"] = remarks(texts, agents, out / "logs")
+        print(f"  Made-up remarks left out  {x.get('made_out', 0)} of {x['made']}, with {x.get('real_out', 0)} of {x['real']} real points lost\n", flush=True)
     except QuotaExhausted as e:
         raise SystemExit(f"Stopped: {e}. Run the same command tomorrow; finished requests are saved.")
-    print("For comparison, on the same texts: " + ", ".join(f"{k} {v}%" for k, v in BEFORE.items()))
-    lines = []
-    for k, d in enumerate(texts):
-        lines.append(f"\n{d['id']}\n" + "\n".join(f"  {i + 1}. {t}\n       person: {d['parent'][i] + 1 or 'main claim'}" + "".join(f" | {m}: {r['trees'][k][i] + 1 or 'main claim'}" for m, r in res.items())
-                                                     + ("" if all(r["trees"][k][i] == d["parent"][i] for r in res.values()) else "   <-- differs") for i, t in enumerate(d["units"])))
+    if not a.final and not a.first:
+        print(f"Points placed before: {BEFORE}")
+    where = lambda p: "left out" if p is None else "main claim" if p == -1 else p + 1
+    lines = [f"\n{d['id']}\n" + "\n".join(f"  {i + 1}. {t}\n       person: {where(d['parent'][i])}" + f" | AI: {where(trees[k][i])}" +
+                                           ("" if trees[k][i] == d["parent"][i] else "   <-- differs") for i, t in enumerate(d["units"])) for k, d in enumerate(texts)]
     (out / "side_by_side.txt").write_text("\n".join(lines) + "\n")
-    (out / "results.json").write_text(json.dumps(res, indent=1))
-    print(f"\n{spent(agents)}. Every text side by side: {out}/side_by_side.txt")
+    (out / "results.json").write_text(json.dumps({"scores": res, "trees": trees, "texts": [d["id"] for d in texts]}, indent=1))
+    print(f"{spent(agents)}. Every text side by side: {out}/side_by_side.txt")
     return res
 
 

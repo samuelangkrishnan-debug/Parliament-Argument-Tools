@@ -1,24 +1,36 @@
-# Stepwise: a speech to a tree of the speaker's argument
+# Stepwise: think through a speech
 
 ```
 pip3 install requests pyyaml
 export GEMINI_API_KEY=...
-python3 -m stepwise.test
-python3 -m stepwise.run
+python3 -m stepwise.app
 ```
 
-`stepwise.run` prints the speaker's argument as a tree (add `--text speech.txt --speaker "Minister"` for your own). No step asks an
-AI to design the tree. Small AI steps restate each point, check it against the speaker's words, find repeats and the main claim, then
-score each point against its possible homes, one point at a time. Code builds the best-scoring tree, with no limit on reasons, and marks
-"check" where two homes were close or the speaker's own linking words ("because", "but") disagree. If the main claim looks wrong, run it
-again with `--main C`.
+Paste a speech in the page that opens. You get the speaker's argument as a tree. The points just under the main claim come first, so a
+short look is two clicks per main point: do you accept it, and does it support the point above? "Only if..." is where you say what the
+speaker left out. The tree shows what falls when you reject something, and your answers become questions to put to the speaker. Those use
+fixed wording that is the same for every speaker. The AI does not judge the argument, fill in what was left unsaid or suggest criticisms.
+You can move any point, change the main claim, or bring back something that was left out. The speech is sent to Gemini; your answers stay
+in your browser.
 
-`stepwise.test` measures it on 45 short arguments whose trees were drawn by people, and compares it with reading the whole text at once.
+How the tree is made: small AI steps restate each point, check it against the speaker's words and join repeats. Three readings settle the
+main claim and what is not part of the argument. Three more, with the whole argument in view, say what each point goes under, in numbers
+only. Code puts each point where most readings put it. A point with no majority is left out of the tree and listed below it, along with
+remarks that give no reason. Nothing is deleted. Gemini 3.5 Flash-Lite rewords; Gemini 3.8 Flash checks the wording and builds the tree.
+On 45 short arguments whose trees were drawn by people it placed 75% of points where the person did (66% with Flash-Lite), and found the
+same main claim in 43 of 45. It has not been measured on long speeches.
 
-The method follows published work: merging from Key Point Hierarchies (arXiv 2306.03853), the tree algorithm from Evidence Graphs
-(Peldszus and Stede, EMNLP 2015), and the question "why should I believe that?" from Freeman's theory of argument structure. The test
-texts in `data/human_trees.json` come from the arg-microtexts corpora and keep their CC BY-NC-SA 4.0 licence (non-commercial).
-Checks without Gemini: `python3 -m tests.test_stepwise`. The sections below describe earlier tools.
+`python3 -m stepwise.run` does the same in the terminal (`--text speech.txt --speaker "Minister"`, `--main C`) and also saves
+`tree.argdown`, the open format other argument tools read. `python3 -m stepwise.test` measures the tree on 45 short arguments drawn by
+people. `data/sealed_trees.json` holds 45 more for one final test (`--final`).
+
+The method follows published work: merging from Key Point Hierarchies (arXiv 2306.03853), combining several readings from MIDGARD (arXiv
+2405.05189), the tree algorithm from Evidence Graphs (Peldszus and Stede, EMNLP 2015), leaving out bare verdicts from Argunauts (DebateLab,
+KIT), and "why should I believe that?" from Freeman's theory of argument structure. The questions on the page follow the three tests of
+informal logic: are the reasons acceptable, relevant and sufficient (Johnson and Blair)? Asking instead of telling follows Danry et al.
+(CHI 2023); showing information without a verdict follows Gajos and Mamykina (IUI 2022). The test texts come from the arg-microtexts
+corpora and keep their CC BY-NC-SA 4.0 licence (non-commercial). Checks without Gemini: `python3 -m tests.test_stepwise`. The sections
+below describe earlier tools.
 
 # Earlier: Two tools for finding what an argument depends on
 

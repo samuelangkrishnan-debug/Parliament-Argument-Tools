@@ -1,4 +1,4 @@
-"""The parts done by code alone: the speaker's own clues, and the algorithm that builds the tree from the scores.
+"""The parts done by code alone: a check on rewording, and the algorithm that builds the tree from the readings.
 
 The tree is the best-scoring one overall (Chu-Liu-Edmonds), as in Evidence Graphs (Peldszus & Stede, EMNLP 2015).
 There is no limit on how many reasons sit under a point.
@@ -8,9 +8,6 @@ from __future__ import annotations
 import math
 import re
 
-REASON = {"because", "since", "as", "for"}
-CONTRAST = {"but", "however", "yet", "although", "though", "nevertheless", "still", "admittedly", "whereas", "while", "despite", "nonetheless", "even"}
-EXAMPLE = {"example", "instance"}
 STRENGTH = {"must": "must", "should": "should", "shouldn't": "should", "ought": "should", "may": "might", "might": "might", "could": "might",
             "perhaps": "might", "maybe": "might", "possibly": "might", "probably": "probably", "likely": "probably", "never": "never",
             "always": "always", "all": "all", "every": "all", "most": "most", "many": "many", "some": "some", "often": "often",
@@ -21,22 +18,16 @@ def words(t: str) -> list[str]:
     return re.findall(r"[a-z]+(?:'[a-z]+)?", t.lower().replace("’", "'"))
 
 
-def points_back(opening: str) -> str:
-    """The linking word that suggests a point goes under the one just before it, or ""."""
-    w = words(opening)
-    for x in w[:1]:
-        if x in REASON:
-            return x
-    for x in w[:3]:
-        if x in CONTRAST:
-            return x
-    return next((x for x in w[:4] if x in EXAMPLE), "")
+OPENERS = re.compile(r"^(?:(?:and|but|so|or) )?(?:for example|for instance|first of all|in addition|even though|even if|because|since|as(?! (?:long|soon|far|well)\b)|for"
+                     r"|therefore|thus|so|hence|consequently|accordingly|but|however|yet|although|though|nevertheless|nonetheless|still|admittedly|whereas|while|despite"
+                     r"|also|moreover|furthermore|besides|additionally|and|plus|secondly|firstly|finally|then)\b", re.I)
 
 
 def strength_changes(statement: str, source: str) -> list[str]:
     """Words like might, most and must that the rewrite added. (Dropped ones are left to the checker: a sentence can hold two points.)"""
     s, o = {STRENGTH[w] for w in words(statement) if w in STRENGTH}, {STRENGTH[w] for w in words(source) if w in STRENGTH}
-    return sorted(s - o) if "?" not in source else sorted((s - o) - {"should", "must"})
+    new = s - o - {"should"}                                 # "Keep it open" fairly becomes "it should stay open"; the checker judges those
+    return sorted(new - {"must"} if "?" in source else new)
 
 
 def best_tree(n: int, root: int, score) -> list[int]:
@@ -75,29 +66,22 @@ def best_tree(n: int, root: int, score) -> list[int]:
     return parent
 
 
-def share(homes: dict) -> dict:
-    """Scores out of 10 -> each home's share, squared so a clear winner stays clear."""
-    s = {h: max(0.0, float(x)) ** 2 for h, x in homes.items()}
-    t = sum(s.values())
-    return {h: x / t for h, x in s.items()} if t else {}
+def assemble(votes: list[dict], root: int, out: dict, runs: int) -> tuple[list, list[int]]:
+    """Several readings of the same argument -> one tree. votes[i] = {home: count}; out = points already set aside; runs = how many readings.
 
+    A point goes where most readings put it. If no place has more than half, it is left unplaced, and whatever sits under it stays with it.
+    Returns (parents: -1 for the main claim, None for a point outside the tree; the unplaced points).
+    """
+    n = len(votes)
+    keep = [i for i in range(n) if i not in out]
 
-def assemble(n: int, root: int, homes: list[dict], hints: list[str]) -> tuple[list[int], list[list[str]]]:
-    """homes[i] = {home: score}. Returns (parents, what to check about each point)."""
-    p = [share(h) for h in homes]
-    parent = best_tree(n, root, lambda c, u: math.log(p[c].get(u, 0) + 1e-4))
-    flags = []
-    for i in range(n):
-        f, ranked = [], sorted(homes[i].items(), key=lambda x: -x[1])
-        if i != root:
-            if not p[i]:
-                f.append("the AI found no home for it")
-            elif len(ranked) > 1 and ranked[0][1] - ranked[1][1] < 2:
-                f.append("two homes scored almost the same")
-            elif parent[i] != ranked[0][0]:
-                f.append("moved to stop the tree going in a circle")
-            clue = i - 1 if hints[i] and i > 0 else root
-            if clue != parent[i]:
-                f.append(f'the speaker\'s "{hints[i]}" points to the line before' if hints[i] else "no linking word ties it to this")
-        flags.append(f)
-    return parent, flags
+    def score(c, u):
+        return math.log(votes[keep[c]].get(keep[u], 0) + (0.02 if keep[u] == root else 0.01))
+    small = best_tree(len(keep), keep.index(root), score)
+    parent, loose = [None] * n, []
+    for c, i in enumerate(keep):
+        parent[i] = -1 if i == root else keep[small[c]]
+        if i != root and votes[i].get(parent[i], 0) * 2 <= runs:
+            parent[i] = None
+            loose.append(i)
+    return parent, loose

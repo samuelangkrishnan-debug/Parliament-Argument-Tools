@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Think through a speech</title>
+<style>
+:root{--paper:#fff;--desk:#eef2f0;--ink:#1b2430;--soft:#5a6470;--rule:#c3ccc8;--no:#b3261e;--own:"Iowan Old Style",Charter,Georgia,serif;--ui:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--paper:#1a2026;--desk:#242c33;--ink:#e8ecea;--soft:#a5b0b5;--rule:#4a565d;--no:#f08a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--ui)}
+main{max-width:760px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:28px;line-height:1.25;font-weight:600;margin:0 0 8px}
+h2{font-size:18px;font-weight:600;margin:48px 0 10px}
+p{margin:0 0 26px;color:var(--soft);max-width:62ch}
+label{display:block;font-weight:600;margin-bottom:20px}
+input,textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:inherit;font:inherit;font-weight:400}
+textarea{min-height:300px;resize:vertical;font-family:var(--own);font-size:17px}
+button{font:inherit;font-weight:600;background:var(--ink);color:var(--paper);border:0;border-radius:6px;padding:11px 20px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#msg{margin:16px 0 0;min-height:24px}#msg.bad{color:var(--no)}
+ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--rule)}
+li a{display:block;padding:12px 0;color:inherit;text-decoration:none}li a:hover b{text-decoration:underline}
+li b{display:block;font-weight:600}li span{color:var(--soft)}
+</style>
+</head>
+<body><main>
+<h1>Think through a speech</h1>
+<p>Paste a speech. You'll get the speaker's argument laid out as a tree, with their own words behind every point, so you can decide what holds up. The speech is sent to Google's Gemini to do this. Your answers stay in this browser.</p>
+<form><label>Who is speaking?<input name="speaker" maxlength="40" autocomplete="off" placeholder="The speaker"></label>
+<label>The speech<textarea name="text" aria-describedby="msg"></textarea></label>
+<button>Lay out the argument</button><p id="msg" aria-live="polite"></p></form>
+<section id="past" hidden><h2>Speeches you've laid out</h2><ul></ul></section>
+</main>
+<script>
+const PAST=/*PAST*/[],f=document.querySelector('form'),b=f.querySelector('button'),m=document.getElementById('msg');
+const say=(t,bad)=>{m.textContent=t;m.className=bad?'bad':''};
+if(PAST.length){const s=document.getElementById('past');s.hidden=false;for(const p of PAST){const li=document.createElement('li'),a=document.createElement('a'),x=document.createElement('b'),w=document.createElement('span');a.href='/speech/'+p.name;x.textContent=p.claim;w.textContent=p.speaker;a.append(x,w);li.append(a);s.querySelector('ul').append(li)}}
+const stop=t=>{say(t,true);b.disabled=false};
+async function watch(id){
+  for(let miss=0;;){
+    await new Promise(r=>setTimeout(r,1000));
+    let r;try{r=await(await fetch('/api/job/'+id)).json();miss=0}catch(e){if(++miss>5)return stop('The program has stopped. Start it again in the terminal, then paste the speech again.');continue}
+    if(r.error)return stop(r.error);
+    if(r.done){location.href='/speech/'+id;return}
+    say(r.step?r.step[0].toUpperCase()+r.step.slice(1)+'…':'Starting…');
+  }
+}
+f.onsubmit=async e=>{
+  e.preventDefault();
+  const text=f.text.value.trim();
+  if(!text){say('Paste a speech first.',true);f.text.focus();return}
+  b.disabled=true;say('Starting…');
+  try{const r=await(await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,speaker:f.speaker.value})})).json();r.id?watch(r.id):stop(r.error||'It could not start.')}
+  catch(err){stop('The program has stopped. Start it again in the terminal.')}
+};
+</script></body></html>
