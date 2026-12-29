@@ -14,6 +14,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from .page import page
 from .run import HERE, STRONG, load, make, spent
 
 NAME = re.compile(r"[a-z0-9-]{1,80}")
@@ -58,7 +59,7 @@ class Work:
             except (ValueError, KeyError, StopIteration):    # made by an earlier version
                 continue
             if NAME.fullmatch(f.parent.name):
-                found.append({"name": f.parent.name, "speaker": d["speaker"], "claim": claim})
+                found.append({"name": f.parent.name, "claim": claim})
         return found
 
 
@@ -86,8 +87,9 @@ def handler(work: Work, port: int):
             where, _, name = path.strip("/").rpartition("/")
             if where == "api/job" and name in work.jobs:
                 return self.send(200, json.dumps(work.jobs[name]))
-            if where == "speech" and NAME.fullmatch(name) and (work.out / name / "tree.html").is_file():
-                return self.send(200, (work.out / name / "tree.html").read_text().replace('<h1 id="who">', '<p><a href="/">All speeches</a></p><h1 id="who">'), "text/html")
+            if where == "speech" and NAME.fullmatch(name) and (work.out / name / "tree.json").is_file():
+                d = json.loads((work.out / name / "tree.json").read_text())       # drawn afresh, so that older speeches get the newest page
+                return self.send(200, page({k: d[k] for k in ("name", "speaker", "points")}), "text/html")
             self.send(404, "{}")
 
         def do_POST(self):

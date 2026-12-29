@@ -20,15 +20,16 @@ button{font:inherit;font-weight:600;background:var(--ink);color:var(--paper);bor
 button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #msg{margin:16px 0 0;min-height:24px}#msg.bad{color:var(--no)}
+small{display:block;margin-top:6px;font-size:14.5px;font-weight:400;color:var(--soft)}
 ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--rule)}
 li a{display:block;padding:12px 0;color:inherit;text-decoration:none}li a:hover b{text-decoration:underline}
-li b{display:block;font-weight:600}li span{color:var(--soft)}
+li b{font-weight:600}
 </style>
 </head>
 <body><main>
 <h1>Think through a speech</h1>
-<p>Paste a speech. You'll get the speaker's argument laid out as a tree, with their own words behind every point, so you can decide what holds up. The speech is sent to Google's Gemini to do this. Your answers stay in this browser.</p>
-<form><label>Who is speaking?<input name="speaker" maxlength="40" autocomplete="off" placeholder="The speaker"></label>
+<p>Paste a speech. You'll get the speaker's argument laid out one step at a time, with their own words under every point, so you can decide what holds up. The speech is sent to Google's Gemini to do this. Your answers stay in this browser.</p>
+<form><label>Who is speaking?<input name="speaker" maxlength="40" autocomplete="off" placeholder="Optional" aria-describedby="hid"><small id="hid">Kept out of sight until the end, so you judge the argument and not the person. The AI is never told.</small></label>
 <label>The speech<textarea name="text" aria-describedby="msg"></textarea></label>
 <button>Lay out the argument</button><p id="msg" aria-live="polite"></p></form>
 <section id="past" hidden><h2>Speeches you've laid out</h2><ul></ul></section>
@@ -36,7 +37,7 @@ li b{display:block;font-weight:600}li span{color:var(--soft)}
 <script>
 const PAST=/*PAST*/[],f=document.querySelector('form'),b=f.querySelector('button'),m=document.getElementById('msg');
 const say=(t,bad)=>{m.textContent=t;m.className=bad?'bad':''};
-if(PAST.length){const s=document.getElementById('past');s.hidden=false;for(const p of PAST){const li=document.createElement('li'),a=document.createElement('a'),x=document.createElement('b'),w=document.createElement('span');a.href='/speech/'+p.name;x.textContent=p.claim;w.textContent=p.speaker;a.append(x,w);li.append(a);s.querySelector('ul').append(li)}}
+if(PAST.length){const s=document.getElementById('past');s.hidden=false;for(const p of PAST){const li=document.createElement('li'),a=document.createElement('a'),x=document.createElement('b');a.href='/speech/'+p.name;x.textContent=p.claim;a.append(x);li.append(a);s.querySelector('ul').append(li)}}
 const stop=t=>{say(t,true);b.disabled=false};
 async function watch(id){
   for(let miss=0;;){

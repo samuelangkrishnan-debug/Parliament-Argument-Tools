@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Does the point sound as strong?</title>
+<style>
+:root{--paper:#fff;--desk:#eef2f0;--ink:#1b2430;--soft:#5a6470;--rule:#c3ccc8}
+@media(prefers-color-scheme:dark){:root{--paper:#1a2026;--desk:#242c33;--ink:#e8ecea;--soft:#a5b0b5;--rule:#4a565d}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:40px 20px}h1{font-size:22px;margin:0 0 6px}p{margin:0 0 6px}.soft{color:var(--soft);font-size:15px}
+blockquote{margin:4px 0 22px;padding:14px 16px;background:var(--desk);border-radius:6px}.said{font-family:"Iowan Old Style",Charter,Georgia,serif}
+.row{display:flex;gap:10px;flex-wrap:wrap}button{font:inherit;color:inherit;flex:1;min-width:140px;min-height:48px;background:var(--paper);border:1px solid var(--rule);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ink)}:focus-visible{outline:2px solid var(--ink);outline-offset:2px}table{border-collapse:collapse;width:100%;margin:16px 0}td,th{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--rule)}td:not(:first-child),th:not(:first-child){text-align:right}
+</style></head><body><main id="m"></main>
+<script>
+const D=/*DATA*/[],m=document.getElementById('m'),KEY='wording:'+D.length+(D[0]?D[0].put:'');
+let A=[];try{A=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function show(focus){
+  m.replaceChildren();const i=A.length;
+  if(i>=D.length)return done();
+  m.append(el('h1','','Does the point sound as strong as before?'),el('p','soft',`${i+1} of ${D.length}. Judge how the point comes across, not whether you agree. Ignore mended grammar.`));
+  m.append(el('p','soft','The speaker said'),el('blockquote','said',D[i].said),el('p','soft','The AI put it as'),el('blockquote','',D[i].put));
+  const r=el('div','row');[['weaker','Weaker'],['same','About the same'],['stronger','Stronger']].forEach(([v,t])=>{const b=el('button','',t);b.onclick=()=>{A.push(v);save();show(true)};r.append(b)});m.append(r);
+  if(i){const b=el('button','','Go back one');b.style.cssText='flex:none;margin-top:18px;border:0;text-decoration:underline;min-height:0';b.onclick=()=>{A.pop();save();show(true)};m.append(b)}
+  if(focus)r.children[1].focus();
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}};
+function done(){
+  const g={};D.forEach((d,i)=>{const x=g[d.group]=g[d.group]||{weaker:0,same:0,stronger:0};x[A[i]]++});
+  m.append(el('h1','','Results'),el('p','soft','These are the political sides the points came from. Look for a clear gap between the rows, and ask a few people with different politics to do the same check.'));
+  const t=el('table'),h=el('tr');['Side','Weaker','About the same','Stronger'].forEach(x=>h.append(el('th','',x)));t.append(h);
+  Object.keys(g).sort().forEach(k=>{const r=el('tr');r.append(el('td','',k),...['weaker','same','stronger'].map(v=>el('td','',g[k][v])));t.append(r)});m.append(t);
+}
+show();
+</script></body></html>

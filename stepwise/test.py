@@ -72,7 +72,7 @@ def drawn(d: dict, readings: list[dict], n: int) -> list:
     """The tree run.py would draw from these readings of one argument, cut back to its n real points."""
     got = [r for r in readings if r]
     votes, _ = count(got, len(d["texts"]))
-    return assemble(votes, d["main"], d["out"], len(got))[0][:n]
+    return assemble(votes, d["main"], d["out"], len(got), got)[0][:n]
 
 
 def agreement(texts, res) -> dict:

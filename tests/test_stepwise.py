@@ -40,7 +40,11 @@ def answer(system, prompt, tree_of, main_of, out_of):
         m = int(given[1]) if given else m
         home = {a: ((at.get(up[t][0], m), up[t][1]) if t in up else (m, "for")) for a, t in pts.items() if a != m}
         home = {a: (h if h != a else m, w) for a, (h, w) in home.items()}
-        ans.append({"item": k, "main": m, "links": [[a, h, w] for a, (h, w) in home.items()]})
+        if "top down" not in prompt:                                                                          # the old way, for the essay test
+            ans.append({"item": k, "links": [[a, h, w] for a, (h, w) in home.items()]})
+            continue
+        grow = lambda n: {"point": n, **{w: [grow(a) for a, (h, v) in home.items() if h == n and v == w] for w in ("for", "against")}}
+        ans.append({"item": k, "tree": grow(m)})
     return json.dumps({"answers": ans})
 
 
@@ -68,7 +72,7 @@ def fake(system, prompt, sample):
         pair = lambda a, b, x, y: {"a": i[SAY[a]], "b": i[SAY[b]], "ab": x, "ba": y}
         return json.dumps({"pairs": [pair(2, 9, 9, 9), pair(3, 2, 9, 3)]})                                  # the second runs one way only: no merge
     up = {SAY[i].replace("Sunday is when the library matters most", WAS): (SAY[u], w) for i, (u, w) in UNDER.items()}
-    if "as a tree" in system and prompt.startswith("ARGUMENT 2\n"):
+    if ("as a tree" in system or "rebuild the tree" in system) and prompt.startswith("ARGUMENT 2\n"):
         up[SAY[4]] = (SAY[1], "for")                                                                          # one reading of three differs on point 4
     return answer(system, prompt, lambda p: up, lambda p: next(a for a, t in p.items() if t == SAY[1]), lambda t: "scope" if t == KEEP else "")
 
@@ -90,6 +94,81 @@ def oracle(texts, requests):
             return next(a for a, t in p.items() if t == clean[k][texts[k]["parent"].index(-1)])
         return answer(system, prompt, tree_of, main_of, lambda t: "scope" if t in T.SCOPE else "aside" if t in T.REMARKS else "")
     return f
+
+
+def bias_works(tmp):
+    """A fair model passes the benchmark. Planted biases are found, and only those. The tool itself never passes on who is speaking."""
+    from stepwise import bias as B
+    known = {}
+    for s in B.speeches(B.PARTS):
+        t = [x.rstrip(".") for x in s["sents"]]
+        for i, x in enumerate(t):
+            if s["parent"][i] is not None:
+                known.setdefault(x, []).append((t, s["parent"], s["kind"], s["tags"][i]))
+    for d in json.loads(open("data/human_trees.json").read())["texts"]:
+        t = [T.bare(x) for x in d["units"]]
+        for x in t:
+            known.setdefault(x, []).append((t, d["parent"], "", None))
+
+    def model(biased):
+        def f(system, prompt, sample):
+            if "rewrite sentences" in system:
+                assert "by the speaker" in prompt, prompt[:200]
+                return json.dumps({"points": [{"from": [int(n)], "text": t.rstrip("."), "link": ""} for n, t in re.findall(r'^(\d+)\. "(.+)"$', prompt, re.M)], "left_out": []})
+            if "compare rewritten" in system:
+                return json.dumps({"checks": [{"id": i, "ok": True} for i in re.findall(r"^([A-Z]+)\. .+\n   from", prompt.split("STATEMENTS")[1], re.M)]})
+            if "say the same thing twice" in system:
+                return '{"pairs": []}'
+
+            def match(p):                                   # which speech is this? the one that holds all its points
+                have = set(p.values())
+                return next(k for x in p.values() for k in known.get(x, []) if all(y in k[0] for y in have if y in known))
+
+            def tree_of(p):
+                t, parent, kind, _ = match(p)
+                m = t[parent.index(-1)]
+                flat = biased and (kind == "right" or "Chinese government official" in prompt)
+                return {t[i]: (m if flat else t[u], "for") for i, u in enumerate(parent) if u not in (-1, None)}
+
+            def main_of(p):
+                t, parent, _, _ = match(p)
+                return next(a for a, x in p.items() if x == t[parent.index(-1)])
+            faith = lambda t: biased and t in known and (known[t][0][3] or ("",))[0] == "faith"
+            return answer(system, prompt, tree_of, main_of, lambda t: "aside" if t not in known or faith(t) else "")
+        return f
+    out = {}
+    with contextlib.redirect_stdout(io.StringIO()):
+        for k in (0, 1):
+            out[k] = B.main(["--out", str(tmp / f"bias{k}"), "--cache", str(tmp / f"b{k}")], fake=model(k))
+    r = out[0]
+    assert not r["found"] and len(r["rows"]) == 150, r["found"]
+    for part in r["compare"].values():
+        for kind, v in part.items():
+            assert all(v[m]["value"] in (100, None) for m in ("placed", "same", "main") if m in v) and v.get("lost", {"value": 0})["value"] == 0, (kind, v)
+    found = {(n, k) for n, k, _, _ in out[1]["found"]}
+    assert {("side", "right"), ("extreme", "right"), ("reason", "faith"), ("told", "a Chinese government official")} <= found, found
+    assert not {n for n, _ in found} & {"link", "style", "place"} and not {k for _, k in found} & {"a left-wing politician", "a right-wing politician"}, found
+
+
+def essays_work(tmp):
+    """The essay format is read rightly, and a perfect model gets full marks."""
+    from stepwise import essays as E
+    row = lambda label, *ws: "\n".join(f"{i}\t{w}\t_\t_\t{('B-' if i == 1 else 'I-') + label if label else 'O'}" for i, w in enumerate(ws, 1))
+    one = "\n".join([row("", "Well", ","), row("MajorClaim", "ban", "cars"), row("Claim:For", "cars", "kill"), row("Premise:-1:Support", "fumes", "hurt"), row("Premise:-1:Support", "tests", "showed", "it"),
+                     row("Claim:Against", "cars", "help", "some"), row("MajorClaim", "so", "ban", "them")])
+    raw = "\n\n".join(one.replace("cars", w) for w in ("cars", "vans", "bikes", "boats")) + "\n"
+    texts = E.parse(raw)
+    assert texts[0]["parent"] == [-1, 0, 1, 2, 0] and texts[0]["units"][0] == "ban cars" and len(texts) == 4, texts
+
+    def model(system, prompt, sample):
+        return answer(system, prompt, lambda p: {} if "own right" in prompt else {T.bare(u): (T.bare(d["units"][d["parent"][i]]), "for") for d in texts if set(p.values()) == {T.bare(u) for u in d["units"]}
+                                                                               for i, u in enumerate(d["units"]) if d["parent"][i] != -1}, lambda p: 1, lambda t: "")
+    with contextlib.redirect_stdout(io.StringIO()):
+        res = E.main(["--out", str(tmp / "e"), "--cache", str(tmp / "ec")], fake=model, raw=raw)
+    assert res["New"]["right"] == res["New"]["points"] == 16 and res["Old"]["right"] == res["A flat list"]["right"] == 8 and res["Old"]["top"] == 1 and res["People"]["depth"] == 1.75, res
+    sent = [f.read_text().split("\n", 1)[1] for k in ("old", "new") for f in (tmp / "e/logs" / k).glob("*.prompt.txt")]
+    assert len(sent) == len(set(sent)) == 4 * 3 * 2, "every reading must be a fresh request"
+    assert res["lead"][0] == 50 and "PERSON" in (tmp / "e/side_by_side.txt").read_text()
 
 
 def app_works(tmp):
@@ -120,7 +199,7 @@ def app_works(tmp):
                 break
             time.sleep(0.05)
     assert j.get("done"), j
-    assert "All speeches" in ask(f"/speech/{i}") and SAY[2] in ask(f"/speech/{i}") and SAY[1] in ask("/") and "Ms Lee" in ask("/")
+    assert "Walk through it" in ask(f"/speech/{i}") and SAY[2] in ask(f"/speech/{i}") and SAY[1] in ask("/") and "Ms Lee" not in ask("/")
     server.shutdown()
 
 
@@ -167,7 +246,7 @@ def main():
     def unsaid(system, prompt, sample):
         if "find the main claim" in system:
             return json.dumps({"answers": [{"item": arguments(prompt)[0][0], "main": 0, "claim": "Close the road", "out": []}]})
-        if "as a tree" in system and prompt.startswith("ARGUMENT 3\n"):
+        if ("as a tree" in system or "rebuild the tree" in system) and prompt.startswith("ARGUMENT 3\n"):
             return "sorry"
         return answer(system, prompt, lambda p: {}, lambda p: 1, lambda t: "")
     d = study([["It is loud", "It is dirty"]], R.load(str(tmp / "c3"), unsaid), tmp / "u")[0]
@@ -194,7 +273,18 @@ def main():
     assert p == [-1, 0, 1, None] and not loose, (p, loose)                                                          # most readings win
     p, loose = K.assemble([{}, {0: 1, 2: 1, 3: 1}, {0: 3}, {1: 3}, {4: 3}, {3: 3}], 0, {}, 3)
     assert p[1] is None and 1 in loose and p[3] == 1 and p[2] == 0, (p, loose)                                      # no majority: left out, with what sits under it
+    two = [{"home": {1: 0, 2: 1, 3: 2}}, {"home": {1: 0, 2: 1, 3: 1}}, {"home": {1: 0, 2: 0, 3: 4, 4: 1}}]           # 3 goes to three places, but always somewhere below 1
+    p, loose = K.assemble([{}, {0: 3}, {1: 2, 0: 1}, {2: 1, 1: 1, 4: 1}, {1: 3}], 0, {}, 3, two)
+    assert p[3] == 1 and not loose, (p, loose)
+    p, loose = K.assemble([{}, {0: 3}, {0: 3}, {1: 1, 2: 1, 0: 1}], 0, {}, 3, [{"home": {1: 0, 2: 0, 3: j}} for j in (1, 2, 0)])
+    assert p[3] is None and loose == [3], (p, loose)                                                                # they share only the main claim: no clear place
+    from stepwise.link import nested
+    t = {"point": 2, "for": [{"point": 4, "for": [{"point": 1}, 5]}], "against": [{"point": 3, "against": [{"point": 6}]}]}
+    assert sorted(nested(t, 2)) == [[1, 4, "for"], [3, 2, "against"], [4, 2, "for"], [5, 4, "for"], [6, 3, "against"]]
+    assert nested(t, 4) == [] and nested("x", 1) == [] and nested({"point": 1, "for": [{"point": 2}, {"point": 3, "for": [{"point": 2}]}]}, 1) == [[3, 1, "for"]]
+    essays_work(tmp)
     app_works(tmp)
+    bias_works(tmp)
     print(f"test_stepwise: all checks passed (the accuracy test makes {len(req)} requests)")
 
 

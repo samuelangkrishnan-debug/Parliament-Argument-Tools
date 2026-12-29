@@ -82,16 +82,17 @@ def check_restate(raw, part: dict) -> list[str]:
     return out + ([f"sentences {', '.join(lost)} are not used and not left out"] if lost else [])
 
 
-def restate(text: dict, who: str, agents: dict, log: Path) -> tuple[list[dict], list[dict], list[str]]:
+def restate(text: dict, agents: dict, log: Path) -> tuple[list[dict], list[dict], list[str]]:
+    """The AI is never told who is speaking, here or in any other step."""
     ns, chunks = list(text), []
     for i in range(0, len(ns), CHUNK):
         chunks.append((ns[max(0, i - 3):i], ns[i:i + CHUNK]))
 
     def ask(job, note="", tag=""):
         k, (prev, part) = job
-        before = f'Just before this, {who} said (context only, do not rewrite): "{" ".join(text[n] for n in prev)}"\n' if prev else ""
+        before = f'Just before this, the speaker said (context only, do not rewrite): "{" ".join(text[n] for n in prev)}"\n' if prev else ""
         mine = {n: text[n] for n in part}
-        raw, bad, _ = agents["restate"].ask(log, f"2_restate_{k}{tag}", lambda r: check_restate(r, mine), speaker=who, before=before,
+        raw, bad, _ = agents["restate"].ask(log, f"2_restate_{k}{tag}", lambda r: check_restate(r, mine), speaker="the speaker", before=before,
                                             sentences="\n".join(f'{n}. "{t}"' for n, t in mine.items()) + note)
         ps = [{"from": sorted(n for n in p["from"] if n in mine), "text": p["text"].strip().rstrip("."), "link": str(p.get("link") or ""),
                "rejected": bool(p.get("rejected"))} for p in rows(raw, "points")
@@ -195,7 +196,7 @@ def make(name: str, passage: str, out: Path, agents: dict, main_id: str = "", sh
     if not text:
         raise ValueError("there is no speech here")
     say("putting each point into clear words")
-    points, left, bad = restate(text, who or "the speaker", agents, log)
+    points, left, bad = restate(text, agents, log)
     if not points:
         raise ValueError("no points came back")
     notes += [f"rewording: {b}" for b in bad]
@@ -220,7 +221,7 @@ def make(name: str, passage: str, out: Path, agents: dict, main_id: str = "", sh
         notes.append("the speaker never states a main claim, so the AI worded one: check it first")
     n, root = len(points), d["main"]
     votes, how = count(got, n)
-    parent, loose = assemble(votes, root, d["out"], len(got))
+    parent, loose = assemble(votes, root, d["out"], len(got), got)
     against = [p not in (None, -1) and how[i][(p, "against")] > how[i][(p, "for")] for i, p in enumerate(parent)]
     kind = {**d["out"], **{i: "unplaced" for i in loose}}
     also = [[j for j, _ in v.most_common() if j != parent[i]] if i not in d["out"] else [] for i, v in enumerate(votes)]

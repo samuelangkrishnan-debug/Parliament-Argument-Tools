@@ -3,7 +3,8 @@
   overview  what is the main claim, and which points are not part of the argument?   3 readings
   whole     with the whole argument in view, what does each point go under?          3 readings
 
-The AI answers both with numbers only. Reading more than once and combining follows MIDGARD (ACL 2024). Code builds the tree (tree.py).
+The AI answers both with numbers only. Reading more than once and combining follows MIDGARD (ACL 2024). Code combines the trees (tree.py).
+data/whole_topdown.md asks for a nested tree instead, built from the main claim down. It is not used: it has not been scored.
 """
 from __future__ import annotations
 
@@ -70,11 +71,30 @@ def links_of(rows_, n: int, skip: int | None) -> dict:
     return out
 
 
+def nested(tree, main: int) -> list:
+    """{"point": 2, "for": [{"point": 4, ...}], "against": [...]} -> [[point, home, "for"/"against"], ...]. A point named twice is dropped: it has no one place."""
+    out, seen, todo = [], Counter(), [(tree, None, "for")]
+    while todo:
+        x, home, how = todo.pop(0)
+        x = {"point": x} if whole_number(x) else x
+        if not isinstance(x, dict) or not whole_number(x.get("point")):
+            continue
+        seen[x["point"]] += 1
+        if seen[x["point"]] > 1:
+            continue
+        if home is not None:
+            out.append([x["point"], home, how])
+        elif x["point"] != main:
+            return []                                        # it must start from the main claim it was given
+        todo += [(c, x["point"], k) for k in ("for", "against") for c in (x.get(k) if isinstance(x.get(k), list) else [])]
+    return [x for x in out if seen[x[0]] == 1]
+
+
 def whole(jobs: list[dict], agent, log: Path, tag: str, base: int) -> list[dict | None]:
     """jobs: {"texts", "main"}. A reading that still misses a few points after being sent back once is used for the points it did place."""
     def links(k, a):
         j = jobs[k - base]
-        return {i: v for i, v in links_of(a.get("links"), len(j["texts"]), j["main"]).items() if v[0] is not None}
+        return {i: v for i, v in links_of(nested(a["tree"], j["main"] + 1) if "tree" in a else a.get("links"), len(j["texts"]), j["main"]).items() if v[0] is not None}
 
     def full(k, a):
         got = links(k, a)
@@ -84,13 +104,13 @@ def whole(jobs: list[dict], agent, log: Path, tag: str, base: int) -> list[dict 
         got = links(k, a)
         return got if len(got) * 10 >= 9 * (len(jobs[k - base]["texts"]) - 1) else None
     got = put(agent, log, tag, {k: listing(k, j["texts"], j["main"]) for k, j in enumerate(jobs, base)}, full,
-              "every point except the main claim needs exactly one home", most)
+              "start from its main claim and use every point exactly once", most)
     return [{"home": {i: h for i, (h, _) in got[k].items()}, "as": {i: w for i, (_, w) in got[k].items()}} if k in got else None for k in range(base, base + len(jobs))]
 
 
 # ------------------------------------------------------------------ several readings of many arguments
 
-def spread(jobs: list[dict | None], times: int, ask, tag: str, workers=4) -> list[list]:
+def spread(jobs: list[dict | None], times: int, ask, tag: str, workers=4, size=SIZE) -> list[list]:
     """ask(jobs, tag, base) for each reading. Arguments are mixed into different requests each time. -> [reading, ...] per argument. None = skip."""
     many = len(jobs)
     got, work = [[] for _ in range(many)], []
@@ -98,11 +118,11 @@ def spread(jobs: list[dict | None], times: int, ask, tag: str, workers=4) -> lis
         order = [k for k in range(many) if jobs[k] is not None]
         if many > 1:
             random.Random(s + 1).shuffle(order)
-        work += [(s, b // SIZE + 1, order[b:b + SIZE]) for b in range(0, len(order), SIZE)]
+        work += [(s, b // size + 1, order[b:b + size]) for b in range(0, len(order), size)]
 
     def go(w):
         s, b, part = w
-        return s, part, ask([jobs[k] for k in part], f"{tag}_{s + 1}" + (f"_{b}" if many > 1 else ""), s + 1 if many == 1 else 1)
+        return s, part, ask([jobs[k] for k in part], f"{tag}_{s + 1}" + (f"_{b}" if many > 1 else ""), s + 1 if many == 1 or size == 1 else 1)      # a new number each time, or a repeat would come from the saved answer
     with ThreadPoolExecutor(workers) as pool:
         for s, part, ans in pool.map(go, work):
             for k, r in zip(part, ans):
@@ -149,3 +169,4 @@ def count(readings: list[dict], n: int) -> tuple[list[Counter], list[Counter]]:
             votes[i][j] += 1
             how[i][(j, r["as"].get(i, "for"))] += 1
     return votes, how
+

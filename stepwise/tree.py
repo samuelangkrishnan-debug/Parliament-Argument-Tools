@@ -66,10 +66,11 @@ def best_tree(n: int, root: int, score) -> list[int]:
     return parent
 
 
-def assemble(votes: list[dict], root: int, out: dict, runs: int) -> tuple[list, list[int]]:
+def assemble(votes: list[dict], root: int, out: dict, runs: int, readings: list[dict] | None = None) -> tuple[list, list[int]]:
     """Several readings of the same argument -> one tree. votes[i] = {home: count}; out = points already set aside; runs = how many readings.
 
-    A point goes where most readings put it. If no place has more than half, it is left unplaced, and whatever sits under it stays with it.
+    A point goes where most readings put it. If no place has more than half, it goes under the narrowest claim that most readings put it
+    somewhere below (needs the readings themselves). If they share only the main claim, it is left unplaced, with whatever sits under it.
     Returns (parents: -1 for the main claim, None for a point outside the tree; the unplaced points).
     """
     n = len(votes)
@@ -81,7 +82,23 @@ def assemble(votes: list[dict], root: int, out: dict, runs: int) -> tuple[list, 
     parent, loose = [None] * n, []
     for c, i in enumerate(keep):
         parent[i] = -1 if i == root else keep[small[c]]
-        if i != root and votes[i].get(parent[i], 0) * 2 <= runs:
+    weak = [i for i in keep if i != root and votes[i].get(parent[i], 0) * 2 <= runs]
+    above = [{i: _above(r["home"], i) for i in weak} for r in readings or []]
+    for i in weak:
+        j = parent[i]
+        while j != root and sum(j in a[i] for a in above) * 2 <= runs:
+            j = parent[j] if parent[j] is not None else root
+        parent[i] = j
+        if j == root:
             parent[i] = None
             loose.append(i)
     return parent, loose
+
+
+def _above(home: dict, i: int) -> set:
+    """Every point that i sits somewhere below in one reading."""
+    seen = set()
+    while i in home and home[i] not in seen:
+        i = home[i]
+        seen.add(i)
+    return seen
