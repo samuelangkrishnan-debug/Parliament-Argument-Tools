@@ -161,12 +161,12 @@ def essays_work(tmp):
     assert texts[0]["parent"] == [-1, 0, 1, 2, 0] and texts[0]["units"][0] == "ban cars" and len(texts) == 4, texts
 
     def model(system, prompt, sample):
-        return answer(system, prompt, lambda p: {} if "own right" in prompt else {T.bare(u): (T.bare(d["units"][d["parent"][i]]), "for") for d in texts if set(p.values()) == {T.bare(u) for u in d["units"]}
+        return answer(system, prompt, lambda p: {} if "THE FULL TEXT" not in prompt else {T.bare(u): (T.bare(d["units"][d["parent"][i]]), "for") for d in texts if set(p.values()) == {T.bare(u) for u in d["units"]}
                                                                                for i, u in enumerate(d["units"]) if d["parent"][i] != -1}, lambda p: 1, lambda t: "")
     with contextlib.redirect_stdout(io.StringIO()):
-        res = E.main(["--out", str(tmp / "e"), "--cache", str(tmp / "ec")], fake=model, raw=raw)
-    assert res["New"]["right"] == res["New"]["points"] == 16 and res["Old"]["right"] == res["A flat list"]["right"] == 8 and res["Old"]["top"] == 1 and res["People"]["depth"] == 1.75, res
-    sent = [f.read_text().split("\n", 1)[1] for k in ("old", "new") for f in (tmp / "e/logs" / k).glob("*.prompt.txt")]
+        res = E.main(["--readings", "3", "--out", str(tmp / "e"), "--cache", str(tmp / "ec")], fake=model, raw=raw)
+    assert res["With the full text"]["right"] == res["With the full text"]["points"] == 16 and res["Points alone (now)"]["right"] == res["A flat list"]["right"] == 8 and res["Points alone (now)"]["top"] == 1 and res["People"]["depth"] == 1.75, res
+    sent = [f.read_text().split("\n", 1)[1] for k in ("old", "text") for f in (tmp / "e/logs" / k).glob("*.prompt.txt")]
     assert len(sent) == len(set(sent)) == 4 * 3 * 2, "every reading must be a fresh request"
     assert res["lead"][0] == 50 and "PERSON" in (tmp / "e/side_by_side.txt").read_text()
 

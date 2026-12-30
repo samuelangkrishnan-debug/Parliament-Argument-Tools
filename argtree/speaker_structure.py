@@ -9,6 +9,7 @@ The result has the same shape as core.stage2's, plus 'links' (how each box hangs
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from cqpipe.structuring import _with_retry, same_name
@@ -159,6 +160,7 @@ def build(raw: dict, units: list[dict], speaker: str) -> tuple[dict, list[str]]:
         texts = [by[n]["text"].replace("\n", " ").strip() for n in ns]
         if link.get(ns[0], (0, 0, None, 0))[2] or by[ns[0]].get("opener") or by[ns[0]].get("starts_with"):
             texts[0] = strip_opener(texts[0])
+        texts[0] = re.sub(r"^\s*CMV\s*:\s*", "", texts[0], flags=re.I)   # Reddit's "Change My View" title tag
         points[pid(root)] = {"ns": ns, "unstated": False, "gist": " ".join(texts)}
     if not cn and implied:
         points["P0"] = {"ns": [], "unstated": True, "gist": implied}

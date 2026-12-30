@@ -42,7 +42,8 @@ OPEN_ADD = re.compile(r"^(also|and also|plus|moreover|furthermore|in addition|an
 OPEN_REASON = re.compile(r"^(because|since|given that)\b\s+", re.I)       # an opening "As ..." is usually "while"
 META = re.compile(r"^\W*(i'?d like|i would like|let me|i want to|i'?ll|i will|we'?ll|let's|i'?m going to)\b", re.I)
 ABBREV = {"mr", "mrs", "ms", "dr", "st", "jr", "sr", "vs", "v", "no", "e.g", "i.e", "u.s", "u.k", "etc", "inc", "co", "gen", "sen", "rep", "gov", "prof"}
-ENUM = re.compile(r"^(first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth(?:ly)?|finally|lastly|last)\b", re.I)
+ENUM = re.compile(r"^(?:(?:and|but|now|in any event)[,\s]+)*(?:and\s+)?(first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth(?:ly)?|finally|lastly)\b"
+                  r"[,\s]*(?:and\s+)?", re.I)
 ATTRIBUTED = re.compile(r"^(some (?:people )?(?:say|argue|claim|think)|people (?:say|argue|claim)|critics|opponents|they say|you might say|it is said)\b", re.I)
 
 
@@ -107,6 +108,10 @@ def _clause_splits(sentence: str) -> list[tuple[int, str, str]]:
                     if kind == "result" and META.match(sentence[k + len(word):]):
                         continue
                     cuts.append((k, k + len(word), word, kind))
+    for m in re.finditer(r":\s+(?=(?:first(?:ly)?)\b)", sentence, re.I):   # "... for three reasons: First, X"
+        k = m.end()
+        if len(sentence[:k].split()) >= 3 and len(sentence[k:].split()) >= 4:
+            cuts.append((k, k, "first", "list"))
     cuts.sort(key=lambda c: (c[0], -(c[1] - c[0])))
     keep, end = [], -10
     for k, e, word, kind in cuts:                         # one cut per connective: "and so" is one, not "and" + "so"
@@ -224,7 +229,8 @@ def enumerations(passage: str) -> list[list[tuple[int, int]]]:
     body = own.find(":") + 1 if name_of(own) else 0
     lists, cur = [], []
     for s, e in _sentences(own[body:], body):
-        m = re.search(r"(?:^|:\s+)(first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth(?:ly)?|finally|lastly)\b", passage[s:e], re.I)
+        m = re.search(r"(?:^|:\s+)(?:(?:and|but|now|in any event)[,\s]+)*(?:and\s+)?"
+                      r"(first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth(?:ly)?|finally|lastly)\b", passage[s:e], re.I)
         if not m:
             continue
         w, at = m.group(1).lower(), s + m.start(1)      # "... for three reasons: First, ..." starts the list mid-sentence
@@ -241,14 +247,17 @@ def enumerations(passage: str) -> list[list[tuple[int, int]]]:
 
 def strip_opener(text: str) -> str:
     """A box shows the words after the connective (the connective sits on the link)."""
-    for rx in (OPEN_RESULT, OPEN_CONTRAST, OPEN_EXAMPLE, OPEN_REASON, OPEN_ADD, ENUM):
+    for rx in (ENUM, OPEN_RESULT, OPEN_CONTRAST, OPEN_EXAMPLE, OPEN_REASON, OPEN_ADD):
         m = rx.match(text)
         if m and len(text[m.end():].split()) >= 2:
             text = text[m.end():]
+            if rx in (ENUM, OPEN_ADD):                    # "Second, and independently, X" -> "Independently, X"
+                text = re.sub(r"^[,\s]*and\s+", "", text)
             break
     for word in sorted(set(REASON) | set(RESULT), key=len, reverse=True):
         m = re.match(r"^" + re.escape(word).replace("\\'", "['’]") + r"\b[,\s]*", text, re.I)
         if m and len(text[m.end():].split()) >= 2:
             text = text[m.end():]
             break
+    text = re.sub(r"^[\s,;:—-]+(?:and\s+)?", "", text) if re.match(r"^[\s,;:—-]", text) else text
     return text[:1].upper() + text[1:]

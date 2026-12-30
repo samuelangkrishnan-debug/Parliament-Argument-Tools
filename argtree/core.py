@@ -510,12 +510,14 @@ def build_map(item: dict, pdir: Path, agents: dict, walton: bool = True, ai: boo
     structure="free": the AI groups the points (stage 2). structure="walton": the argument type's premises
     are the groups, and the AI only files each point under one (walton_structure.py)."""
     from . import walton as W, suggest_ai as AI, walton_structure as WS, speaker_structure as SS, guided as G
-    from . import synth as SY, frame as FR
+    from . import synth as SY, frame as FR, checked as CK
     pdir.mkdir(parents=True, exist_ok=True)
     passage = item["intervention"]
     speaker = name_of(split_passage(passage)[0])
-    if structure in ("speaker", "code", "synth", "frame"):   # the speaker's connectives give the links
-        if structure != "code":                      # the AI maps, bound by them (guided.py)
+    if structure in ("speaker", "code", "synth", "frame", "checked"):   # the speaker's connectives give the links
+        if structure == "checked":                   # code lays out what the speaker marked; the AI only chooses (checked.py)
+            speaker, statements, st = CK.stages12(passage, pdir, agents, retries)
+        elif structure != "code":                      # the AI maps, bound by them (guided.py)
             speaker, statements, st = G.stages12(passage, pdir, agents, retries)
             if structure == "synth":                 # then the AI writes main premises over the boxes
                 st = SY.synthesize(st, passage, speaker, pdir, agents, retries)
@@ -536,7 +538,7 @@ def build_map(item: dict, pdir: Path, agents: dict, walton: bool = True, ai: boo
             W.add_leads(m)
     else:
         s1 = stage1(passage, pdir, agents, retries)
-    if structure in ("speaker", "code", "synth", "frame"):
+    if structure in ("speaker", "code", "synth", "frame", "checked"):
         pass
     elif structure == "walton":
         st = WS.stage2w(passage, speaker, s1["points"], pdir, agents, retries)

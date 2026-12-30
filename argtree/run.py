@@ -50,8 +50,9 @@ def main(argv=None, fake=None):
     ap.add_argument("--id", help="name for the output folder (with --text)")
     ap.add_argument("--walton", action="store_true", help="add argument-type (Walton scheme) suggestions")
     ap.add_argument("--ai", action="store_true", help="add AI suggestions (one Gemini Pro request per passage)")
-    ap.add_argument("--structure", choices=["synth", "frame", "speaker", "code", "free", "walton"], default="speaker",
-                    help="synth: the map below, then AI-inferred main premises over it; frame: the map, then the "
+    ap.add_argument("--structure", choices=["checked", "synth", "frame", "speaker", "code", "free", "walton"], default="speaker",
+                    help="checked: code lays out what the speaker marked, the AI only chooses where the rest hangs, in three "
+                         "shuffled readings, and a second model checks its links; synth: the map below, then AI-inferred main premises over it; frame: the map, then the "
                          "argument types' premises over it; speaker: the AI maps the speech, bound by the speaker's own connectives (default); code: code "
                          "splits and the AI places only the rest; free: the AI groups the points; walton: the argument "
                          "type's premises are the groups")

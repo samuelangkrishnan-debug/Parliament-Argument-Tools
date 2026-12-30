@@ -1,0 +1,33 @@
+import sys
+exec(open('/home/claude/study/ui1.py').read().split("with P() as p:")[0])
+with P() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    c=b.new_context(viewport={'width':1200,'height':860},permissions=['clipboard-read','clipboard-write']);g=c.new_page();errs=[];g.on('pageerror',lambda e:errs.append(str(e)))
+    shot=lambda n,pg=None:(pg or g).screenshot(path=f'/tmp/h{n}.png',full_page=True)
+    B=lambda t,pg=None:(pg or g).get_by_role('button',name=t,exact=True).click()
+    where=lambda:g.inner_text('.where')+' | '+g.inner_text('h1')+' | '+(g.inner_text('.claim .t') if g.locator('.claim .t').count() else '')
+    g.goto('file:///tmp/hard.html');shot('glance')
+    g.get_by_role('button',name='Start').click();print(where());B('It follows')
+    g.locator('[data-i=G] [data-v=no]').click();print(g.inner_text('.then'))
+    B('Next step');print(where());shot('obj');B("It doesn't");B('Next step')
+    g.wait_for_timeout(50)
+    print(where());shot('noreply');B('A little');B('Next step')
+    print(where());B('Only if…');g.keyboard.type('If the money is really spent on the bridge.')
+    B('Next step');print(where());B("It doesn't follow");shot('last')
+    print('buttons',[x.inner_text() for x in g.locator('.turn button').all()]);B("See what's left standing");shot('end')
+    print(g.inner_text('.page')[:1500]);B('Copy as text');print('COPY\n'+g.evaluate('navigator.clipboard.readText()'))
+    g.get_by_role('button',name='Go deeper').click();print(where());B('It follows');g.locator('.then [data-v=yes]').click();B('Next step');print(where());B('Next step') if g.get_by_role('button',name='Next step',exact=True).count() else None
+    for _ in range(4):
+        x=g.locator('.turn button').last;print('  ',where(),'->',x.inner_text())
+        if 'standing' in x.inner_text():break
+        x.click()
+    g.go_back();print('browser back:',where())
+    g.click('text=Whole argument');g.locator('.map.big button.n',has_text='Bridges are beautiful').count();g.click('summary:has-text("Left out")');g.locator('button.n',has_text='Bridges are beautiful').click();shot('tree')
+    g.locator('.panel select').first.select_option('M');print('put back',g.evaluate("up('O')"),g.evaluate("R('M').length"))
+    g.locator('button.n',has_text='The council counted').click();print(g.inner_text('.panel')[:300]);g.locator('.panel .link').click();print('moved',g.evaluate("up('C')"),'A asked again:',g.evaluate("A('A').follows"),g.evaluate("A('A').gap"));shot('moved')
+    g.reload();print('kept',g.evaluate("up('C')"),g.evaluate("state('G')"),g.evaluate("A('A').gap"))
+    g.goto('file:///tmp/hard.html#/end');B('Show who said this');print(g.locator('section.block').last.inner_text());B('Start over');B('Press again to erase your answers and moves');print('wiped',g.evaluate("Object.keys(S.ans).length"),g.evaluate("up('C')"))
+    g.click('text=Try three practice steps first');shot('p0');B('It follows');shot('p1');print(g.inner_text('.tell'));B('Next');B('It follows');print(g.inner_text('.tell'));B('Next');B("It doesn't follow");print(g.inner_text('.tell'));B('Start with the speech');print(where())
+    m=b.new_context(viewport={'width':390,'height':844},color_scheme='dark').new_page();m.on('pageerror',lambda e:errs.append('phone '+str(e)));m.goto('file:///tmp/hwout/homework/tree.html#/steps');B('Only if…',m);shot('phone',m);print('phone width',m.evaluate('document.documentElement.scrollWidth'))
+    m.goto('file:///tmp/hard.html#/end');m.goto('file:///tmp/hard.html#/all/J');shot('phonetree',m);print(m.evaluate('document.documentElement.scrollWidth'))
+    print('errors',errs);b.close()

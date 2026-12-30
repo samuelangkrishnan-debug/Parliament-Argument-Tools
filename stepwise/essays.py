@@ -1,6 +1,7 @@
 """Does the tree nest the way a person's does?  36 whole student essays whose argument trees were drawn by people.
 
-  python3 -m stepwise.essays            the tool's way of placing points and the top-down way, on the same essays: 216 small requests
+  python3 -m stepwise.essays            the tool's way of placing points, and the same with the full text in view: 18 essays, once each way
+  python3 -m stepwise.essays --first 36 --readings 3      everything, as the tool runs it: 216 requests
 
 The 45 short texts in stepwise.test average five points, and people put 61% of those straight under the main claim, so a flat list scores well there.
 These essays average 13 points and people put 28% straight under it. The main claim is given, so this measures nesting alone.
@@ -34,19 +35,22 @@ def parse(raw: str) -> list[dict]:
     """One word a line. The first statement of the main claim is the top; later repeats of it are dropped."""
     out = []
     for n, block in enumerate(raw.split("\n\n"), 1):
-        parts = []
+        parts, text = [], []
         for w, label in ((x[1], x[4]) for x in (l.split("\t") for l in block.split("\n") if l.strip())):
             if label.startswith("B-"):
+                text.append(len(parts))
                 parts.append(([w], label[2:].split(":")))
             elif label.startswith("I-"):
                 parts[-1][0].append(w)
+            text.append(w)
         top = next((i for i, (_, l) in enumerate(parts) if l[0] == "MajorClaim"), None)
         if top is None:
             continue
         keep = [i for i, (_, l) in enumerate(parts) if l[0] != "MajorClaim" or i == top]
         home = {i: -1 if i == top else top if l[0] == "Claim" else i + int(l[1]) for i, (_, l) in enumerate(parts) if i in keep}
         if all(h == -1 or h in keep for h in home.values()):
-            out.append({"id": f"essay {n}", "units": [" ".join(parts[i][0]).replace(" ,", ",").replace(" '", "'") for i in keep],
+            out.append({"id": f"essay {n}", "speech": " ".join(x if isinstance(x, str) else f"[{keep.index(x) + 1}]" for x in text if isinstance(x, str) or x in keep),
+                        "units": [" ".join(parts[i][0]).replace(" ,", ",").replace(" '", "'") for i in keep],
                         "parent": [-1 if home[i] == -1 else keep.index(home[i]) for i in keep]})
     return out
 
@@ -69,8 +73,8 @@ def in_line(texts, trees) -> float:
     return 200 * hit / max(1, ours + theirs)
 
 
-def place(texts: list[dict], agent, log: Path) -> list[list]:
-    jobs = [{"texts": [bare(t) for t in d["units"]], "main": d["parent"].index(-1)} for d in texts]
+def place(texts: list[dict], agent, log: Path, full=False, times=READINGS) -> list[list]:
+    jobs = [{"texts": [bare(t) for t in d["units"]], "main": d["parent"].index(-1), "speech": d["speech"] if full else ""} for d in texts]
     out, done, lock, why = [], [0, 0], threading.Lock(), []
 
     def ask(js, tag, base):
@@ -88,9 +92,9 @@ def place(texts: list[dict], agent, log: Path) -> list[list]:
             if done[1] == done[0] == 8:                      # nothing is getting through: say so, and do not score it
                 raise QuotaExhausted(f"the first 8 readings all failed ({why[-1] if why else 'no usable answer'})")
             if done[0] % 12 == 0:
-                print(f"    {done[0]} of {len(jobs) * READINGS // EACH} readings", flush=True)
+                print(f"    {done[0]} of {len(jobs) * times // EACH} readings", flush=True)
         return got
-    for j, reads in zip(jobs, spread(jobs, READINGS, ask, "whole", workers=8, size=EACH)):
+    for j, reads in zip(jobs, spread(jobs, times, ask, "whole", workers=8, size=EACH)):
         got = [r for r in reads if r]
         out.append(assemble(count(got, len(j["texts"]))[0], j["main"], {}, len(got), got)[0] if got else [-1 if i == j["main"] else None for i in range(len(j["texts"]))])
     return out
@@ -109,7 +113,8 @@ def sure(texts, a, b, times=4000) -> tuple[float, float]:
 
 def main(argv=None, fake=None, raw=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--first", type=int, default=0, help="only the first N essays")
+    ap.add_argument("--first", type=int, default=18, help="only the first N essays")
+    ap.add_argument("--readings", type=int, default=1, help="readings of each essay; the tool uses 3")
     ap.add_argument("--out", default="runs/stepwise_essays")
     ap.add_argument("--cache", default=".cache")
     a = ap.parse_args(argv)
@@ -121,35 +126,35 @@ def main(argv=None, fake=None, raw=None):
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(r.content.decode("utf-8"))
         raw = f.read_text()
-    texts, out, trees = parse(raw)[:a.first or None], Path(a.out), {}
+    texts, out, trees = parse(raw)[:a.first], Path(a.out), {}
     agent = lambda prompt: Agent({"provider": "gemini", "model": STRONG, "thinking": THINK["whole"], "prompt": str(prompt)}, a.cache, fake)
-    agents = {"old": agent(HERE / "prompts" / "whole.md"), "new": agent(Path("data/whole_topdown.md").resolve())}
-    print(f"{len(texts)} essays, {sum(len(d['units']) - 1 for d in texts)} points to place. This can take 20 minutes or more; keep the laptop open. Finished answers are saved.\n", flush=True)
+    agents = {"old": agent(HERE / "prompts" / "whole.md"), "new": agent(Path("data/whole_speech.md").resolve())}
+    print(f"{len(texts)} essays, {sum(len(d['units']) - 1 for d in texts)} points to place. Keep the laptop open. Finished answers are saved.\n", flush=True)
     try:
-        for k, name in (("old", "the old way"), ("new", "the new way")):
+        for k, name in (("old", "from the points alone, as the tool does now"), ("new", "with the full text in view")):
             print(f"  placing points {name}", flush=True)
-            trees[k] = place(texts, agents[k], out / "logs" / k)
+            trees[k] = place(texts, agents[k], out / "logs" / ("text" if k == "new" else k), k == "new", a.readings)
     except QuotaExhausted as e:
         raise SystemExit(f"Stopped: {e}. Finished requests are saved, so the same command carries on from here.")
     people, res = [d["parent"] for d in texts], {}
     flat = [[-1 if p == -1 else d["parent"].index(-1) for p in d["parent"]] for d in texts]
     print(f'\n  {"":<28}{"placed as":>11}{"of the deeper":>15}{"right":>8}{"straight under":>16}{"average":>9}{"longest":>9}\n  {"":<28}{"people did":>11}{"points":>15}{"branch":>8}{"main claim":>16}{"depth":>9}{"list":>9}')
-    for name, t in (("People", people), ("A flat list", flat), ("Old", trees["old"]), ("New", trees["new"])):
+    for name, t in (("People", people), ("A flat list", flat), ("Points alone (now)", trees["old"]), ("With the full text", trees["new"])):
         m, s = mark(texts, t), shape(t)
         res[name] = {**m, **s, "branch": in_line(texts, t)}
         print(f'  {name:<28}{100 * m["right"] / m["points"]:>10.0f}%{100 * m["deep_right"] / max(1, m["deep"]):>14.0f}%{res[name]["branch"]:>8.0f}{100 * s["top"]:>15.0f}%{s["depth"]:>9.1f}{s["widest"]:>9.1f}')
     print('\n  "Right branch" is out of 100: does a point sit below the same claims as in the person\'s tree, even if a level out?')
     lo, hi = sure(texts, trees["old"], trees["new"])
     res["lead"] = [lo, hi]
-    print(f'\n  New minus old, 95% range: {lo:+.0f} to {hi:+.0f} points\n  Mistakes, old: {", ".join(f"{k} {v}" for k, v in res["Old"]["wrong"].items()) or "none"}'
-          f'\n  Mistakes, new: {", ".join(f"{k} {v}" for k, v in res["New"]["wrong"].items()) or "none"}\n')
+    print(f'\n  Full text minus points alone, 95% range: {lo:+.0f} to {hi:+.0f} points\n  Mistakes, points alone: {", ".join(f"{k} {v}" for k, v in res["Points alone (now)"]["wrong"].items()) or "none"}'
+          f'\n  Mistakes, full text: {", ".join(f"{k} {v}" for k, v in res["With the full text"]["wrong"].items()) or "none"}\n')
 
     def draw(d, t):
         def line(i, n):
             return ["    " * n + "- " + d["units"][i]] + [x for c, p in enumerate(t) if p == i for x in line(c, n + 1)]
-        return "\n".join(line(t.index(-1), 0) + [f"(no place) {d['units'][i]}" for i, p in enumerate(t) if p is None])
+        return "\n".join(line(t.index(-1), 0) + [x for i, p in enumerate(t) if p is None for x in ["(no clear place)"] + line(i, 1)])
     out.mkdir(parents=True, exist_ok=True)
-    (out / "side_by_side.txt").write_text("\n\n".join(f"{d['id']}\n\nPERSON\n{draw(d, d['parent'])}\n\nOLD\n{draw(d, trees['old'][k])}\n\nNEW\n{draw(d, trees['new'][k])}\n" for k, d in enumerate(texts)))
+    (out / "side_by_side.txt").write_text("\n\n".join(f"{d['id']}\n\nPERSON\n{draw(d, d['parent'])}\n\nPOINTS ALONE\n{draw(d, trees['old'][k])}\n\nWITH THE FULL TEXT\n{draw(d, trees['new'][k])}\n" for k, d in enumerate(texts)))
     (out / "results.json").write_text(json.dumps({"scores": res, "trees": trees, "texts": [d["id"] for d in texts]}, indent=1))
     print(f"{spent(agents)}. The trees side by side: {out}/side_by_side.txt")
     return res

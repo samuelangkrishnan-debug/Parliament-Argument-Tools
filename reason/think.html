@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Think it through</title><style>/*STYLE*/
+#start{max-width:660px;margin:36px auto;padding:0 22px}
+#work{display:grid;grid-template-columns:330px 1fr;height:calc(100vh - 56px)}
+#speech{border-right:1px solid var(--hair);overflow:auto;padding:20px 22px 40px;font:17px/1.6 var(--serif)}#speech h2{font:640 15px var(--sans);margin:0 0 10px}
+#speech span{border-radius:3px}#speech.can span{cursor:pointer}#speech.can span:hover{background:var(--wash)}#speech .on{background:#e3d5f2}#speech .left{border-bottom:2px dotted var(--mid)}
+#right{display:flex;flex-direction:column;min-width:0;min-height:0}#tree{flex:1;overflow:auto;padding:28px 30px;display:flex}#tree>.node{margin:auto 0}
+#dock{border-top:1px solid var(--hair);background:var(--wash);padding:18px 30px 22px;max-height:56vh;overflow:auto}#dock>div{max-width:760px}
+#dock .q{font-size:20px;line-height:1.35;font-weight:640;margin:0 0 12px;text-wrap:pretty}#dock .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}#dock ul{margin:8px 0 0;padding-left:20px}#dock li{margin:5px 0}
+#dock .sup{margin:0 0 10px;padding:0;list-style:none}#dock .sup li{margin:2px 0;padding-left:18px;position:relative}#dock .sup li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--line)}
+.node{display:flex;align-items:center}.kids{display:flex;flex-direction:column;margin-left:56px;position:relative}.kids::before{content:"";position:absolute;left:-56px;top:50%;width:28px;border-top:2px solid var(--line)}
+.kids>.node{position:relative;padding:7px 0}.kids>.node::before{content:"";position:absolute;left:-28px;top:50%;width:28px;border-top:2px solid var(--line)}
+.kids>.node::after{content:"";position:absolute;left:-28px;top:0;bottom:0;border-left:2px solid var(--line)}.kids>.node:first-child::after{top:50%}.kids>.node:last-child::after{bottom:50%}.kids>.node:only-child::after{display:none}
+.card{width:236px;flex:none;border:1.5px solid var(--line);border-radius:10px;padding:10px 13px;background:#fff;line-height:1.36}.card:hover{border-color:var(--key)}.card.sel{border-color:var(--key);box-shadow:0 0 0 3px #e6daf3}
+.root>.card{font-weight:660;font-size:17px;border-color:var(--ink)}.card .tag,.card .st{display:block;margin-top:5px;font-size:13px}.card .st{color:var(--soft)}.card.found-none,.card.found-against{border:1.5px dashed var(--no)}.card.found-stated{border-color:var(--mid)}.card.found-backed{border-color:var(--ok)}
+.hang{list-style:none;padding:0!important}.hang li{border-top:1px solid var(--hair);padding:9px 0;margin:0!important}
+@media(max-width:860px){#work{display:block;height:auto}#speech{max-height:34vh;border:0;border-bottom:1px solid var(--hair)}#tree{min-height:40vh}#dock{position:sticky;bottom:0}}
+</style></head><body>
+<header><a href="/">Think it through</a><nav id="nav"></nav></header>
+<section id="start"><h1>Start with an argument</h1><p class="soft">Paste what someone said: a speech, a post, a leaflet. You will work out what it depends on before seeing what they left out.</p>
+<label for="text">What they said</label><textarea id="text" rows="9"></textarea>
+<label for="claim">What do they want you to believe or support? Put it in one sentence.</label><input id="claim" placeholder="We should…">
+<p class="err" id="e1" hidden style="margin-top:10px"></p><div style="display:flex;gap:18px;align-items:center;margin-top:18px"><button class="main" id="go">Start</button><button class="link" id="eg">Use an example</button></div></section>
+<section id="work" hidden><div id="speech"></div><div id="right"><div id="tree"></div><div id="dock"></div></div></section>
+<script>
+"use strict";
+const TYPES=/*TYPES*/[],KEY="think:1",$=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const EG={text:"Families in this country are struggling. Food prices are up twelve per cent this year, and wages have barely moved. The government could help them tomorrow by cutting the fuel levy. Everyone uses fuel, whether they drive or not, because it is in the price of everything we buy. The Minister says the levy pays for road repairs. But we all know how much money this government wastes. I was elected to stand up for working people, and I will.",claim:"We should cut the fuel levy"};
+/* one box = {id,t,kids,done: "holds" (its reasons are enough) | "stop" (nothing more to give), m:{status,from}} */
+let S=null,U={mode:"ask",sel:null,ways:null,busy:false,err:""};try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const all=(n=S.root,o=[])=>{o.push(n);n.kids.forEach(k=>all(k,o));return o},find=id=>all().find(n=>n.id===id),up=id=>all().find(n=>n.kids.some(k=>k.id===id));
+const next=()=>{const q=[S.root];while(q.length){const n=q.shift();if(!n.done)return n;q.push(...n.kids)}return null};
+const LABEL={backed:"Backed up",stated:"Only stated",against:"Says the opposite",none:"Nothing found"};
+const split=t=>{const o=[];t.replace(/[^.!?\n]+(?:[.!?]+["”’)]*|\n|$)/g,m=>{if(/\w/.test(m))o.push(m.trim())});return o};   // only until the AI has numbered them
+function node(n,root){const m=n.m&&S.checked?n.m:null;return `<div class="node ${root?"root":""}"><button class="card ${U.sel===n.id?"sel":""} ${m?"found-"+m.status:""}" data-id="${n.id}">${esc(n.t)}${m?`<span class="tag ${m.status}">${LABEL[m.status]}</span>`:S.checked&&!root?`<span class="st">Not checked yet</span>`:n.done==="stop"&&!root?`<span class="st">You stopped here</span>`:""}</button>${n.kids.length?`<div class="kids">${n.kids.map(k=>node(k)).join("")}</div>`:""}</div>`}
+function draw(focus){
+ $("#start").hidden=!!S;$("#work").hidden=!S;$("#nav").innerHTML=S?`<button class="link" data-new>New argument</button>`:"";if(!S)return;
+ const sel=U.sel&&find(U.sel),on=new Set(sel&&sel.m&&S.checked?sel.m.from:[]),left=new Map((S.left||[]).map(x=>[x.n,x])),sp=$("#speech"),top=sp.scrollTop;
+ sp.className=S.checked&&U.mode==="see"&&sel&&sel!==S.root?"can":"";sp.innerHTML=`<h2>What they said</h2>`+S.sents.map((t,i)=>`<span data-n="${i+1}" class="${on.has(i+1)?"on":left.has(i+1)&&S.checked?"left":""}">${esc(t)}</span>`).join(" ");sp.scrollTop=top;
+ const tr=$("#tree"),x=tr.scrollLeft,y=tr.scrollTop;tr.innerHTML=node(S.root,true);tr.scrollLeft=x;tr.scrollTop=y;$("#dock").innerHTML=`<div>${dock()}</div>`;
+ if(focus){const c=$(".card.sel");c&&c.scrollIntoView({block:"nearest",inline:"center"});const f=$("#dock textarea,#dock input");f&&f.focus({preventScroll:true})}}
+const checkBtn=()=>all().length>1?`<button class="sec" data-check ${U.busy?"disabled":""}>${U.busy?"Reading what they said…":S.checked?"Check again":"See what they backed up"}</button>`:"";
+const ways=n=>U.ways===null?`<button class="link" data-ways="-1">Stuck?</button>`:"";
+const wayList=()=>U.ways===null?"":U.ways<0?`<p style="margin:14px 0 6px">What sort of reasoning is this?</p><div class="row" style="margin:0">${TYPES.map((t,i)=>`<button class="sec" data-ways="${i}">${esc(t.name)}</button>`).join("")}</div>`:`<ul>${TYPES[U.ways].ask.map(q=>`<li>${esc(q)}</li>`).join("")}</ul><button class="link" data-ways="-1" style="margin-top:6px">Try another sort</button>`;
+function dock(){
+ const err=U.err?`<p class="err" style="margin:12px 0 0">${esc(U.err)}</p>`:"";
+ if(U.mode==="all"){const h=all().slice(1).filter(n=>n.m&&n.m.status!=="backed"),L=S.left||[];
+  return `<p class="q">${h.length?`${h.length} loose ${h.length===1?"end":"ends"} in this argument`:"They backed up everything you said it needs"}</p>${h.length?`<ul class="hang">${h.map(n=>`<li><button class="link" data-id="${n.id}">${esc(n.t)}</button> <span class="tag ${n.m.status}" style="margin-left:8px">${LABEL[n.m.status]}</span></li>`).join("")}</ul>`:""}
+  ${L.length?`<p style="margin:16px 0 4px"><b>They also said this.</b> It fits nothing you built. Did you miss something, or is it beside the point?</p><ul class="hang">${L.map(x=>`<li><span class="said">“${esc(S.sents[x.n-1])}”</span><br><button class="link" data-add="${x.n}">Add what it supports</button> <button class="link" data-drop="${x.n}" style="margin-left:16px">Beside the point</button></li>`).join("")}</ul>`:""}<div class="row">${next()?`<button class="main" data-build>Keep building</button>`:""}${checkBtn()}</div>${err}`}
+ if(U.mode==="see"){const n=find(U.sel),m=n.m;if(n===S.root||!m)return edit(n)+err;
+  return `<p class="q">${esc(n.t)}</p>${m.from.map(i=>`<p class="said">“${esc(S.sents[i-1])}”</p>`).join("")}<p class="soft">${{backed:"They gave something in support of this. Is it enough?",stated:"They said it, but gave nothing to back it up.",against:"What they said cuts against this.",none:"The AI found nothing about this. It can miss things, so check for yourself."}[m.status]} Click a sentence to link or unlink it.</p>
+  <div class="row">${Object.keys(LABEL).map(k=>`<button class="sec" data-st="${k}" aria-pressed="${m.status===k}" ${m.status===k?'style="border-color:var(--key);color:var(--key)"':""}>${LABEL[k]}</button>`).join("")}</div><div class="row"><button class="main" data-list>All loose ends</button>${n.kids.length?"":`<button class="link" data-more>Ask why it would be true</button>`}<button class="link" data-edit>Change the wording</button></div>${err}`}
+ if(U.mode==="edit")return edit(find(U.sel))+err;
+ const n=U.sel&&find(U.sel);if(!n)return `<p class="q">You have followed every point as far as you can.</p><p class="soft">Now see how much of this they actually backed up.</p><div class="row">${checkBtn()}</div>${err}`;
+ if(!n.kids.length)return `<p class="q">${n===S.root?`Why should anyone accept that “${esc(n.t)}”? What is their main reason?`:`Why would this be true: “${esc(n.t)}”?`}</p><textarea id="in" rows="2" placeholder="Because…"></textarea><div class="row"><button class="main" data-add1>Add</button>${n===S.root?"":`<button class="sec" data-stop>I can't go further, it needs backing</button><button class="link" data-edit>Change it</button>`}<span style="flex:1"></span>${checkBtn()}</div>${err}`;
+ return `<p style="margin-bottom:5px">Suppose ${n.kids.length>1?"all of this is":"this is"} true:</p><ul class="sup">${n.kids.map(k=>`<li>${esc(k.t)}</li>`).join("")}</ul><p class="q">Could it still be false that “${esc(n.t)}”?</p>
+ ${U.yes?`<label for="how" style="margin-top:0">How? Picture it.</label><input id="how" placeholder="They could be true, and yet…" value="${esc(U.how||"")}"><label for="in">So the argument also needs this to be true:</label><input id="in"><div class="row"><button class="main" data-add1>Add</button><button class="sec" data-no>Actually, it has to follow</button>${ways()}</div>${wayList()}`:`<div class="row"><button class="main" data-yes>Yes, it could</button><button class="sec" data-no>No, it has to follow</button>${ways()}<span style="flex:1"></span>${checkBtn()}</div>${wayList()}`}${err}`}
+const edit=n=>`<label for="ed" style="margin-top:0">Wording</label><input id="ed" value="${esc(n.t)}"><div class="row"><button class="main" data-saveed>Save</button>${n===S.root?"":`<button class="sec" data-del>Remove it${n.kids.length?" and what is under it":""}</button>`}<button class="link" data-reopen>Go back to its reasons</button></div>`;
+const tidy=t=>{t=t.trim().replace(/^because\s+/i,"").replace(/[.\s]+$/,"");return t.charAt(0).toUpperCase()+t.slice(1)};
+const clear=()=>{U.ways=null;U.yes=false;U.how="";U.err=""},onward=()=>{clear();const n=next();U.mode="ask";U.sel=n?n.id:null;save();draw(true)};
+async function check(){U.busy=true;U.err="";draw();
+ try{const r=await fetch("/api/match",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:S.text,claim:S.root.t,premises:all().slice(1).map(n=>({id:n.id,text:n.t}))})}).catch(()=>{throw Error("This needs the program running: python3 -m reason.app")}),d=await r.json();if(!r.ok)throw Error(d.error||"That did not work. Try again.");
+  if(d.sentences)S.sents=d.sentences;all().forEach(n=>{if(d.matches[n.id])n.m=d.matches[n.id]});S.left=d.leftover.filter(x=>!(S.dropped||[]).includes(x.n));S.checked=true;U.mode="all";U.sel=null;save()}catch(e){U.err=e.message}
+ U.busy=false;draw()}
+document.addEventListener("click",e=>{const sp=e.target.closest("#speech span"),b=e.target.closest("button"),n=S&&U.sel&&find(U.sel);
+ if(sp&&$("#speech").classList.contains("can")){const i=+sp.dataset.n,m=n.m;m.from=m.from.includes(i)?m.from.filter(x=>x!==i):[...m.from,i].sort((a,b)=>a-b);if(m.from.length&&m.status==="none")m.status="stated";if(!m.from.length)m.status="none";S.left=(S.left||[]).filter(x=>!m.from.includes(x.n));save();return draw()}
+ if(!b)return;const d=b.dataset;
+ if(b.id==="eg"){$("#text").value=EG.text;$("#claim").value=EG.claim}
+ else if(b.id==="go"){const t=$("#text").value.trim(),c=tidy($("#claim").value),x=$("#e1");x.hidden=!!(t&&c);if(!t||!c){x.textContent=t?"Say what they want you to believe or support.":"Paste what they said.";return}S={text:t,sents:split(t),root:{id:"n0",t:c,kids:[]},i:1};onward()}
+ else if("new"in d){if(all().length<3||confirm("Start again? This argument will be cleared.")){S=null;localStorage.removeItem(KEY);clear();draw()}}
+ else if("add1"in d){const t=tidy($("#in").value);if(!t)return $("#in").focus();n.kids.push({id:"n"+S.i++,t,kids:[]});clear();U.mode="ask";save();draw(true)}
+ else if("yes"in d){U.yes=true;draw(true)}else if("no"in d){n.done="holds";onward()}else if("stop"in d){n.done="stop";onward()}
+ else if(d.ways){U.how=$("#how")?.value||"";const v=$("#in")?.value;U.ways=+d.ways;draw();if(v&&$("#in"))$("#in").value=v}
+ else if("check"in d)check();else if("list"in d){U.mode="all";U.sel=null;draw()}else if("build"in d)onward();
+ else if(d.st){n.m.status=d.st;if(d.st==="none")n.m.from=[];save();draw()}
+ else if("more"in d||"reopen"in d){delete n.done;clear();U.mode="ask";save();draw(true)}
+ else if("edit"in d){U.mode="edit";draw(true)}else if("saveed"in d){const t=tidy($("#ed").value);if(t)n.t=t;S.checked&&n!==S.root?(U.mode="see"):(U.mode="ask");save();draw()}
+ else if("del"in d){const p=up(n.id);p.kids=p.kids.filter(k=>k!==n);delete p.done;U.sel=p.id;U.mode="ask";clear();save();draw(true)}
+ else if(d.add){const x=+d.add,r=S.root;S.left=S.left.filter(y=>y.n!==x);U.sel=r.id;delete r.done;clear();U.mode="ask";U.yes=true;U.how="They think this matters: "+S.sents[x-1];save();draw(true)}
+ else if(d.drop){const x=+d.drop;(S.dropped=S.dropped||[]).push(x);S.left=S.left.filter(y=>y.n!==x);save();draw()}
+ else if(d.id){U.sel=d.id;clear();const k=find(d.id);U.mode=S.checked&&k!==S.root?"see":k.done?"edit":"ask";draw(true)}});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey)return;const i=e.target.id;if(i==="in"||i==="ed"){e.preventDefault();$(i==="in"?"[data-add1]":"[data-saveed]").click()}if(i==="how"){e.preventDefault();$("#in").focus()}if(i==="claim")$("#go").click()});
+if(S){const n=next();U.sel=n&&!S.checked?n.id:null;U.mode=S.checked?"all":"ask"}draw(true);
+</script></body></html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brief</title><style>/*STYLE*/
+main{max-width:760px;margin:auto;padding:30px 22px 90px}.arg{margin:0 0 40px}.arg h2{font-size:22px;line-height:1.28;letter-spacing:-.01em;margin:0 0 3px;text-wrap:pretty}.arg>p{margin-bottom:14px}
+.pr{border-top:1px solid var(--hair);padding:14px 0;display:grid;grid-template-columns:132px 1fr;gap:4px 16px}.pr .tag{padding-top:3px}.pr .t{font-size:17px;font-weight:600;line-height:1.38}.pr .said{margin-top:4px}.pr .ask{margin-top:8px;font-size:17px;background:var(--wash);border-radius:9px;padding:9px 13px}
+.pr .row{display:flex;gap:18px;margin-top:7px;font-size:15px}.pr .pr{grid-template-columns:118px 1fr}.sub{margin-top:12px;padding-left:16px;border-left:2px solid var(--line)}.sub>p{margin:0;font-size:15px}
+.rest{border-top:2px solid var(--ink);padding-top:16px}.sum{font-size:19px;line-height:1.45;margin:0 0 30px;text-wrap:pretty}
+@media(max-width:560px){.pr,.pr .pr{grid-template-columns:1fr}.sub{padding-left:12px}}@media print{header,.row{display:none}}</style></head><body>
+<header><a href="/">Brief</a><nav id="nav"></nav></header><main id="m"></main>
+<script>
+"use strict";
+const TYPES=/*TYPES*/[],BAKED=/*BAKED*/null,$=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LABEL={backed:"Backed up",stated:"Only stated",against:"Says the opposite",none:"Nothing found"},T=Object.fromEntries(TYPES.map(t=>[t.id,t]));
+let R=BAKED,text="",busy=false,err="";
+const api=async(job,b)=>{const r=await fetch("/api/"+job,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).catch(()=>{throw Error("This needs the program running: python3 -m reason.app")}),d=await r.json();if(!r.ok)throw Error(d.error||"That did not work. Try again.");return d};
+const at=p=>p.split(".").reduce((x,i)=>x.premises[+i],{premises:R.arguments}),count=(l,f)=>l.reduce((n,p)=>n+(f(p)?1:0),0);
+function pr(p,path){return `<div class="pr"><span class="tag ${p.status}">${LABEL[p.status]}</span><div><div class="t">${esc(p.text)}</div>${p.from.map(n=>`<div class="said">“${esc(R.sentences[n-1].text)}”</div>`).join("")}<div class="ask">${esc(p.question)}</div><div class="row"><button class="link" data-copy="${esc(p.question)}">Copy question</button>${p.premises?`<button class="link" data-shut="${path}">Close</button>`:path.split(".").length<5?`<button class="link" data-deep="${path}" ${p.busy?"disabled":""}>${p.busy?"Working it out…":"Why would this be true?"}</button>`:""}</div>${p.err?`<p class="err" style="margin:6px 0 0">${esc(p.err)}</p>`:""}${p.premises?`<div class="sub"><p class="soft">It would be true if all of this is:</p>${p.premises.map((q,i)=>pr(q,path+"."+i)).join("")}</div>`:""}</div></div>`}
+function draw(){
+ $("#nav").innerHTML=R?`<button class="link" data-new>New speech</button>`:"";
+ if(!R){$("#m").innerHTML=`<h1>What does this speech depend on?</h1><p class="soft">Paste it in. You get every point its arguments need, what was said about each, and a question to ask.</p><label for="text">The speech</label><textarea id="text" rows="12">${esc(text)}</textarea><label for="who">Who is speaking? You can leave this blank.</label><input id="who">${err?`<p class="err" style="margin-top:12px">${esc(err)}</p>`:""}<p style="margin-top:18px"><button class="main" id="go" ${busy?"disabled":""}>${busy?"Reading the speech…":"Make the brief"}</button></p>`;return}
+ const P=R.arguments.flatMap(a=>a.premises),no=count(P,p=>p.status==="none"),st=count(P,p=>p.status==="stated");
+ $("#m").innerHTML=`<p class="sum">${R.arguments.length===1?"This rests on one main argument":`This rests on ${R.arguments.length} main arguments`}. Together they need ${P.length} things to be true. <b>${no}</b> ${no===1?"was":"were"} not addressed and <b>${st}</b> ${st===1?"was":"were"} stated with nothing to back ${st===1?"it":"them"} up.</p>`+
+ R.arguments.map((a,i)=>`<section class="arg"><h2>${esc(a.claim)}</h2><p class="soft">${esc(T[a.type].says)} It needs all of these:</p>${a.premises.map((p,j)=>pr(p,i+"."+j)).join("")}</section>`).join("")+
+ `<div class="rest soft"><p>An AI chose the main arguments, worded each point and matched it to the speech. It can miss things or lean one way, so check the quotes. The list of what each kind of argument needs is fixed and the same for every speaker.</p>${BAKED?"<p>This example was filled in by hand to show the layout.</p>":""}</div>`}
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(b.id==="go"){text=$("#text").value.trim();const who=$("#who").value.trim();if(!text)return $("#text").focus();busy=true;err="";draw();$("#who").value=who;try{R=await api("brief",{text,speaker:who});R.who=who}catch(x){err=x.message}busy=false;draw();scrollTo(0,0)}
+ else if("new"in d){R=null;text="";draw()}
+ else if(d.copy)navigator.clipboard?.writeText(d.copy).then(()=>b.textContent="Copied");
+ else if(d.shut){at(d.shut).kept=at(d.shut).premises;delete at(d.shut).premises;draw()}
+ else if(d.deep){const p=at(d.deep);if(p.kept){p.premises=p.kept;return draw()}p.busy=true;p.err="";draw();try{const r=await api("deeper",{text,premise:p.text,claim:R.arguments[+d.deep.split(".")[0]].claim,speaker:R.who||""});p.premises=r.premises}catch(x){p.err=x.message}p.busy=false;draw()}});
+draw();
+</script></body></html>

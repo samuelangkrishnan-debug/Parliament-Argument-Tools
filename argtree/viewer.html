@@ -49,6 +49,9 @@
   .link.walton { stroke: var(--walton); stroke-dasharray: 5 4; opacity: .75; }
   .link.ai { stroke: var(--ai); stroke-dasharray: 1.5 4; stroke-linecap: round; opacity: .85; }
   .link.guess { stroke-dasharray: 4 4; }
+  .link.guess.weak { stroke-dasharray: 2 5; opacity: .6; }
+  .side .how div + div { margin-top: 4px; }
+  .side .how .flag { color: #b7791f; }
   .link.bar { stroke-width: 2.2; stroke-linecap: round; }
   .lbl-said { font-size: 12px; font-style: italic; font-weight: 600; fill: var(--accent); }
   .lbl-guess { font-size: 11px; font-style: italic; fill: var(--faint); }
@@ -127,6 +130,7 @@
   #key { position: fixed; left: 16px; bottom: 22px; display: flex; gap: 14px; font-size: 11.5px; color: var(--faint); z-index: 4; }
   #key .w { color: var(--accent); font-style: italic; }
   #key .dash { display: inline-block; width: 22px; border-top: 2px dashed #b9c1cd; vertical-align: middle; margin-right: 5px; }
+  #key .dash.dotted { border-top: 2px dotted #8d97a6; }
   #loosebox { position: fixed; right: 16px; bottom: 18px; z-index: 4; max-width: 340px; text-align: right; }
   #loosebtn { border: 1px solid #dfe3e8; background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; color: var(--soft); }
   #loosebtn:hover { color: var(--ink); }
@@ -177,7 +181,7 @@
   <input type="file" id="file" accept="application/json" class="hidden">
 </div>
 <div id="drawer"><div id="speech"></div><div id="loose"></div></div>
-<div id="key"><span><b class="w">since…</b> the speaker's own link</span><span><i class="dash"></i> the AI's reading</span></div>
+<div id="key"><span><b class="w">since…</b> the speaker's own link</span><span><i class="dash"></i> the AI's reading</span><span id="key-weak" hidden><i class="dash dotted"></i> readings split, or a check failed</span></div>
 <div id="loosebox" class="hidden"><button id="loosebtn"></button><div id="looselist" class="hidden"></div></div>
 <div id="walk"><button id="w-prev">Back</button><span class="where" id="w-where"></span><button class="primary" id="w-next">Next</button></div>
 <div id="measure"></div>
@@ -218,6 +222,7 @@ const TONE = { yes: "ok", accept: "ok", dealt: "ok", fine: "ok", no: "warn", nee
 const MAP = JSON.parse(document.getElementById("map-data").textContent);
 const KEY = "argtree:" + MAP.id;
 const N = MAP.nodes;
+if (Object.values(N).some(n => n.link && n.link.how)) document.getElementById("key-weak").hidden = false;
 const ROOT = (MAP.roots.find(r => r.main) || MAP.roots[0]).id;
 const SUG = {};
 for (const k of ["walton", "ai"]) for (const s of (MAP.suggestions[k] || [])) SUG[s.id] = s;
@@ -230,9 +235,9 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&am
 const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
 const pick = (list, key) => list[hash(key) % list.length];
 // a box's words inside a question: lower-case the first word only if it is an ordinary word ("The", "It"), never "I" or a name
-const LOWER = new Set("a an the this that these those it its there here we you they he she our their his her my your some many most all no every each people what when if".split(" "));
+const LOWER = new Set("a an the this that these those it its there here we you they he she our their his her my your some many most all no every each people what when if independently importantly also moreover finally under since before after while unless".split(" "));
 const clip = (t, max = 110) => {
-  t = String(t).trim().replace(/[.?!]+$/, "");
+  t = String(t).trim().replace(/[.?!]+$/, "").replace(/^(and|but|so)\s+(?=\S+\s+\S)/i, "");   // "And when X" reads as "when X" in a question
   const w = t.split(/\s+/)[0] || "";
   if (LOWER.has(w.toLowerCase())) t = t.charAt(0).toLowerCase() + t.slice(1);
   return esc(t.length > max ? t.slice(0, max - 10).replace(/\s+\S*$/, "") + "…" : t);
@@ -331,6 +336,7 @@ function sideHTML(id) {
   if (n && n.quotes && n.quotes.length && !(n.quotes.length === 1 && sameAsText(n.quotes[0].text)))
     h += UI.words ? `<div class="sect">${n.quotes.map(q => `<div class="qt">“${esc(q.text)}”</div>`).join("")}<a data-act="words">Hide</a></div>`
                   : `<div class="sect"><a data-act="words">Their exact words</a></div>`;
+  if (n && n.link && n.link.how) h += `<div class="sect how">${howHTML(n.link.how)}</div>`;
   if (n && n.origin === "unstated") h += `<div class="sect">Never said outright: what their points add up to.</div>`;
   if (n && n.origin === "inferred") h += `<div class="sect">Not said by the speaker. This is the AI's summary of the points under it, kept to their words; check it against them.</div>`;
   if (n && n.states) h += `<div class="sect">The speaker says this premise of ${esc(kindOf(n.states.scheme).replace(/^This is /, "").replace(/\.$/, ""))} outright: “${esc(n.states.premise)}”</div>`;
@@ -355,6 +361,18 @@ function sideHTML(id) {
     if (it.kind === "user") h += `<div class="sect"><a data-act="remove">Remove this</a></div>`;
   }
   return h ? `<div class="side">${h}</div>` : "";
+}
+// how the AI placed a box (checked version): how many readings agreed, what the others did, the second check, flags
+function howHTML(h) {
+  const all = h.agree === h.of, out = [];
+  const as = { example: " as an example", objection: " as an objection", reply: " as a reply", restates: " as the same point" }[h.relation] || "";
+  if (h.relation === "heading") out.push(`${h.agree} of ${h.of} AI readings proposed this heading over these points.`);
+  else if (h.relation === "connective") out.push(`${h.agree} of ${h.of} AI readings read the speaker's “${esc(h.word)}” as linking these points.`);
+  else out.push(`${all ? `All ${h.of}` : `${h.agree} of ${h.of}`} AI readings put this here${as}.`);
+  for (const o of h.others || []) out.push(`The other reading ${esc(o)}.`);
+  if (h.checked) out.push({ yes: "A second check agreed.", no: "A second check disagreed.", unsure: "A second check was unsure." }[h.checked] || "");
+  for (const f of h.flags || []) out.push(`<span class="flag">${esc(f)}</span>`);
+  return out.map(x => `<div>${x}</div>`).join("");
 }
 // "Argument from Negative Consequences" -> "This is an argument from negative consequences."
 function kindOf(title) {
@@ -473,6 +491,7 @@ function render() {
   // join a bar; one arrow goes up from the bar. A line the AI drew (no connective from the speaker) is dashed.
   const links = [], bars = [];
   const guessed = id => N[id] && N[id].link && !N[id].link.said;
+  const weak = id => { const h = N[id] && N[id].link && N[id].link.how; return h && (h.agree < h.of || h.checked === "no" || (h.flags || []).length) ? " weak" : ""; };
   all.forEach(p => {
     if (!p.children) return;
     const pid = p.data.id, s = { x: p.x, y: p.y + p.h }, hot = pid === F, st = hot ? "" : state(pid) === "" ? "" : "dim";
@@ -485,7 +504,7 @@ function render() {
       const edge = c.data.edge || "reason";
       if (ms.length === 1) {
         const sx = edge === "objection" ? { x: p.x + W * 0.32, y: s.y } : s;     // objections meet the box off-centre
-        links.push({ key: c.data.id, edge: edge + (guessed(c.data.id) ? " guess" : ""), s: sx, t: { x: c.x, y: c.y - 18 }, stub: { x: c.x, y: c.y },
+        links.push({ key: c.data.id, edge: edge + (guessed(c.data.id) ? " guess" + weak(c.data.id) : ""), s: sx, t: { x: c.x, y: c.y - 18 }, stub: { x: c.x, y: c.y },
                      hot, st: hot ? "" : state(c.data.id), arrow: true });
         return;
       }
@@ -496,7 +515,7 @@ function render() {
       bars.push({ key: `${pid}#${g}`, x0: Math.min(d3.min(xs), bx), x1: Math.max(d3.max(xs), bx), y: barY, hot, st });
       links.push({ key: `${pid}#${g}`, edge: "reason", s, t: { x: bx, y: barY }, hot, st, arrow: true });
       ms.forEach(x => {
-        const k = `${pid}#${g}>${x.data.id}`, dash = guessed(x.data.id) ? " guess" : "";
+        const k = `${pid}#${g}>${x.data.id}`, dash = guessed(x.data.id) ? " guess" + weak(x.data.id) : "";
         if (x.y === top) links.push({ key: k, edge: "member" + dash, line: `M${x.x},${x.y}L${x.x},${barY}`, hot, st });
         else {                                           // a box on a lower row joins through the gap beside the row above
           const gx = x.x - W / 2 - GAPX / 2;

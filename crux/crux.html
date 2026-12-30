@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crux</title>
+<style>
+:root{--bg:#fff;--ink:#1c1a24;--soft:#5d5968;--faint:#6f6b7a;--hair:#dedbe5;--wash:#f5f3f8;--key:#55307d;--keyd:#40225f;--line:#b9b2c6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding-bottom:210px}
+button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #b79ad8;outline-offset:2px;border-radius:8px}
+header{max-width:620px;margin:auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:19px;letter-spacing:-.01em}header button{color:var(--key);font-size:16px;padding:6px 0;margin-left:20px}
+main{max-width:620px;margin:auto;padding:6px 20px}
+h1{font-size:29px;line-height:1.18;letter-spacing:-.02em;margin:18px 0 22px;font-weight:680;text-wrap:balance}
+label{display:block;font-weight:600;margin:18px 0 6px}
+textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;resize:none;background:#fff;min-height:52px;display:block}
+textarea:focus{outline:0;border-color:var(--key);box-shadow:0 0 0 3px #e6daf3}
+.kind{display:flex;gap:8px;margin-bottom:4px}.kind button{border:1.5px solid var(--line);border-radius:22px;padding:8px 16px;font-size:16px}
+.kind button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.main{background:var(--key);color:#fff;font-weight:650;border-radius:12px;padding:14px 22px;text-align:center}.main:hover{background:var(--keyd)}.main:disabled{opacity:.4;cursor:default}
+.eg{margin-top:34px;color:var(--soft);font-size:16px}.eg button{display:block;color:var(--key);padding:9px 0}
+/* the path: one line running down from the argument to the crux */
+.path{position:relative;padding-left:30px}
+.path::before{content:"";position:absolute;left:8px;top:14px;bottom:0;width:2px;background:var(--line)}
+.st{position:relative;padding-bottom:22px}
+.st::before{content:"";position:absolute;left:-28px;top:7px;width:14px;height:14px;border-radius:50%;background:#fff;border:2.5px solid var(--line)}
+.st.on::before{background:var(--key);border-color:var(--key)}
+.arg{font-size:23px;line-height:1.28;font-weight:660;letter-spacing:-.012em;text-wrap:pretty}.arg span{display:block;font-weight:400;font-size:19px;margin-top:5px;color:var(--soft)}
+.pick{font-size:19px;font-weight:620;line-height:1.35}
+.or{display:block;font-size:15px;color:var(--faint);margin-top:5px;padding:2px 0}.or:hover{color:var(--key)}
+.lead{font-weight:600;margin:0 0 10px}
+.opt{display:block;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:15px 17px;margin-bottom:9px;font-size:18px;line-height:1.35;background:#fff}
+.opt:hover{border-color:var(--key);background:var(--wash)}
+.quiet{color:var(--soft);font-size:16px;padding:8px 0;margin-right:22px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}.quiet:hover{color:var(--key)}
+.need{background:var(--wash);border-radius:14px;padding:18px 20px}.need p{margin:0 0 6px;color:var(--soft);font-size:16px}.need strong{font-size:20px;line-height:1.32;display:block;font-weight:660}
+.need .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.need .row button{border:1.5px solid var(--line);background:#fff;border-radius:22px;padding:9px 16px;font-size:16px}.need .row button:hover,.need .row button[aria-pressed=true]{border-color:var(--key);color:var(--key)}
+.need textarea{margin-top:12px}.need .main{margin-top:10px;padding:10px 18px}
+#ask{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
+#ask>div{max-width:580px;margin:auto}#ask small{color:#c8bfd6;font-size:14.5px}#ask p{margin:3px 0 12px;font-size:18.5px;line-height:1.35}
+#ask button{border-radius:20px;padding:8px 17px;font-size:16px;font-weight:600;background:#fff;color:var(--ink);margin-right:8px}#ask button.b{background:none;color:#fff;border:1.5px solid #6d6680;padding:6.5px 16px}
+.all{border-top:1px solid var(--hair);margin-top:14px;padding-top:16px;font-size:16px}.all ul{margin:0;padding-left:20px}.all>ul{padding-left:0;list-style:none}.all li{margin:7px 0}.all button{font-size:16px}.all button:hover{color:var(--key)}.all .cur{color:var(--key);font-weight:650}.all p{color:var(--soft);margin:0 0 10px}
+.qs{list-style:none;padding:0;margin:0}.qs li{border-top:1px solid var(--hair);padding:18px 0}.qs .q{font-size:20px;line-height:1.35;font-weight:600;margin-bottom:5px}.qs .m{color:var(--soft);font-size:15.5px}.qs button{color:var(--key);font-size:15.5px;margin:8px 20px 0 0}
+.src{color:var(--faint);font-size:14.5px;margin-top:22px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><b>Crux</b><div id="nav"></div></header><main id="m"></main><div id="ask" hidden></div>
+<script>
+"use strict";
+/* n(doubt, what must be true instead, question, children). Every pair of children is a yes-or-no split, so nothing falls outside it. */
+const n=(t,need,q,...k)=>({t,need,q,k});
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1), clean=s=>s.trim().replace(/[.\s]+$/,"").replace(/^(that|because|we should|to)\s+/i,"");
+/* the same three places for every argument: is the reason true, does it count, is it enough. Uses the member's own words; no AI. */
+function general(kind,A,R){const r=`“${cap(R)}”`, truth=n(`It isn't true: ${r}`,`${cap(R)}.`,`What shows that this is true: ${r}?`,
+  n("It isn't true at all",`${cap(R)}.`,`What is the evidence for this: ${r}?`),
+  n("There's something in it, but it's overstated",`${cap(R)}, to the extent they say.`,`How far is this true: ${r}?`,
+   n("It's true in fewer cases than they say",`${cap(R)}, in as many cases as they say.`,`Who or what does this not apply to: ${r}?`),
+   n("It's true across the board, but milder than they say",`${cap(R)}, and as strongly as they say.`,`How big is this, in figures: ${r}?`)));
+ if(kind==="do")return[truth,
+  n("It's true, but it isn't a reason to do this",`It being true that ${R} is a reason to ${A}.`,`Why does that mean we should ${A}?`,
+   n("Doing this wouldn't affect it","Doing this would make a difference to it.",`If we ${A}, what exactly changes?`,
+    n("The plan itself wouldn't work as intended","The plan would work as intended.",`What has to go right for this to work, if we ${A}?`),
+    n("The plan would work, and this would stay the same","If the plan works, this changes.",`If we ${A} and it goes to plan, what will be different?`)),
+   n("Doing this would affect it, but that isn't something we should act on","This is something we should act on.",`Why is this for us to act on: ${r}?`)),
+  n("It is a reason, but not a strong enough one",`It is a strong enough reason to ${A}.`,`Why is that enough to outweigh the case against, if we ${A}?`,
+   n("Something else would be better","Nothing else would be better.",`What else was considered before deciding to ${A}?`,
+    n("There's a better way to deal with this","This is the best way to deal with it.",`What other ways of dealing with this were ruled out, and why?`),
+    n("Something else matters more right now","This matters most right now.",`Why should this come before other priorities?`)),
+   n("Nothing else is better, but it's still worse than leaving things alone","Doing this is better than leaving things alone.",`Why is it better to ${A} than to leave things as they are?`,
+    n("The good it does is too small to be worth it","The good it does is worth the effort.",`How much good would it do to ${A}?`),
+    n("The good is real, but the harm is greater","The good is greater than the harm.",`Who would be worse off if we ${A}, and by how much?`)))];
+ return[truth,
+  n("It's true, but it says nothing about this either way",`It being true that ${R} makes this more likely: ${A}.`,`What does that tell us about whether ${A}?`,
+   n("It would be just as true if they were wrong","If they were wrong, this would not be true.",`If it were not the case that ${A}, wouldn't this still be true: ${r}?`),
+   n("It only counts if something else is true, which they haven't said","Whatever else it depends on is also true.",`What else has to be true for that to show that ${A}?`)),
+  n("It does point that way, but it isn't enough",`It is enough to show that ${A}.`,`Is that enough on its own to conclude that ${A}?`,
+   n("Something else points the other way more strongly","Nothing points the other way as strongly.",`What evidence is there against the view that ${A}?`),
+   n("Nothing points the other way, but it's too little to be sure","It is enough to be sure.",`What more would we need to know to be sure that ${A}?`))]}
+/* worked examples: the same three places, worded for the topic. This wording is what the AI would supply. */
+const EG={fuel:{kind:"do",A:"cut the fuel levy",R:"families are struggling with the cost of living",tree:[
+ n("Families aren't struggling the way they say","Families are struggling with the cost of living.","What shows that families are struggling, and how many?",
+  n("Families in general aren't struggling","Families in general are struggling.","What figures show that families are struggling?"),
+  n("Some are, but fewer or less badly than they say","Families are struggling as widely and as badly as they say.","Which families are struggling, and how badly?")),
+ n("They are, but cutting the levy wouldn't help them","Cutting the levy would help struggling families.","How would cutting the levy help the families who are struggling?",
+  n("It wouldn't lower what they pay","Cutting the levy would lower what they pay.","What makes the Minister confident families would pay less?",
+   n("The price at the pump wouldn't fall","The price at the pump would fall by the amount cut.","What guarantees that the price at the pump falls by the full amount?"),
+   n("The pump price would fall, but these families wouldn't see it","Struggling families would see the benefit of cheaper fuel.","How much of the saving goes to the families who are struggling?")),
+  n("They'd pay less, but be no better off","Paying less for fuel would leave them better off.","After everything else changes, how much better off is a struggling family?",
+   n("They'd lose as much some other way","They would not lose it some other way.","What will families lose to pay for this cut?"),
+   n("They'd lose nothing, but the saving is too small to notice","The saving would be big enough to matter to them.","What is the saving worth each week to a struggling family?"))),
+ n("It would help them, but we still shouldn't","Helping these families is a good enough reason to cut the levy.","Why is this worth what it costs?",
+  n("Something else would be better","Nothing else would be better than cutting the levy.","What else could the same money do for these families?",
+   n("Another way of helping these families would be better","Cutting the levy is the best way to help these families.","Why not give the same money directly to the families who need it?"),
+   n("Something other than helping these families matters more","Nothing matters more right now than helping these families.","What will not be funded because of this, and why does it matter less?")),
+  n("Nothing else is better, but it's still worse than leaving the levy alone","Cutting the levy is better than leaving it alone.","Why is this better than leaving the levy as it is?",
+   n("It does more harm than good","It does more good than harm.","What does the levy pay for now, and who loses if that stops?"),
+   n("It does more good than harm, but it isn't government's place","It is government's place to do this.","Why is this something government should step in to do?")))]},
+phones:{kind:"do",A:"ban phones in schools",R:"phones distract students from learning",tree:[
+ n("Phones don't distract students the way they say","Phones distract students from learning.","What shows that phones are distracting students from learning?",
+  n("Phones don't distract students at all","Phones do distract students.","What is the evidence that phones distract students?"),
+  n("They do, but less than they say","Phones distract students as much as they say.","How much learning time is being lost to phones?")),
+ n("They do, but a ban wouldn't help students learn","A ban would help students learn.","What shows that students learn more after a ban?",
+  n("A ban wouldn't get rid of phones","A ban would get phones out of lessons.","How will the ban be enforced, and by whom?",
+   n("Schools wouldn't enforce it","Schools would enforce it.","Do schools have the staff to enforce this?"),
+   n("Schools would enforce it, and students would get round it","Students would not get round it.","What happens when students get round the ban?")),
+  n("The phones would go, but learning wouldn't improve","Without phones, students would learn more.","Where phones have gone, how much did learning improve?",
+   n("Students would be distracted by something else","Students would not be distracted by something else.","What stops students being distracted by something else?"),
+   n("They'd be less distracted, but wouldn't learn more","Being less distracted would mean learning more.","How do we know less distraction turns into better results?"))),
+ n("It would help, but we still shouldn't","Helping students learn is a good enough reason for a ban.","Why does this benefit outweigh what a ban costs?",
+  n("Something else would be better","Nothing else would be better than a ban.","What was considered other than a full ban?",
+   n("There's a better way to deal with phones","A ban is the best way to deal with phones.","Why a ban, and not limits on when phones can be used?"),
+   n("Something other than phones matters more for learning","Phones are what matters most for learning right now.","Is this the best use of schools' effort to improve learning?")),
+  n("Nothing else is better, but it's still worse than leaving things as they are","A ban is better than leaving things as they are.","Why is a ban better than leaving things as they are?",
+   n("It does more harm than good","It does more good than harm.","Which students would be worse off under a ban?"),
+   n("It does more good than harm, but it isn't our decision to make","It is our decision to make.","Why should this be decided here, and not by schools?")))]}};
+const $=(q,e=document)=>e.querySelector(q),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const K="crux:questions";let saved=[];try{saved=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
+const keep=()=>{try{localStorage.setItem(K,JSON.stringify(saved))}catch(e){}};
+let U={view:"start",kind:"do",A:"",R:"",segs:[],all:false,done:false,why:false,said:""};
+/* a segment = one argument and the choices made in it. If they gave a reason for the crux, that reason becomes the next argument. */
+const seg=(kind,A,R,tree,ai)=>({kind,A,R,tree:tree||general(kind,A,R),ai,pick:[]});
+const nodes=s=>{const o=[];let l=s.tree;for(const i of s.pick){o.push([l[i],l]);l=l[i].k}return o};
+const last=()=>U.segs[U.segs.length-1],cur=()=>{const p=nodes(last());return p.length?p[p.length-1][0]:null};
+function draw(move){
+ $("#nav").innerHTML=(U.view!=="start"?`<button data-new>New argument</button>`:"")+(saved.length&&U.view!=="saved"?`<button data-saved>Questions (${saved.length})</button>`:"")+(U.view==="saved"&&U.segs.length?`<button data-back>Back</button>`:"");
+ $("#m").innerHTML=U.view==="start"?start():U.view==="saved"?list():path();
+ const c=U.view==="path"&&cur(),a=$("#ask");a.hidden=!c;
+ if(c){const has=saved.some(x=>x.q===c.q);a.innerHTML=`<div><small>${last().pick.length>1||U.segs.length>1?"Your question now":"You could already ask"}</small><p>${esc(c.q)}</p><button data-save>${has?"Saved":"Save it"}</button><button class="b" data-copy="${esc(c.q)}">Copy</button></div>`}
+ if(move){const e=$("[data-here]");if(e){const r=e.getBoundingClientRect(),room=innerHeight-(a.hidden?0:a.offsetHeight)-20;if(r.bottom>room||r.top<0)scrollTo({top:scrollY+Math.min(r.top-20,r.bottom-room)})}else scrollTo({top:0})}
+}
+const start=()=>`<h1>What are they arguing?</h1><div class="kind" role="group" aria-label="Kind of argument"><button data-kind="do" aria-pressed="${U.kind==="do"}">We should…</button><button data-kind="think" aria-pressed="${U.kind!=="do"}">It's true that…</button></div>
+<label for="A">${U.kind==="do"?"They say we should…":"They say that…"}</label><textarea id="A" rows="1" placeholder="${U.kind==="do"?"cut the fuel levy":"the harbour project is on track"}">${esc(U.A)}</textarea>
+<label for="R">…because</label><textarea id="R" rows="2" placeholder="${U.kind==="do"?"families are struggling with the cost of living":"the first stage finished on time"}">${esc(U.R)}</textarea>
+<p><button class="main" data-go>Find the crux</button></p><div class="eg">Or try one:<button data-eg="fuel">Cut the fuel levy, because families are struggling</button><button data-eg="phones">Ban phones in schools, because they distract students</button></div>`;
+const head=s=>`<div class="arg">${s.kind==="do"?"We should "+esc(s.A):esc(cap(s.A))}<span>because ${esc(s.R)}</span></div>`;
+function path(){let h=`<div class="path">`;
+ U.segs.forEach((s,i)=>{h+=`<div class="st on">${i?`<p class="lead">They say it's true, and here is why:</p>`:""}${head(s)}</div>`;
+  nodes(s).forEach(([x,l],d)=>{h+=`<div class="st on"><div class="pick">${esc(x.t)}</div>${l.filter(y=>y!==x).map(y=>`<button class="or" data-seg="${i}" data-d="${d}" data-i="${l.indexOf(y)}">or: ${esc(y.t)}</button>`).join("")}</div>`})});
+ const s=last(),c=cur(),k=c?c.k:s.tree;
+ if(U.done||!k.length)h+=`<div class="st" data-here><div class="need"><p>This is the crux. For their argument to work, this has to be true:</p><strong>${esc(c.need)}</strong><div class="row"><button data-none aria-pressed="${U.done==="none"}">They didn't show it</button><button data-why aria-pressed="${U.why}">They gave a reason</button></div>${U.why?`<textarea id="W" rows="1" aria-label="The reason they gave" placeholder="They say it's true because…">${esc(U.said)}</textarea><button class="main" data-deeper>Test that reason</button>`:U.done==="none"?`<p style="margin:14px 0 0">Then that is what to press them on. Your question is ready below.</p>`:""}</div>${k.length?`<button class="quiet" data-undone>Narrow it further</button>`:""}</div>`;
+ else h+=`<div class="st" data-here><p class="lead">${c?"Which is closer?":"If they're wrong, where does it go wrong?"}</p>${k.map((x,i)=>`<button class="opt" data-pick="${i}">${esc(x.t)}</button>`).join("")}${c?`<button class="quiet" data-stop>Neither, this is my doubt</button>`:""}<button class="quiet" data-all>${U.all?"Hide":"See"} everything this covers</button>${U.all?all(s):""}</div>`;
+ return h+`</div><p class="src">${s.ai?"The options cover every way this argument can fail. The wording is an AI's and may lean one way.":"The options cover every way an argument like this can fail. They are the same for every speaker and use your own words. No AI."}</p>`}
+function all(s){const on=nodes(s).map(x=>x[0]),go=(l,p)=>`<ul>${l.map((x,i)=>`<li><button data-jump="${[...p,i]}" class="${on.includes(x)?"cur":""}">${esc(x.t)}</button>${x.k.length?go(x.k,[...p,i]):""}</li>`).join("")}</ul>`;return`<div class="all"><p>If none of these is so, the argument holds.</p>${go(s.tree,[])}</div>`}
+const list=()=>`<h1>Your questions</h1>${saved.length?`<ul class="qs">${saved.map((x,i)=>`<li><div class="q">${esc(x.q)}</div><div class="m">On: ${esc(x.on)}</div><button data-copy="${esc(x.q)}">Copy</button><button data-del="${i}">Remove</button></li>`).join("")}</ul>`:`<p>None saved.</p>`}`;
+function read(){U.A=$("#A")?.value??U.A;U.R=$("#R")?.value??U.R}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,s=last();
+ const reset=()=>{U.done=U.why=false;U.said="";U.all=false};
+ if(d.kind){read();U.kind=d.kind;draw()}
+ else if("go"in d){read();const A=clean(U.A),R=clean(U.R);if(!A||!R){$(A?"#R":"#A").focus();return}U.segs=[seg(U.kind,A,R)];reset();U.view="path";draw(1)}
+ else if(d.eg){const x=EG[d.eg];U.segs=[seg(x.kind,x.A,x.R,x.tree,true)];reset();U.view="path";draw(1)}
+ else if(d.pick){s.pick.push(+d.pick);reset();draw(1)}
+ else if(d.seg){U.segs=U.segs.slice(0,+d.seg+1);last().pick=[...last().pick.slice(0,+d.d),+d.i];reset();draw(1)}
+ else if(d.jump){s.pick=d.jump.split(",").map(Number);reset();draw(1)}
+ else if("stop"in d){U.done=true;draw(1)}else if("undone"in d){reset();draw(1)}
+ else if("all"in d){U.all=!U.all;draw()}
+ else if("none"in d){U.done="none";U.why=false;draw()}
+ else if("why"in d){U.done=U.done||true;U.why=true;draw(1);$("#W").focus()}
+ else if("deeper"in d){const R=clean($("#W").value);if(!R){$("#W").focus();return}const A=cur().need.replace(/\.$/,"");U.segs.push(seg("think",A.charAt(0).toLowerCase()+A.slice(1),R));reset();draw(1)}
+ else if("save"in d){const c=cur();if(!saved.some(x=>x.q===c.q)){const f=U.segs[0];saved.push({q:c.q,on:(f.kind==="do"?"We should "+f.A:cap(f.A))+", because "+f.R});keep()}draw()}
+ else if("copy"in d){navigator.clipboard?.writeText(d.copy).then(()=>b.textContent="Copied",()=>b.textContent="Couldn't copy")}
+ else if("del"in d){saved.splice(+d.del,1);keep();draw()}
+ else if("saved"in d){U.view="saved";draw();scrollTo(0,0)}else if("back"in d){U.view="path";draw()}
+ else if("new"in d){U.A=U.R="";U.segs=[];reset();U.view="start";draw();scrollTo(0,0)}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&e.target.tagName==="TEXTAREA"){e.preventDefault();if(e.target.id==="A")$("#R").focus();else $(e.target.id==="R"?"[data-go]":"[data-deeper]").click()}});
+document.addEventListener("input",e=>{if(e.target.id==="W")U.said=e.target.value;if(e.target.tagName==="TEXTAREA"){e.target.style.height="auto";e.target.style.height=e.target.scrollHeight+3+"px"}});
+draw();
+</script></body></html>

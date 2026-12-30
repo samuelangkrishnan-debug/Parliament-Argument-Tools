@@ -11,3 +11,6 @@ literature/
 .DS_Store
 eval.log
 ext/
+
+# a local copy of the Gemini key, if Claude is given one to run tests (never committed)
+.gemini_key

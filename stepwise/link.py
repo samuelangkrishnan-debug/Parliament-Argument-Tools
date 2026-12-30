@@ -26,8 +26,8 @@ def whole_number(x) -> bool:
     return isinstance(x, int) and not isinstance(x, bool)
 
 
-def listing(k: int, texts: list[str], given=None) -> str:
-    return f"ARGUMENT {k}\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(texts, 1)) + (f"\n(The main claim is {given + 1}.)" if given is not None else "")
+def listing(k: int, texts: list[str], given=None, speech="") -> str:
+    return f"ARGUMENT {k}\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(texts, 1)) + (f"\n(The main claim is {given + 1}.)" if given is not None else "") + (f"\n\nTHE FULL TEXT, with each number placed where that point begins\n{speech}" if speech else "")
 
 
 def put(agent, log: Path, tag: str, items: dict, read, problem: str, accept=None) -> dict:
@@ -91,7 +91,7 @@ def nested(tree, main: int) -> list:
 
 
 def whole(jobs: list[dict], agent, log: Path, tag: str, base: int) -> list[dict | None]:
-    """jobs: {"texts", "main"}. A reading that still misses a few points after being sent back once is used for the points it did place."""
+    """jobs: {"texts", "main"} and, in the essay test only, "speech". A reading that still misses a few points after being sent back once is used for the points it did place."""
     def links(k, a):
         j = jobs[k - base]
         return {i: v for i, v in links_of(nested(a["tree"], j["main"] + 1) if "tree" in a else a.get("links"), len(j["texts"]), j["main"]).items() if v[0] is not None}
@@ -103,7 +103,7 @@ def whole(jobs: list[dict], agent, log: Path, tag: str, base: int) -> list[dict 
     def most(k, a):
         got = links(k, a)
         return got if len(got) * 10 >= 9 * (len(jobs[k - base]["texts"]) - 1) else None
-    got = put(agent, log, tag, {k: listing(k, j["texts"], j["main"]) for k, j in enumerate(jobs, base)}, full,
+    got = put(agent, log, tag, {k: listing(k, j["texts"], j["main"], j.get("speech", "")) for k, j in enumerate(jobs, base)}, full,
               "start from its main claim and use every point exactly once", most)
     return [{"home": {i: h for i, (h, _) in got[k].items()}, "as": {i: w for i, (_, w) in got[k].items()}} if k in got else None for k in range(base, base + len(jobs))]
 

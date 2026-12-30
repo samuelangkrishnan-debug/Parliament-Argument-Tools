@@ -55,8 +55,57 @@ def req(text, kind, ans=(), obj=(), reqs=()):
     return {"text": text, "kind": kind, "answered_by": list(ans), "objections": list(obj), "requirements": list(reqs)}
 
 
+CHOOSE_CALLS = []
+# three readings of the checked version (unit numbers from discourse.segment): they agree on most links,
+# two of three call 3 a restatement of 2, two of three set 8 aside, and they disagree three ways on 9
+READINGS = [
+    {2: (1, "reason"), 3: (2, "restates"), 5: (1, "reason"), 6: (1, "objection"), 8: (None, "aside"), 9: (1, "objection")},
+    {2: (1, "reason"), 3: (1, "reason"), 5: (1, "reason"), 6: (1, "objection"), 8: (None, "aside"), 9: (6, "restates")},
+    {2: (1, "reason"), 3: (2, "restates"), 5: (1, "reason"), 6: (1, "objection"), 8: (1, "reason"), 9: (None, "aside")}]
+
+
+def choose_reply(prompt, retry):
+    import re
+    from argtree import discourse as D
+    _, units = D.segment(prompt.split("<<<\n", 1)[1].split("\n>>>", 1)[0])
+    lab, dec = {}, []
+    for line in prompt.splitlines():
+        m = re.match(r'([A-Z]\d)\. \[\w+\] "(.*?)"', line)
+        if m:
+            lab[next(u["n"] for u in units if " ".join(u["text"].split()) == m.group(2))] = m.group(1)
+        m = re.match(r'(C\d+)\. (.*)', line)
+        if m:
+            dec.append((m.group(1), m.group(2)))
+    assert len(lab) == 9 and len(dec) == 2, (lab, dec)
+    assert any(f"if it links, {lab[4]} is a reason for {lab[5]}" in d for _, d in dec), dec           # "So": code proposes, the AI decides
+    assert any(f"link only if {lab[6]} is a view the speaker rejects (an objection) and {lab[7]} answers it" in d for _, d in dec), dec  # "But"
+    if not retry:
+        CHOOSE_CALLS.append(1)
+    k = (len(CHOOSE_CALLS) - 1) % 3 + 1                                 # reading 1, 2 or 3
+    r = dict(READINGS[k - 1])
+    conn = [{"id": c, "decision": "no link" if k == 3 and "answers it" in d else "link"} for c, d in dec]
+    if k == 3:
+        r[7] = (6, "reply")                                             # no "but" link: it places 7 itself
+    out = []
+    for n, (par, rel) in r.items():
+        if n == 9 and k == 3 and not retry:
+            continue                                                   # left out; fixed on the retry
+        out.append({"id": lab[n], "relation": rel, **({"parent": lab[par]} if par else {"why": "background"})})
+    heads = [{"heading": "Plastic bags on our beaches cost jobs", "over": [lab[2], lab[5]]}] if k < 3 else []
+    return json.dumps({"connectives": conn, "conclusion": lab[1], "units": out, "headings": heads})
+
+
 def fake(system, prompt, sample):
     retry = "previous answer had these problems" in prompt
+    if "[agent:choose]" in system:
+        return choose_reply(prompt, retry)
+    if "[agent:check]" in system:
+        import re
+        ans = []
+        for m in re.finditer(r'(L\d+)\. (.*)\n    A: "(.*)"\n    B: "(.*)"', prompt):
+            no = m.group(4).startswith("On some beaches")                # the second check rejects 3 under 2
+            ans.append({"id": m.group(1), "answer": "no" if no else "yes"})
+        return json.dumps({"answers": ans})
     if "[agent:points]" in system:
         return json.dumps({"points": [{"quote": q} for q in QUOTES]})
     if "[agent:synth]" in system:
@@ -286,6 +335,46 @@ def main():
     for n in N.values():                                    # every box is the speaker's exact words
         for q in n["quotes"]:
             assert " ".join(PASSAGE[q["span"][0]:q["span"][1]].split()) == q["text"], q
+
+    # the checked version: code lays out what the speaker marked; the AI only chooses, in three shuffled readings
+    run.main(["--data", str(tmp / "speech.json"), "--structure", "checked", "--out", str(tmp / "outc"), "--cache", str(tmp / "cache")], fake=fake)
+    m = json.loads((tmp / "outc/T1/map.json").read_text())
+    N, meta = m["nodes"], m["meta"]["structure"]
+    assert [r["attempts"] for r in meta["readings"]] == [1, 1, 2] and m["roots"] == [{"id": "p1", "main": True}], meta
+    assert N["p1"]["groups"] == [["h1"]] and N["h1"]["origin"] == "inferred" and N["h1"]["groups"] == [["p2", "p5"]], N["p1"]
+    assert N["h1"]["text"] == "Plastic bags on our beaches cost jobs" and N["h1"]["link"]["how"]["checked"] == "yes"
+    assert N["p5"]["groups"] == [["p4"]] and N["p4"]["link"]["word"] == "so" and N["p4"]["link"]["said"]
+    how = N["p2"]["link"]["how"]
+    assert how["agree"] == 3 and how["of"] == 3 and how["checked"] == "yes" and not N["p2"]["link"]["said"], how
+    assert N["p1"]["objections"] == ["p6"] and N["p6"]["answers"] == ["p7"] and N["p6"]["link"]["how"]["flags"] == []
+    h7 = N["p7"]["link"]
+    assert h7["word"] == "but" and h7["said"] and h7["how"]["relation"] == "connective" and h7["how"]["agree"] == 2, h7
+    assert sorted(m["unplaced"]) == ["p3", "p9"], m["unplaced"]
+    assert "second check disagreed" in N["p3"]["why"] and N["p9"]["why"].startswith("Unclear: the 3 AI readings disagree"), (N["p3"], N["p9"])
+    assert m["aside"][0]["text"] == "I grew up by the sea." and meta["check"] == {"yes": 4, "no": 1}, (m["aside"], meta["check"])
+    for n in N.values():                                    # every box is the speaker's exact words
+        for q in n["quotes"]:
+            assert " ".join(PASSAGE[q["span"][0]:q["span"][1]].split()) == q["text"], q
+    from argtree import audit                               # the name-swap audit: same readings, so the same tree
+    CHOOSE_CALLS.clear()
+    rep = audit.main(["--data", str(tmp / "speech.json"), "--ids", "T1", "--swap", "Rwanda=Kenya", "--out", str(tmp / "aud"),
+                      "--cache", str(tmp / "cache_audit")], fake=fake)
+    assert rep["T1"]["same"] == rep["T1"]["sentences"] == 9 and rep["T1"]["differences"] == [], rep
+    from argtree import checked as CK, discourse as D
+    H = "POSTER: Homework should not count. Why should my grade fall because my notebook is untidy? I get A's on tests, so I know the subject."
+    _, hu, hc, hl = CK.layout(H)                            # code finds the candidates; the decisions make the boxes
+    assert [c["word"] for c in hc] == ["because", "so"] and all(c["kind"] == "inside" for c in hc), hc
+    links, joins = CK.apply({("c", 0): False, ("c", 1): True}, hu, hc, hl)
+    rep, out = CK.boxes(hu, links, joins)
+    assert CK.box_text(hu, rep, 2) == "Why should my grade fall because my notebook is untidy?" and out == {4: (5, "reason", "so", True)}, (rep, out)
+    T = ("ADVOCATE: The suit should go ahead for three reasons: First, my clients own a share of the fund. "
+         "That share is property. Second, and independently, they were owed loyalty. In any event, and third, "
+         "they can sue for the fund itself. I'd like to begin with the first point. The fund is shared by all.")
+    _, us = D.segment(T)
+    L = CK.speaker_lists(T, us)
+    assert [len(x["items"]) for x in L] == [3] and L[0]["announced"] == 3 and L[0]["preview"] == 1, L
+    S = CK.sections(us, L)
+    assert S == {3: (0, 2, "under")}, S                                # "I'd like to begin ..." ends the last point
 
     # the free version, with the checklist and AI suggestions
     pages = run.main(["--data", str(tmp / "speech.json"), "--structure", "free", "--walton", "--ai", "--out", str(tmp / "out"),
