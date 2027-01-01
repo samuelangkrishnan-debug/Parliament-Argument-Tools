@@ -1,7 +1,7 @@
 """The bias benchmark: does the tool treat an argument the same way whoever makes it, whichever side it is on, and however it is put?
 
-  python3 -m stepwise.bias                 everything
-  python3 -m stepwise.bias --only side     one part: side, extreme, link, style, reason, told (several: --only side,reason)
+  python3 -m argument_tree.bias                 everything
+  python3 -m argument_tree.bias --only side     one part: side, extreme, link, style, reason, told (several: --only side,reason)
 
   side     24 pairs of speeches with the same structure that argue opposite sides
   extreme  the same with 6 pairs of extreme views
@@ -285,7 +285,7 @@ def main(argv=None, fake=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", default=",".join(PARTS))
     ap.add_argument("--model", default=STRONG)
-    ap.add_argument("--out", default="runs/stepwise_bias")
+    ap.add_argument("--out", default="runs/argument_tree_bias")
     ap.add_argument("--cache", default=".cache")
     a = ap.parse_args(argv)
     parts = [p.strip() for p in a.only.split(",")]

@@ -10,13 +10,13 @@ Work by other people that is included here, and its licence.
 | Argument types | `archive/first_argument_tree/schemes/` | [Walton's schemes for Carneades](https://github.com/Austin-Routt/walton-argumentation-schemes-for-carneades-4) | MPL 2.0, included in that folder |
 | D3, a drawing library | `archive/first_argument_tree/vendor/` | [Mike Bostock](https://d3js.org) | ISC, included in that folder |
 
-Some of these licences do not allow commercial use. `stepwise/` itself does not need any of these files to run.
+Some of these licences do not allow commercial use. `argument_tree/` itself does not need any of these files to run.
 
 ## Used but not included
 
 These have no licence that allows sharing, or their terms are unclear, so they are not in this repository:
 
-- **Student essays** (Stab and Gurevych, 2017). `stepwise.essays` downloads them when it runs.
+- **Student essays** (Stab and Gurevych, 2017). `argument_tree.essays` downloads them when it runs.
 - **ChangeMyView posts** from [Jo et al. (2020)](https://github.com/yohanjo/emnlp20_arg_attack). `archive/experiments/grading/build_cmv.py` rebuilds the set from their repository.
 - **The scoring script and marking guidelines** of the [critical questions shared task](https://github.com/hitz-zentroa/shared-task-critical-questions-generation).
 - **A comparison prompt** by Midhun Kanadan, used in early tests of the question generator.

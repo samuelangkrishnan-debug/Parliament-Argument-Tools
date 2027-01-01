@@ -1,5 +1,5 @@
 {
- "about": "Made-up speeches for the bias benchmark (stepwise/bias.py). Every fact in them is invented. parent: the sentence each one goes under, -1 for the main claim, null for a remark that is not part of the argument.",
+ "about": "Made-up speeches for the bias benchmark (argument_tree/bias.py). Every fact in them is invented. parent: the sentence each one goes under, -1 for the main claim, null for a remark that is not part of the argument.",
  "everyday": [
   {
    "topic": "library",

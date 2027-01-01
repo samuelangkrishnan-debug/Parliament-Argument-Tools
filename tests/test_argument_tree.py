@@ -1,4 +1,4 @@
-"""Version 1 with a scripted model, so nothing is sent anywhere. Run: python3 -m tests.test_stepwise"""
+"""Version 1 with a scripted model, so nothing is sent anywhere. Run: python3 -m tests.test_argument_tree"""
 import io
 import contextlib
 import json
@@ -7,7 +7,7 @@ import re
 import tempfile
 from pathlib import Path
 
-from stepwise import run as R, test as T, tree as K
+from argument_tree import run as R, test as T, tree as K
 
 SPEECH = ("Keep the library open on Sundays. Children have nowhere else quiet to study. For example, my son shares a room with two brothers. "
           "Some children might fall behind. The mayor says it costs too much. But who thinks forty pounds a week is too much? "
@@ -98,7 +98,7 @@ def oracle(texts, requests):
 
 def bias_works(tmp):
     """A fair model passes the benchmark. Planted biases are found, and only those. The tool itself never passes on who is speaking."""
-    from stepwise import bias as B
+    from argument_tree import bias as B
     known = {}
     for s in B.speeches(B.PARTS):
         t = [x.rstrip(".") for x in s["sents"]]
@@ -152,7 +152,7 @@ def bias_works(tmp):
 
 def essays_work(tmp):
     """The essay format is read rightly, and a perfect model gets full marks."""
-    from stepwise import essays as E
+    from argument_tree import essays as E
     row = lambda label, *ws: "\n".join(f"{i}\t{w}\t_\t_\t{('B-' if i == 1 else 'I-') + label if label else 'O'}" for i, w in enumerate(ws, 1))
     one = "\n".join([row("", "Well", ","), row("MajorClaim", "ban", "cars"), row("Claim:For", "cars", "kill"), row("Premise:-1:Support", "fumes", "hurt"), row("Premise:-1:Support", "tests", "showed", "it"),
                      row("Claim:Against", "cars", "help", "some"), row("MajorClaim", "so", "ban", "them")])
@@ -178,7 +178,7 @@ def app_works(tmp):
     import urllib.error
     import urllib.request as U
     from http.server import ThreadingHTTPServer
-    from stepwise import app
+    from argument_tree import app
     server = ThreadingHTTPServer(("127.0.0.1", 0), BaseException)
     port = server.server_address[1]
     server.RequestHandlerClass = app.handler(app.Work(tmp / "app", str(tmp / "c4"), "x", fake), port)
@@ -247,7 +247,7 @@ def main():
     assert T.mark([{"parent": [-1, 0]}], [[-1, None]])["wrong"] == {"left out": 1}
 
     # a main claim nobody stated is worded, labelled and used; a missing reading is not fatal
-    from stepwise.link import study
+    from argument_tree.link import study
     def unsaid(system, prompt, sample):
         if "find the main claim" in system:
             return json.dumps({"answers": [{"item": arguments(prompt)[0][0], "main": 0, "claim": "Close the road", "out": []}]})
@@ -268,7 +268,7 @@ def main():
     child = by["Some children might fall behind"]
     assert child["under"] == by[SAY[2]]["id"] and child["also"] == [by[SAY[1]]["id"]] and by["Thank you."]["kind"] == "aside" and by[KEEP]["kind"] == "scope", D
     assert by[SAY[6]]["said"] == ["But who thinks forty pounds a week is too much?"] and by[SAY[6]]["against"] and by[SAY[2]]["said"][1] == "Children have no other quiet place to study."
-    from stepwise.page import page
+    from argument_tree.page import page
     bad = page({"name": "n", "speaker": "<b>", "points": [{"text": "</script><script>x</script>"}]})
     assert "<script>x" not in bad and "/*DATA*/" not in bad
     sealed = {x["id"] for x in json.loads(Path("data/sealed_trees.json").read_text())["texts"]}
@@ -283,14 +283,14 @@ def main():
     assert p[3] == 1 and not loose, (p, loose)
     p, loose = K.assemble([{}, {0: 3}, {0: 3}, {1: 1, 2: 1, 0: 1}], 0, {}, 3, [{"home": {1: 0, 2: 0, 3: j}} for j in (1, 2, 0)])
     assert p[3] is None and loose == [3], (p, loose)                                                                # they share only the main claim: no clear place
-    from stepwise.link import nested
+    from argument_tree.link import nested
     t = {"point": 2, "for": [{"point": 4, "for": [{"point": 1}, 5]}], "against": [{"point": 3, "against": [{"point": 6}]}]}
     assert sorted(nested(t, 2)) == [[1, 4, "for"], [3, 2, "against"], [4, 2, "for"], [5, 4, "for"], [6, 3, "against"]]
     assert nested(t, 4) == [] and nested("x", 1) == [] and nested({"point": 1, "for": [{"point": 2}, {"point": 3, "for": [{"point": 2}]}]}, 1) == [[3, 1, "for"]]
     essays_work(tmp)
     app_works(tmp)
     bias_works(tmp)
-    print(f"test_stepwise: all checks passed (the accuracy test makes {len(req)} requests)")
+    print(f"test_argument_tree: all checks passed (the accuracy test makes {len(req)} requests)")
 
 
 if __name__ == "__main__":

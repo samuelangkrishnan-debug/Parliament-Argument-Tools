@@ -1,4 +1,4 @@
-"""The tool, on your own computer.   python3 -m stepwise.app
+"""The tool, on your own computer.   python3 -m argument_tree.app
 
 Paste a speech; the argument opens as a page to think through. The Gemini key stays in this program and never reaches the page.
 The speech is sent to Gemini. Your answers and notes stay in your browser.
@@ -111,7 +111,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8770)
     ap.add_argument("--model", default=STRONG)
-    ap.add_argument("--out", default="runs/stepwise")
+    ap.add_argument("--out", default="runs/argument_tree")
     ap.add_argument("--no-open", action="store_true")
     a = ap.parse_args()
     try:

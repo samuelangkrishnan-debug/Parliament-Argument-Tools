@@ -1,6 +1,6 @@
 # Archive
 
-Earlier tools and studies. The current tool, `stepwise/`, uses nothing in here.
+Earlier tools and studies. The current tool, `argument_tree/`, uses nothing in here.
 
 ## Tools, oldest first
 
@@ -11,7 +11,7 @@ Earlier tools and studies. The current tool, `stepwise/`, uses nothing in here.
 | `argument_map/` (was `argmap`) | A plain-language map of the argument, made in one request and checked by a second model | Asked the AI to do too much at once |
 | `weak_point_finder/` (was `crux`) | A phone page that led the reader to the weakest point of an argument | Readers chose from options the AI had written, so they weren't reasoning for themselves |
 | `premise_builder/` (was `reason`) | The reader built the premises themselves, or got a short brief | Its fixed list of argument types was too limiting |
-| `pick_the_best_tree/` (was `trees`) | The AI drew three whole trees and another model picked the best | Replaced by `stepwise/`, where the AI takes small steps and code builds the tree |
+| `pick_the_best_tree/` (was `trees`) | The AI drew three whole trees and another model picked the best | Replaced by `argument_tree/`, where the AI takes small steps and code builds the tree |
 
 ## Everything else
 

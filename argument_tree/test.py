@@ -1,8 +1,8 @@
 """How often does the AI put a point where a person put it?  45 short arguments whose trees were drawn by people.
 
-  python3 -m stepwise.test                                  about 45 requests, with the model the tool uses
-  python3 -m stepwise.test --model gemini-3.5-flash-lite    the same with another model
-  python3 -m stepwise.test --final                          45 other texts nobody has tested the AI on. Run it once, when the design is finished.
+  python3 -m argument_tree.test                                  about 45 requests, with the model the tool uses
+  python3 -m argument_tree.test --model gemini-3.5-flash-lite    the same with another model
+  python3 -m argument_tree.test --final                          45 other texts nobody has tested the AI on. Run it once, when the design is finished.
 
 "Links found" is the measure used in published work (F1 for real links). Texts: data/human_trees.json and data/sealed_trees.json.
 """
@@ -139,7 +139,7 @@ def main(argv=None, fake=None):
     ap.add_argument("--first", type=int, default=0, help="only the first N texts")
     ap.add_argument("--model", default=STRONG)
     ap.add_argument("--final", action="store_true", help="the sealed texts; once only")
-    ap.add_argument("--out", default="runs/stepwise_test")
+    ap.add_argument("--out", default="runs/argument_tree_test")
     ap.add_argument("--cache", default=".cache")
     a = ap.parse_args(argv)
     texts = json.loads(Path("data/sealed_trees.json" if a.final else "data/human_trees.json").read_text())["texts"]

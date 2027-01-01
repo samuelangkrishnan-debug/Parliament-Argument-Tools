@@ -1,9 +1,9 @@
 """Does the tree nest the way a person's does?  36 whole student essays whose argument trees were drawn by people.
 
-  python3 -m stepwise.essays            placing points from the points alone, as the tool used to, and with the full text in view, as it does now: 18 essays, once each way
-  python3 -m stepwise.essays --first 36 --readings 3      everything, as the tool runs it: 216 requests
+  python3 -m argument_tree.essays            placing points from the points alone, as the tool used to, and with the full text in view, as it does now: 18 essays, once each way
+  python3 -m argument_tree.essays --first 36 --readings 3      everything, as the tool runs it: 216 requests
 
-The 45 short texts in stepwise.test average five points, and people put 61% of those straight under the main claim, so a flat list scores well there.
+The 45 short texts in argument_tree.test average five points, and people put 61% of those straight under the main claim, so a flat list scores well there.
 These essays average 13 points and people put 28% straight under it. The main claim is given, so this measures nesting alone.
 The essays (Stab & Gurevych 2017) are for research use. They are fetched once into the cache folder and are not part of this project's files.
 """
@@ -114,7 +114,7 @@ def main(argv=None, fake=None, raw=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--first", type=int, default=18, help="only the first N essays")
     ap.add_argument("--readings", type=int, default=1, help="readings of each essay; the tool uses 3")
-    ap.add_argument("--out", default="runs/stepwise_essays")
+    ap.add_argument("--out", default="runs/argument_tree_essays")
     ap.add_argument("--cache", default=".cache")
     a = ap.parse_args(argv)
     if raw is None:

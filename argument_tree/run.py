@@ -1,10 +1,10 @@
 """A speech -> a tree of the speaker's argument, in small steps. Code, not an AI, decides the final tree.
 
-  python3 -m stepwise.app                                   the tool: paste a speech in your browser
-  python3 -m stepwise.run                                   a made-up speech about a library, printed here
-  python3 -m stepwise.run --name market                     another made-up speech
-  python3 -m stepwise.run --text speech.txt --speaker "Minister"
-  python3 -m stepwise.run --main C                          same speech, with point C as the main claim
+  python3 -m argument_tree.app                                   the tool: paste a speech in your browser
+  python3 -m argument_tree.run                                   a made-up speech about a library, printed here
+  python3 -m argument_tree.run --name market                     another made-up speech
+  python3 -m argument_tree.run --text speech.txt --speaker "Minister"
+  python3 -m argument_tree.run --main C                          same speech, with point C as the main claim
 
   1 split      code     sentences and their order
   2 restate    AI       a few sentences at a time; each point stands alone
@@ -268,7 +268,7 @@ def main(argv=None, fake=None):
     ap.add_argument("--main", default="", help="the letter of the point to use as the main claim")
     ap.add_argument("--quotes", action="store_true", help="also print the exact words behind each point")
     ap.add_argument("--model", default=STRONG, help="finds the main claim and places the points")
-    ap.add_argument("--out", default="runs/stepwise")
+    ap.add_argument("--out", default="runs/argument_tree")
     ap.add_argument("--cache", default=".cache")
     a = ap.parse_args(argv)
     if a.text:

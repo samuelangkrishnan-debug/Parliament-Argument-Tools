@@ -10,7 +10,7 @@ Tools that help members of parliament understand and question a speech, without 
 
 ## The tools
 
-| | 1. Argument tree | 2. Guided questions |
+| | 1. [Argument tree](argument_tree) | 2. [Guided questions](guided_questions) |
 | --- | --- | --- |
 | **What it does** | Lays out what the speaker said as a tree: the main claim, and the reasons for it | Also asks questions that point to what the speaker may have left unsaid |
 | **Who finds what's missing** | The reader | The AI suggests, the reader decides |
@@ -25,7 +25,7 @@ You need Python 3 and a [Gemini API key](https://aistudio.google.com/apikey). Sp
 ```
 pip3 install requests
 export GEMINI_API_KEY=your-key-here
-python3 -m stepwise.app
+python3 -m argument_tree.app
 ```
 
 Then paste a speech into the page that opens. To see an example without installing anything, download [`demos/argument-tree.html`](demos/argument-tree.html) and open it in a browser.
@@ -63,10 +63,11 @@ The old tools are in [`archive/`](archive).
 
 ## Repository layout
 
-- `stepwise/`: the argument tree
+- `argument_tree/`: the first tool
+- `guided_questions/`: the second tool, a placeholder until it is built
 - `demos/`: example pages
 - `data/`: speeches and texts used to test it
-- `tests/`: checks that run without an API key (`python3 -m tests.test_stepwise`)
+- `tests/`: checks that run without an API key (`python3 -m tests.test_argument_tree`)
 - `docs/`: how it works, and credits
 - `archive/`: earlier tools and studies, no longer used
 
