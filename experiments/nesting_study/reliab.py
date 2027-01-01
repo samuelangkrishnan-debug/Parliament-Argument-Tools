@@ -18,7 +18,7 @@ def fake(system,prompt,sample):
     miss['x']+=1;return '{"answers": []}'
 texts=json.loads(Path('/home/claude/am/data/human_trees.json').read_text())['texts']
 ag=load(tempfile.mkdtemp(),fake)
-s=study([[bare(t) for t in d['units']] for d in texts],ag,Path(tempfile.mkdtemp()))
+s=study([[bare(t) for t in d['units']] for d in texts],[[(t,[i]) for i,t in enumerate(d['units'])] for d in texts],ag,Path(tempfile.mkdtemp()))
 print('missing',dict(miss),'unusable',sum(r is None for d in s for r in d['whole']+d['down']))
 W=[[drawn(d,[r],len(t['parent']))[0] if r else None for r in d['whole']] for d,t in zip(s,texts)]
 D=[[drawn(d,[r],len(t['parent']))[0] if r else None for r in d['down']] for d,t in zip(s,texts)]

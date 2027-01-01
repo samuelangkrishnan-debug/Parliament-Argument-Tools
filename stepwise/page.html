@@ -192,8 +192,8 @@ function fit(u){                   // shrink a wide tree a little before making 
   u.style.zoom=1;if(innerWidth<=860)return;
   u.style.zoom=Math.max(.84,Math.min(1,(stage.clientWidth-56)/u.scrollWidth));
 }
-function reveal(){                  // bring what is being judged into view
-  const a=[...stage.querySelectorAll('.now>.stem,.near>.stem,.picked>.stem')];if(!a.length)return;
+function reveal(what='.now>.stem,.near>.stem,.picked>.stem'){      // bring what is being judged into view
+  const a=[...stage.querySelectorAll(what)];if(!a.length)return;
   const r=a.map(x=>x.getBoundingClientRect()),b=stage.getBoundingClientRect(),l=Math.min(...r.map(x=>x.left)),t=Math.min(...r.map(x=>x.top)),m=Math.max(...r.map(x=>x.bottom)),q=Math.max(...r.map(x=>x.right));
   if(l<b.left||q>b.right)stage.scrollLeft+=l-b.left-28;
   if(t<b.top||m>b.bottom)stage.scrollTop+=(t+m)/2-(b.top+b.bottom)/2;
@@ -334,11 +334,12 @@ function draw(arrive){
   const[,v='',x='']=(location.hash||'#/').split('/').map(decodeURIComponent),y=panel.scrollTop;
   panel.replaceChildren();
   if(v==='step')step(x);else if(v==='point'&&P[x])point(x);else if(v==='end')end();else start();
-  if(arrive!==undefined){panel.scrollTop=0;reveal();const h=panel.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}else{panel.scrollTop=y}
+  if(arrive!==undefined){panel.scrollTop=0;reveal(v==='end'?'.main>.stem':undefined);const h=panel.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}else{panel.scrollTop=y}
 }
 addEventListener('hashchange',()=>draw(true));
 addEventListener('resize',()=>{const u=stage.querySelector('.tree');if(u)fit(u)});
 draw();
+reveal(/^#\/(step|point)/.test(location.hash)?undefined:'.main>.stem');      // a long speech is taller than the window, so open on the main claim
 </script>
 </body>
 </html>

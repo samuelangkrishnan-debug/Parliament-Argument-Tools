@@ -1,6 +1,6 @@
 """Does the tree nest the way a person's does?  36 whole student essays whose argument trees were drawn by people.
 
-  python3 -m stepwise.essays            the tool's way of placing points, and the same with the full text in view: 18 essays, once each way
+  python3 -m stepwise.essays            placing points from the points alone, as the tool used to, and with the full text in view, as it does now: 18 essays, once each way
   python3 -m stepwise.essays --first 36 --readings 3      everything, as the tool runs it: 216 requests
 
 The 45 short texts in stepwise.test average five points, and people put 61% of those straight under the main claim, so a flat list scores well there.
@@ -128,10 +128,10 @@ def main(argv=None, fake=None, raw=None):
         raw = f.read_text()
     texts, out, trees = parse(raw)[:a.first], Path(a.out), {}
     agent = lambda prompt: Agent({"provider": "gemini", "model": STRONG, "thinking": THINK["whole"], "prompt": str(prompt)}, a.cache, fake)
-    agents = {"old": agent(HERE / "prompts" / "whole.md"), "new": agent(Path("data/whole_speech.md").resolve())}
+    agents = {"old": agent(Path("data/whole_flat.md").resolve()), "new": agent(HERE / "prompts" / "whole.md")}
     print(f"{len(texts)} essays, {sum(len(d['units']) - 1 for d in texts)} points to place. Keep the laptop open. Finished answers are saved.\n", flush=True)
     try:
-        for k, name in (("old", "from the points alone, as the tool does now"), ("new", "with the full text in view")):
+        for k, name in (("old", "from the points alone, as the tool used to"), ("new", "with the full text in view, as the tool does now")):
             print(f"  placing points {name}", flush=True)
             trees[k] = place(texts, agents[k], out / "logs" / ("text" if k == "new" else k), k == "new", a.readings)
     except QuotaExhausted as e:
@@ -139,14 +139,14 @@ def main(argv=None, fake=None, raw=None):
     people, res = [d["parent"] for d in texts], {}
     flat = [[-1 if p == -1 else d["parent"].index(-1) for p in d["parent"]] for d in texts]
     print(f'\n  {"":<28}{"placed as":>11}{"of the deeper":>15}{"right":>8}{"straight under":>16}{"average":>9}{"longest":>9}\n  {"":<28}{"people did":>11}{"points":>15}{"branch":>8}{"main claim":>16}{"depth":>9}{"list":>9}')
-    for name, t in (("People", people), ("A flat list", flat), ("Points alone (now)", trees["old"]), ("With the full text", trees["new"])):
+    for name, t in (("People", people), ("A flat list", flat), ("Points alone (before)", trees["old"]), ("With the full text", trees["new"])):
         m, s = mark(texts, t), shape(t)
         res[name] = {**m, **s, "branch": in_line(texts, t)}
         print(f'  {name:<28}{100 * m["right"] / m["points"]:>10.0f}%{100 * m["deep_right"] / max(1, m["deep"]):>14.0f}%{res[name]["branch"]:>8.0f}{100 * s["top"]:>15.0f}%{s["depth"]:>9.1f}{s["widest"]:>9.1f}')
     print('\n  "Right branch" is out of 100: does a point sit below the same claims as in the person\'s tree, even if a level out?')
     lo, hi = sure(texts, trees["old"], trees["new"])
     res["lead"] = [lo, hi]
-    print(f'\n  Full text minus points alone, 95% range: {lo:+.0f} to {hi:+.0f} points\n  Mistakes, points alone: {", ".join(f"{k} {v}" for k, v in res["Points alone (now)"]["wrong"].items()) or "none"}'
+    print(f'\n  Full text minus points alone, 95% range: {lo:+.0f} to {hi:+.0f} points\n  Mistakes, points alone: {", ".join(f"{k} {v}" for k, v in res["Points alone (before)"]["wrong"].items()) or "none"}'
           f'\n  Mistakes, full text: {", ".join(f"{k} {v}" for k, v in res["With the full text"]["wrong"].items()) or "none"}\n')
 
     def draw(d, t):

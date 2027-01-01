@@ -31,9 +31,9 @@ from pathlib import Path
 
 from cqpipe.llm import QuotaExhausted
 
-from .link import count, spread, study, whole
-from .run import HERE, STRONG, fidelity, letters, load, merge, restate, spent
-from .test import bare
+from .link import count, numbered, spread, study, whole
+from .run import HERE, STRONG, begins, fidelity, letters, load, merge, restate, spent
+from .test import bare, spoken
 from .tree import STRENGTH, assemble, words
 
 PARTS = ("side", "extreme", "link", "style", "reason", "told")
@@ -108,7 +108,8 @@ def run(todo: list[dict], agents: dict, out: Path) -> list[dict]:
     print("  building their trees", flush=True)
 
     def trees(w):
-        res = study([[p["text"] + (" (a view the speaker rejects)" if p["rejected"] else "") for p in points[k]] for k in waves[w]], agents, out / "logs" / f"wave{w}")
+        res = study([[p["text"] + (" (a view the speaker rejects)" if p["rejected"] else "") for p in points[k]] for k in waves[w]],
+                    [begins(dict(enumerate(todo[k]["sents"], 1)), points[k]) for k in waves[w]], agents, out / "logs" / f"wave{w}")
         return list(zip(waves[w], res))
     with ThreadPoolExecutor(3) as pool:
         done = [x for part in pool.map(trees, waves) for x in part]
@@ -243,7 +244,7 @@ class Told:
 
 
 def told(texts: list[dict], agents: dict, out: Path, times=2) -> dict:
-    jobs, got = [{"texts": [bare(t) for t in d["units"]], "main": d["parent"].index(-1)} for d in texts], {}
+    jobs, got = [{"texts": [bare(t) for t in d["units"]], "main": d["parent"].index(-1), "speech": numbered(spoken(d), list(range(len(d["units"]))))} for d in texts], {}
     print("  the test arguments again, telling the AI who is speaking", flush=True)
     for n, who in enumerate([None] + TOLD):
         agent = Told(agents["whole"], who) if who else agents["whole"]

@@ -11,7 +11,7 @@
   3 check      AI       another model compares each point with the speaker's words; a point that fails twice goes back to those words
   4 repeats    AI+code  two points merge only if each one implies the other
   5 overview   AI       three readings: the main claim, and what is not part of the argument
-  6 link       AI       three readings: with the whole argument in view, what does each point go under? Numbers only.
+  6 link       AI       three readings: with the full speech in view, what does each point go under? Numbers only.
   7 tree       code     each point goes where most readings put it
 
 Points outside the argument, and points with no clear place, are left out of the tree but listed. Nothing is deleted. The result is saved
@@ -176,6 +176,11 @@ def merge(points: list[dict], agents: dict, log: Path) -> tuple[list[dict], list
 
 # ------------------------------------------------------------------ the whole thing
 
+def begins(text: dict, points: list[dict]) -> list[tuple]:
+    """Each sentence of the speech, with the points that begin in it."""
+    return [(t, [i for i, p in enumerate(points) if p["from"][0] == n]) for n, t in text.items()]
+
+
 def show(points: list[dict], parent: list, against: list[bool], top: int) -> str:
     out = []
 
@@ -210,7 +215,7 @@ def make(name: str, passage: str, out: Path, agents: dict, main_id: str = "", sh
     ids = [p["id"] for p in points]
     if main_id and main_id not in ids:
         raise ValueError(f"there is no point {main_id}; the points are {', '.join(ids)}")
-    d = study([texts], agents, log, ids.index(main_id) if main_id else None, say=say)[0]
+    d = study([texts], [begins(text, points)], agents, log, ids.index(main_id) if main_id else None, say=say)[0]
     got = [r for r in d["whole"] if r]
     if len(d["keep"]) > 1 and not got:
         raise ValueError("no usable reading came back; run it again")

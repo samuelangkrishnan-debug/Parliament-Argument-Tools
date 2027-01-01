@@ -36,6 +36,11 @@ def bare(t: str) -> str:
     return s[:1].upper() + s[1:] if s else t
 
 
+def spoken(d: dict) -> list[tuple]:
+    """The text itself, linking words and all, with each point where it begins."""
+    return [(t, [i]) for i, t in enumerate(d["units"])]
+
+
 def ups(parent, i):
     out = []
     while parent[i] not in (None, -1) and len(out) < len(parent):
@@ -145,7 +150,7 @@ def main(argv=None, fake=None):
     print(f"{len(texts)} texts, {a.model}. This takes a few minutes.\n", flush=True)
     trees = {}
     try:
-        s = study([[bare(t) for t in d["units"]] for d in texts], agents, out / "logs", say=lambda x: print(f"  {x}", flush=True))
+        s = study([[bare(t) for t in d["units"]] for d in texts], [spoken(d) for d in texts], agents, out / "logs", say=lambda x: print(f"  {x}", flush=True))
         print("\n" + HEAD)
         for name, k in (("One reading", 1), (f"{READINGS} readings (what the tool uses)", READINGS)):
             res[name] = averaged(texts, s, lambda d: [list(c) for c in itertools.combinations(d["whole"], k)])

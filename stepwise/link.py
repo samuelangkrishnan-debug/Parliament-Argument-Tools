@@ -1,10 +1,11 @@
 """Who goes under whom: the two questions put to the AI, and how the answers are counted. Used by run.py and test.py alike.
 
   overview  what is the main claim, and which points are not part of the argument?   3 readings
-  whole     with the whole argument in view, what does each point go under?          3 readings
+  whole     with the full speech in view, what does each point go under?             3 readings
 
 The AI answers both with numbers only. Reading more than once and combining follows MIDGARD (ACL 2024). Code combines the trees (tree.py).
-data/whole_topdown.md asks for a nested tree instead, built from the main claim down. It is not used: it has not been scored.
+data/whole_flat.md is the earlier version of the second question, which showed the points alone. data/whole_topdown.md asks for a nested tree instead,
+built from the main claim down. It is not used: it has not been scored.
 """
 from __future__ import annotations
 
@@ -49,6 +50,12 @@ def put(agent, log: Path, tag: str, items: dict, read, problem: str, accept=None
     return {**partial, **full}
 
 
+def numbered(pieces: list[tuple], keep: list[int]) -> str:
+    """The speech with each point's number placed where that point begins. pieces: [(words, [the points that begin there]), ...] in the order spoken.
+    Numbers follow keep, as in the list of points; anything set aside stays in the text without a number."""
+    return " ".join("".join(f"[{keep.index(i) + 1}] " for i in starts if i in keep) + words for words, starts in pieces)
+
+
 # ------------------------------------------------------------------ the two questions. base: the number of the first argument in a request
 
 def overview(jobs: list[dict], agent, log: Path, tag: str, base: int) -> list[dict | None]:
@@ -91,7 +98,7 @@ def nested(tree, main: int) -> list:
 
 
 def whole(jobs: list[dict], agent, log: Path, tag: str, base: int) -> list[dict | None]:
-    """jobs: {"texts", "main"} and, in the essay test only, "speech". A reading that still misses a few points after being sent back once is used for the points it did place."""
+    """jobs: {"texts", "main", "speech"}; "speech" is left out only to test the points alone. A reading that still misses a few points after being sent back once is used for the points it did place."""
     def links(k, a):
         j = jobs[k - base]
         return {i: v for i, v in links_of(nested(a["tree"], j["main"] + 1) if "tree" in a else a.get("links"), len(j["texts"]), j["main"]).items() if v[0] is not None}
@@ -130,8 +137,8 @@ def spread(jobs: list[dict | None], times: int, ask, tag: str, workers=4, size=S
     return [[r for _, r in sorted(g, key=lambda x: x[0])] for g in got]
 
 
-def study(texts: list[list[str]], agents: dict, log: Path, given=None, times=READINGS, say=lambda s: None) -> list[dict]:
-    """Everything the AI is asked about each argument.
+def study(texts: list[list[str]], speeches: list[list[tuple]], agents: dict, log: Path, given=None, times=READINGS, say=lambda s: None) -> list[dict]:
+    """Everything the AI is asked about each argument. speeches: the words each argument came from, as numbered() takes them.
 
     -> per argument: {"texts" (with an unstated main claim added at the end), "worded": bool, "main": i, "mains": Counter, "out": {i: kind}, "out_votes", "whole": [reading, ...]}
     """
@@ -154,7 +161,7 @@ def study(texts: list[list[str]], agents: dict, log: Path, given=None, times=REA
         d["keep"] = [i for i in range(len(d["texts"])) if i not in d["out"]]
         res.append(d)
     say("working out what goes under what")
-    jobs = [{"texts": [d["texts"][i] for i in d["keep"]], "main": d["keep"].index(d["main"])} if len(d["keep"]) > 1 else None for d in res]
+    jobs = [{"texts": [d["texts"][i] for i in d["keep"]], "main": d["keep"].index(d["main"]), "speech": numbered(s, d["keep"])} if len(d["keep"]) > 1 else None for d, s in zip(res, speeches)]
     for d, g in zip(res, spread(jobs, times, lambda j, tag, b: whole(j, agents["whole"], log, tag, b), "6_whole")):
         k = d["keep"]
         d["whole"] = [r and {"home": {k[i]: k[j] for i, j in r["home"].items()}, "as": {k[i]: w for i, w in r["as"].items()}} for r in g]

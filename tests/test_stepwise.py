@@ -165,7 +165,7 @@ def essays_work(tmp):
                                                                                for i, u in enumerate(d["units"]) if d["parent"][i] != -1}, lambda p: 1, lambda t: "")
     with contextlib.redirect_stdout(io.StringIO()):
         res = E.main(["--readings", "3", "--out", str(tmp / "e"), "--cache", str(tmp / "ec")], fake=model, raw=raw)
-    assert res["With the full text"]["right"] == res["With the full text"]["points"] == 16 and res["Points alone (now)"]["right"] == res["A flat list"]["right"] == 8 and res["Points alone (now)"]["top"] == 1 and res["People"]["depth"] == 1.75, res
+    assert res["With the full text"]["right"] == res["With the full text"]["points"] == 16 and res["Points alone (before)"]["right"] == res["A flat list"]["right"] == 8 and res["Points alone (before)"]["top"] == 1 and res["People"]["depth"] == 1.75, res
     sent = [f.read_text().split("\n", 1)[1] for k in ("old", "text") for f in (tmp / "e/logs" / k).glob("*.prompt.txt")]
     assert len(sent) == len(set(sent)) == 4 * 3 * 2, "every reading must be a fresh request"
     assert res["lead"][0] == 50 and "PERSON" in (tmp / "e/side_by_side.txt").read_text()
@@ -226,6 +226,11 @@ def main():
     assert "(own words)" in r and "2, 9]" in r and "repeats" in r, r
     assert "always" in (tmp / "o/s/2_restate_1.2.prompt.txt").read_text()                                             # sent back with the reason
 
+    seen = (tmp / "o/s/6_whole_1.1.prompt.txt").read_text()                                                          # the AI sees the whole speech, numbered as in its list of points
+    assert ("[1] Keep the library open on Sundays. [2] Children have nowhere else quiet to study. [3] For example, my son shares a room with two brothers. [4] Some children might fall behind. "
+            "[5] The mayor says it costs too much. [6] But who thinks forty pounds a week is too much? [7] Sunday is when the library matters most. I am only talking about term time. "
+            "Children have no other quiet place to study. Thank you.\n") in seen and "3. My son shares a room" in seen and "7. Sunday is when" in seen, seen
+
     d = (tmp / "o/s/tree.argdown").read_text().splitlines()                                                          # Argdown: + supports, - attacks, words attached
     assert d[0].startswith("[A]: The library should stay open on Sundays.  /* Keep the library") and any(x.startswith("    - [F]: Forty pounds") for x in d), d
 
@@ -249,14 +254,14 @@ def main():
         if ("as a tree" in system or "rebuild the tree" in system) and prompt.startswith("ARGUMENT 3\n"):
             return "sorry"
         return answer(system, prompt, lambda p: {}, lambda p: 1, lambda t: "")
-    d = study([["It is loud", "It is dirty"]], R.load(str(tmp / "c3"), unsaid), tmp / "u")[0]
+    d = study([["It is loud", "It is dirty"]], [[("It is loud, and it is dirty.", [0, 1])]], R.load(str(tmp / "c3"), unsaid), tmp / "u")[0]
     assert d["worded"] and d["texts"][-1] == "Close the road" and d["main"] == 2 and d["whole"][0]["home"] == {0: 2, 1: 2} and d["whole"][2] is None, d
 
     def flaky(system, prompt, sample):                                                                            # a bad second reply must not lose the good answers in the first
         if "find the main claim" in system:
             return answer(system, prompt, lambda p: {}, lambda p: 1, lambda t: "")
         return "sorry" if sample else json.dumps({"answers": [a for a in json.loads(answer(system, prompt, lambda p: {}, lambda p: 1, lambda t: ""))["answers"] if a["item"] != 2]})
-    d = study([["Close it", f"It is loud {i}"] for i in range(3)], R.load(str(tmp / "c5"), flaky), tmp / "f")
+    d = study([["Close it", f"It is loud {i}"] for i in range(3)], [[("Close it.", [0]), ("It is loud.", [1])]] * 3, R.load(str(tmp / "c5"), flaky), tmp / "f")
     assert sum(r is not None for x in d for r in x["whole"]) == 6, d
     D = json.loads((tmp / "o/s/tree.json").read_text())                                                           # what the page is given
     by = {x["text"]: x for x in D["points"]}
