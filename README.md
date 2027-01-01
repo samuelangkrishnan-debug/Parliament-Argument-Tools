@@ -45,6 +45,16 @@ On 17 student essays, the tool put 67% of points where a person did, up from 60%
 
 It has not been tested on real parliamentary speeches or with parliamentarians yet.
 
+## Past work
+
+The argument tree came out of three earlier attempts:
+
+- **Sorting live debate into Toulmin's six parts of an argument.** People rarely say most of those parts out loud, so the results were unreliable.
+- **Checking arguments with formal logic.** The AI "cheated" by adding whatever premise made the argument pass.
+- **Generating critical questions about a speech.** The trees behind the questions were good, but no way of choosing the best three questions clearly beat chance. So I made the tree itself the tool.
+
+[More on the earlier versions](docs/earlier-tools.md)
+
 ## Next steps
 
 - Repeat the test for political bias on the current version
@@ -56,7 +66,7 @@ It has not been tested on real parliamentary speeches or with parliamentarians y
 - `stepwise/`: the argument tree
 - `demos/`: example pages
 - `tests/`: checks that run without an API key (`python3 -m tests.test_stepwise`)
-- `docs/`: how it works, and [earlier versions](docs/earlier-tools.md)
+- `docs/`: how it works, and notes on earlier versions
 
 The other folders hold test data, experiments and earlier versions. The current tool still uses code from `argmap/` and `cqpipe/`.
 
