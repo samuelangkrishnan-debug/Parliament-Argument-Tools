@@ -3,7 +3,7 @@
 The short version is in the [main README](../README.md).
 
 ```
-pip3 install requests pyyaml
+pip3 install requests
 export GEMINI_API_KEY=...
 python3 -m stepwise.app
 ```
@@ -44,4 +44,4 @@ KIT), and "why should I believe that?" from Freeman's theory of argument structu
 informal logic: are the reasons acceptable, relevant and sufficient (Johnson and Blair)? Asking instead of telling follows Danry et al.
 (CHI 2023); showing information without a verdict follows Gajos and Mamykina (IUI 2022). The test texts come from the arg-microtexts
 corpora and keep their CC BY-NC-SA 4.0 licence (non-commercial). Checks without Gemini: `python3 -m tests.test_stepwise`. Earlier tools are described in
-[earlier-tools.md](earlier-tools.md).
+[the archive](../archive/README.md).

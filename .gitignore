@@ -16,4 +16,12 @@ ext/
 .gemini_key
 
 # raw AI replies from building a grading set
-grading/_mapper_logs/
+_mapper_logs/
+
+# other people's work with no licence to share it: kept on the author's computer only (see docs/credits.md)
+archive/data/cmv_attack.json
+archive/data/guidelines.pdf
+archive/grading_data/cmv_attack.json
+archive/grading_data/cmv_attack_blind.json
+archive/question_scoring/official_evaluation.py
+archive/critical_question_generator/prompts/baseline_kanadan.md

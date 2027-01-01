@@ -15,8 +15,7 @@ import random
 from collections import Counter
 from pathlib import Path
 
-from cqpipe.llm import QuotaExhausted
-
+from .llm import QuotaExhausted
 from .link import READINGS, count, overview, spread, study
 from .run import STRONG, load, spent
 from .tree import OPENERS, assemble

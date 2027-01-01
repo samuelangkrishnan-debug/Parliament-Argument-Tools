@@ -4,9 +4,9 @@ Tools that help members of parliament understand and question a speech, without 
 
 **Status:** work in progress. The first tool runs. The second is being designed.
 
-![A short argument about homework and grades, laid out as a tree. The main claim is on the left and the reasons branch to the right.](docs/argument-tree.png)
+![A short made-up speech about opening a library on Sundays, laid out as a tree. The main claim is on the left and the reasons branch to the right.](docs/example-tree.png)
 
-*Output from an earlier version of the first tool, for a public Reddit post.*
+*Output from an earlier version of the first tool, for a made-up speech.*
 
 ## The tools
 
@@ -23,12 +23,12 @@ Neither tool says whether an argument is right.
 You need Python 3 and a [Gemini API key](https://aistudio.google.com/apikey). Speeches are sent to Google's Gemini, which may charge for it.
 
 ```
-pip3 install requests pyyaml
+pip3 install requests
 export GEMINI_API_KEY=your-key-here
 python3 -m stepwise.app
 ```
 
-Then paste a speech into the page that opens. To see an example without installing anything, download [`demos/Argument tree.html`](demos/Argument%20tree.html) and open it in a browser.
+Then paste a speech into the page that opens. To see an example without installing anything, download [`demos/argument-tree.html`](demos/argument-tree.html) and open it in a browser.
 
 ## How the argument tree works
 
@@ -53,7 +53,7 @@ The argument tree came out of three earlier attempts:
 - **Checking arguments with formal logic.** The AI "cheated" by adding whatever premise made the argument pass.
 - **Generating critical questions about a speech.** The trees behind the questions were good, but no way of choosing the best three questions clearly beat chance. So I made the tree itself the tool.
 
-[More on the earlier versions](docs/earlier-tools.md)
+The old tools are in [`archive/`](archive).
 
 ## Next steps
 
@@ -65,13 +65,13 @@ The argument tree came out of three earlier attempts:
 
 - `stepwise/`: the argument tree
 - `demos/`: example pages
+- `data/`: speeches and texts used to test it
 - `tests/`: checks that run without an API key (`python3 -m tests.test_stepwise`)
-- `docs/`: how it works, and notes on earlier versions
-
-The other folders hold test data, experiments and earlier versions. The current tool still uses code from `argmap/` and `cqpipe/`.
+- `docs/`: how it works, and credits
+- `archive/`: earlier tools and studies, no longer used
 
 ## Credits
 
 I designed the method and made the decisions. AI (Claude) wrote much of the code.
 
-Test data and code by others are listed in [docs/credits.md](docs/credits.md).
+Test data and code by others, with their licences, are listed in [docs/credits.md](docs/credits.md).

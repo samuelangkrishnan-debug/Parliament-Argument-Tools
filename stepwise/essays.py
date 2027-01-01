@@ -19,9 +19,8 @@ from pathlib import Path
 
 import requests
 
-from argmap.build import Agent
-from cqpipe.llm import LLMError, QuotaExhausted
-
+from .agent import Agent
+from .llm import LLMError, QuotaExhausted
 from .link import READINGS, count, spread, whole
 from .run import HERE, STRONG, THINK, spent
 from .test import bare, mark, ups

@@ -1,8 +1,8 @@
 """A speech -> a tree of the speaker's argument, in small steps. Code, not an AI, decides the final tree.
 
   python3 -m stepwise.app                                   the tool: paste a speech in your browser
-  python3 -m stepwise.run                                   the homework speech, printed here
-  python3 -m stepwise.run --name panhandling                or pension
+  python3 -m stepwise.run                                   a made-up speech about a library, printed here
+  python3 -m stepwise.run --name market                     another made-up speech
   python3 -m stepwise.run --text speech.txt --speaker "Minister"
   python3 -m stepwise.run --main C                          same speech, with point C as the main claim
 
@@ -26,10 +26,9 @@ import string
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from argmap.build import Agent
-from argmap.text import sentences
-from cqpipe.llm import QuotaExhausted
-
+from .agent import Agent
+from .sentences import sentences
+from .llm import QuotaExhausted
 from .link import count, rows, study
 from .page import argdown, page
 from .tree import assemble, strength_changes
@@ -38,8 +37,7 @@ HERE = Path(__file__).resolve().parent
 # The small model rewords; the stronger one checks it and builds the tree. On the 45 test texts the stronger one placed 75% of points, the small one 66%.
 SMALL, STRONG = "gemini-3.5-flash-lite", "gemini-3.8-flash"
 THINK = {"restate": "low", "check": "low", "repeats": "low", "main": "medium", "whole": "medium"}
-SPEECHES = {"homework": ("data/cmv_attack.json", "CMV_bp4emo"), "panhandling": ("data/cmv_attack.json", "CMV_a6w4um"),
-            "pension": ("data/scotus_open.json", "SCOTUS_2019.17-1712_pet")}
+SPEECHES = Path("data/bias_speeches.json")                   # made-up speeches to try it on
 CHUNK = 5                                                    # sentences restated at a time
 
 
@@ -264,7 +262,7 @@ def spent(agents: dict) -> str:
 
 def main(argv=None, fake=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--name", choices=list(SPEECHES), default="homework")
+    ap.add_argument("--name", default="library", help="a made-up speech: library, market, bins, night bus, park lights or school start")
     ap.add_argument("--text")
     ap.add_argument("--speaker", default="The speaker")
     ap.add_argument("--main", default="", help="the letter of the point to use as the main claim")
@@ -276,9 +274,10 @@ def main(argv=None, fake=None):
     if a.text:
         name, passage = Path(a.text).stem, f"{a.speaker}: {Path(a.text).read_text().strip()}"
     else:
-        name, (f, pid) = a.name, SPEECHES[a.name]
-        d = json.loads(Path(f).read_text())
-        passage = next(i["intervention"] for i in (d.values() if isinstance(d, dict) else d) if i["intervention_id"] == pid)
+        made_up = {s["topic"]: s["styles"]["plain"] for s in json.loads(SPEECHES.read_text())["everyday"]}
+        if a.name not in made_up:
+            raise SystemExit(f"--name must be one of: {', '.join(made_up)}")
+        name, passage = a.name, f"{a.speaker}: {' '.join(made_up[a.name])}"
     agents = load(a.cache, fake, a.model)
     try:
         r = make(name, passage, Path(a.out), agents, a.main.strip(), a.quotes)

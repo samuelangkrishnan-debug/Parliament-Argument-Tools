@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argument tree</title>
+<style>
+:root{--paper:#fff;--desk:#eef2f0;--ink:#1b2430;--soft:#5a6470;--rule:#aebbb5;--yes:#0e6b4f;--unsure:#8a5a00;--no:#b3261e;--gap:#fdf6e6;
+ --own:"Iowan Old Style",Charter,Georgia,serif;--ui:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+@media screen and (prefers-color-scheme:dark){:root{--paper:#1a2026;--desk:#242c33;--ink:#e8ecea;--soft:#a5b0b5;--rule:#5c6b75;--yes:#6cc9a4;--unsure:#e5b45c;--no:#f08a80;--gap:#2e2a1e}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--ui);display:grid;grid-template-columns:minmax(0,1fr) 392px}
+button,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+h1:focus{outline:none}ul,ol{list-style:none;margin:0;padding:0}p{margin:0}
+.soft{color:var(--soft)}.small{font-size:14.5px}.said{font-family:var(--own);color:var(--soft);font-size:15.5px;line-height:1.45;margin-top:5px}
+.link{background:none;border:0;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px}
+/* the tree */
+#stage{overflow:auto;height:100vh;padding:28px 28px 60px;position:relative}
+#stage>.home{display:inline-block;margin-bottom:16px;color:var(--soft);font-size:15px}
+.tree{width:max-content}
+.tree li{display:flex;align-items:center;position:relative;padding:7px 0}
+.tree ul{position:relative;margin-left:22px}
+.tree ul>li{padding-left:24px}
+.tree ul>li::before{content:"";position:absolute;left:0;top:50%;width:24px;border-top:2px solid var(--rule)}
+.tree ul>li::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--rule)}
+.tree ul>li:first-child::after{top:50%}.tree ul>li:last-child::after{bottom:50%}.tree ul>li:only-child::after{display:none}
+.stem{position:relative;flex:none}
+.parent>.stem::after{content:"";position:absolute;left:100%;top:50%;width:22px;border-top:2px solid var(--rule)}
+.box{display:block;width:max-content;max-width:232px;text-align:left;background:var(--paper);border:1.5px solid var(--rule);border-radius:7px;padding:9px 12px;font-size:15px;line-height:1.35}
+button.box:hover{border-color:var(--ink)}
+.main>.stem>.box{font-weight:600;font-size:17px;max-width:250px;padding:12px 14px;border-color:var(--ink)}
+.tag{display:block;font-size:13px;font-weight:400;color:var(--soft);margin-top:4px}
+.role{display:block;font-size:13px;font-weight:600;color:var(--soft)}
+.stands>.stem>.box{border-color:var(--yes)}.stands>.stem .tag{color:var(--yes)}
+.falls>.stem>.box,.left>.stem>.box{border-color:var(--no)}.falls>.stem .tag,.left>.stem .tag{color:var(--no)}
+.if>.stem>.box,.unsure>.stem>.box,.weaker>.stem>.box{border-color:var(--unsure)}.if>.stem .tag,.unsure>.stem .tag,.weaker>.stem .tag{color:var(--unsure)}
+.dud>.stem>.box{text-decoration:line-through;color:var(--soft)}
+.hole>.stem>.box{border:2px dashed var(--unsure);background:var(--gap)}
+.focus .box{color:var(--soft)}
+.focus .now>.stem>.box{background:var(--ink);border-color:var(--ink);color:var(--paper)}.focus .now>.stem .tag,.focus .now>.stem .role{color:inherit}
+.focus .near>.stem>.box{color:var(--ink);background:var(--desk);box-shadow:0 0 0 1.5px var(--ink)}
+.focus .hole>.stem>.box{color:var(--ink)}
+.picked>.stem>.box{box-shadow:0 0 0 3px var(--ink)}
+.box .said{font-size:14.5px;font-weight:400;display:block}
+.out{margin-top:36px;max-width:620px;font-size:15px}.out summary{cursor:pointer;font-weight:600;width:fit-content}.out .box{margin-top:8px;max-width:560px}
+/* the walkthrough */
+#panel{height:100vh;overflow:auto;border-left:1px solid var(--rule);padding:26px 26px 40px}
+#panel h1{font-size:22px;line-height:1.3;margin:0 0 10px;font-weight:600}
+.where{color:var(--soft);font-size:14.5px;margin-bottom:4px}
+.claim{font-size:18px;font-weight:600;line-height:1.35;margin:14px 0 16px}
+.btn{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:9px 16px;min-height:44px}.btn:hover{border-color:var(--ink)}
+.go{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.answers{display:grid;gap:8px}
+.answers button{min-height:46px;padding:8px 14px;text-align:left;background:var(--paper);border:1.5px solid var(--rule);border-radius:7px;font-weight:600}.answers button:hover{border-color:var(--ink)}
+.answers [aria-pressed=true]{color:var(--paper)}
+.answers [data-c=yes][aria-pressed=true]{background:var(--yes);border-color:var(--yes)}.answers [data-c=mid][aria-pressed=true]{background:var(--unsure);border-color:var(--unsure)}.answers [data-c=no][aria-pressed=true]{background:var(--no);border-color:var(--no)}
+.mini{display:flex;gap:0;margin-top:7px}.mini button{flex:1;min-height:38px;padding:5px 8px;text-align:center;font-weight:400;border-width:1px;border-radius:0;margin-left:-1px}.mini button:first-child{border-radius:6px 0 0 6px;margin:0}.mini button:last-child{border-radius:0 6px 6px 0}
+.gap{margin-top:12px;padding:12px 14px 14px;border:2px dashed var(--unsure);border-radius:7px;background:var(--gap)}.gap label{display:block;font-weight:600;margin-bottom:6px}
+textarea{display:block;width:100%;resize:vertical;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper)}
+details.help{margin-top:12px}.help summary{cursor:pointer;width:fit-content}.help ul{list-style:disc;padding-left:20px;margin-top:8px}.help li{margin-bottom:6px}
+.then{border-top:1px solid var(--rule);margin-top:20px;padding-top:16px}.then h2,.sec h2{font-size:16.5px;margin:0 0 4px}.then li{padding:9px 0}
+.turn{margin-top:24px;padding-top:18px;border-top:1px solid var(--rule)}
+select{width:100%;padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);margin-top:5px}#panel label.f{display:block;font-weight:600;margin-top:16px}
+.sec{margin-top:26px}.qs li{padding:12px 0;border-top:1px solid var(--rule)}.qs .q{font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:860px){body{display:block;height:auto}html{height:auto}#stage{height:46vh;padding:18px;border-bottom:1px solid var(--rule)}#panel{height:auto;border:0;padding:20px 18px 50px}}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{display:block}#stage,#panel{height:auto;overflow:visible;border:0}.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="The argument as a tree"></main>
+<aside id="panel" aria-label="Walkthrough"></aside>
+<div class="sr" aria-live="polite" id="live"></div>
+<script>
+const DATA={"name": "library", "speaker": "The speaker", "points": [{"id": "A", "text": "The library should open on Sundays", "said": ["The library should open on Sundays."], "before": "", "own_words": false, "under": null, "against": false, "kind": "main", "also": [], "maybe_main": false}, {"id": "B", "text": "Sunday opening would help students", "said": ["Sunday opening would help students."], "before": "The library should open on Sundays.", "own_words": false, "under": "A", "against": false, "kind": "", "also": [], "maybe_main": false}, {"id": "C", "text": "Many students have no quiet room at home", "said": ["Many students have no quiet room at home."], "before": "Sunday opening would help students.", "own_words": false, "under": "B", "against": false, "kind": "", "also": [], "maybe_main": false}, {"id": "D", "text": "Last June, every seat was taken by ten in the morning", "said": ["Last June, every seat was taken by ten in the morning."], "before": "Many students have no quiet room at home.", "own_words": false, "under": "C", "against": false, "kind": "", "also": [], "maybe_main": false}, {"id": "E", "text": "Sunday opening would also help parents", "said": ["It would also help parents."], "before": "Last June, every seat was taken by ten in the morning.", "own_words": false, "under": "A", "against": false, "kind": "", "also": [], "maybe_main": false}, {"id": "F", "text": "Parents work on the other days of the week", "said": ["Parents work on the other days of the week."], "before": "It would also help parents.", "own_words": false, "under": "E", "against": false, "kind": "", "also": [], "maybe_main": false}, {"id": "G", "text": "Some say that the library opening costs too much", "said": ["Some say that it costs too much."], "before": "Parents work on the other days of the week.", "own_words": false, "under": "A", "against": true, "kind": "", "also": [], "maybe_main": false}, {"id": "H", "text": "The extra cost is one evening's parking money", "said": ["But the extra cost is one evening's parking money."], "before": "Some say that it costs too much.", "own_words": false, "under": "G", "against": true, "kind": "", "also": [], "maybe_main": false}]};
+for(const p of DATA.points){p.said??=[];p.also??=[];p.under??=null;p.against=!!p.against}      // speeches laid out by an earlier version
+const P=Object.fromEntries(DATA.points.map(p=>[p.id,p])),ids=DATA.points.map(p=>p.id);
+const fresh=()=>({ans:{},at:Object.fromEntries(ids.map(i=>[i,{under:P[i].under,against:P[i].against}])),main:DATA.points.find(p=>p.kind==='main').id});
+let h=0;for(const c of JSON.stringify(DATA.points))h=(h*31+c.charCodeAt(0))|0;
+const KEY='argument4:'+DATA.name+':'+h;
+let S=fresh();
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.at&&P[x.main]&&ids.every(i=>x.at[i]))S=x}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- the argument */
+const A=i=>S.ans[i]||{};
+const put=(i,o)=>{S.ans[i]={...A(i),...o};save()};
+const kids=i=>ids.filter(c=>S.at[c].under===i);
+const R=i=>kids(i).filter(c=>!S.at[c].against);
+const O=i=>kids(i).filter(c=>S.at[c].against);
+const up=i=>S.at[i].under;
+const inTree=i=>{for(;i;i=up(i))if(i===S.main)return true;return false};
+const below=i=>[i,...kids(i).flatMap(below)];
+const depth=i=>i===S.main?0:1+depth(up(i));
+const isReply=i=>!!up(i)&&S.at[i].against&&isObj(up(i));
+const isObj=i=>!!up(i)&&S.at[i].against&&!isObj(up(i));
+const dud=(c,i)=>(A(c).useless||[]).includes(i);      // crossed out by the reader: it doesn't help this claim
+const tidy=t=>(t||'').trim().replace(/^(only )?if /i,'').replace(/[.\s]+$/,'');
+const quoted=i=>'“'+P[i].text+'”';
+
+/* One step for each claim that has reasons, and one for each objection. The main claim, what is said against it, and the reasons just under it
+   come first; everything deeper is optional. */
+function steps(){
+  const out=[];
+  let level=[S.main];
+  while(level.length){
+    const next=[];
+    for(const c of level){
+      if(R(c).length)out.push({key:'claim-'+c,type:'claim',id:c,deep:c!==S.main&&depth(c)>1});
+      if(!isObj(c))for(const x of O(c))out.push({key:'objection-'+x,type:'objection',id:x,deep:c!==S.main});
+      next.push(...kids(c));
+    }
+    level=next;
+  }
+  return[...out.filter(s=>!s.deep),...out.filter(s=>s.deep)];
+}
+const bare=i=>R(i).length>0&&R(i).every(x=>dud(i,x));          // the reader crossed out every reason
+const answered=s=>s.type==='claim'?bare(s.id)||!!A(s.id).follows:!!A(s.id).dealt;
+
+/* What the reader's answers add up to. A claim falls if its reasons don't show it, or if every reason that helps has fallen. */
+function state(i){
+  const r=R(i),a=A(i);
+  if(!r.length)return{yes:'stands',unsure:'unsure',no:'falls'}[a.accept]||'open';
+  if(a.follows==='no'||bare(i))return'falls';
+  const use=r.filter(x=>!dud(i,x)),st=use.map(state);
+  if(st.every(x=>x==='falls'))return'falls';
+  if(!a.follows)return'open';
+  if(a.follows==='if')return'if';
+  if(st.some(x=>x==='stands'||x==='weaker'))return st.includes('falls')||use.length<r.length?'weaker':'stands';
+  return st.some(x=>x==='unsure'||x==='if')?'unsure':'open';
+}
+function objection(i){            // open, answered, part, left
+  const a=A(i),r=O(i);
+  if(R(i).length&&state(i)==='falls')return'answered';
+  if(a.dealt==='no'||r.length&&r.every(x=>state(x)==='falls'))return'left';
+  return a.dealt==='part'?'part':a.dealt==='yes'?'answered':'open';
+}
+const dotOf=i=>isObj(i)?{answered:'stands',part:'unsure',left:'left',open:'open'}[objection(i)]:state(i);
+function word(i){
+  if(isObj(i))return{answered:O(i).length?'Answered':"You don't think it counts",part:O(i).length?'Only partly answered':'Counts a little',left:'Left unanswered',open:''}[objection(i)];
+  const r=R(i),a=A(i),s=state(i),n=r.length;
+  if(!n)return{stands:'You accept this',unsure:"You're not sure",falls:"You don't accept this",open:''}[s];
+  if(s==='falls')return bare(i)?'None of its reasons help':a.follows==='no'?(n>1?"Its reasons don't show it":"Its reason doesn't show it"):n>1?'None of its reasons are left standing':'Its reason has fallen';
+  if(s==='if')return'Only if '+(tidy(a.gap)||'something else is true');
+  if(s==='weaker'){const g=r.filter(x=>dud(i,x)||state(x)==='falls').length;return g+' of its '+n+' reasons '+(g>1?'are':'is')+' gone'}
+  return{stands:n>1?'Follows from reasons you accept':'Follows from a reason you accept',unsure:'Rests on a point that is still in doubt',open:''}[s];
+}
+const MARK={stands:'✓',falls:'✕',left:'!',if:'?',unsure:'?',weaker:'–',open:''};
+
+/* ---------- drawing: the tree stays on screen, the walkthrough sits beside it */
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const btn=(cls,text,f)=>{const b=el('button',cls,text);b.type='button';b.onclick=f;return b};
+const stage=document.getElementById('stage'),panel=document.getElementById('panel');
+const say=t=>{document.getElementById('live').textContent=t};
+const go=h=>{if(location.hash===h)draw(true);else location.hash=h};
+const flat=t=>t.toLowerCase().replace(/’/g,"'").replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+const exact=i=>P[i].own_words||P[i].said.length>0&&flat(P[i].said.join(' '))===flat(P[i].text);      // the point is already in the speaker's own words
+const said=i=>P[i].said.length?el('span','said','“'+P[i].said.join(' ')+'”'):el('span','tag','Never said outright. The AI worded it.');
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const stepOf=i=>{const s=steps();return s.find(x=>x.id===i)||s.find(x=>x.id===up(i))};
+
+/* now: the claim being judged. near: its reasons, shown with the speaker's words. */
+function tree({now=null,near=[],picked=null}={}){
+  const item=i=>{
+    const k=kids(i),st=dotOf(i),w=word(i),gap=A(i).follows==='if'&&(tidy(A(i).gap)||i===now),li=el('li',[st,i===S.main?'main':'',i===now?'now':'',near.includes(i)?'near':'',i===picked?'picked':'',up(i)&&dud(up(i),i)?'dud':'',k.length||gap?'parent':''].join(' '));
+    const s=el('div','stem'),b=btn('box',null,()=>go('#/point/'+i));
+    if(isObj(i)||isReply(i))b.append(el('span','role',isObj(i)?'Objection':'Reply'));
+    b.append(el('span','',P[i].text));
+    if(near.includes(i)&&!exact(i)||i===picked)b.append(said(i));
+    if(w&&!(gap&&A(i).follows==='if'))b.append(el('span','tag',(MARK[st]?MARK[st]+' ':'')+w));
+    else if(gap)b.append(el('span','tag','? Only if…'));
+    s.append(b);li.append(s);
+    if(k.length||gap){
+      const u=el('ul');k.forEach(c=>u.append(item(c)));
+      if(gap){const h=el('li','hole'),t=el('div','stem'),x=el('div','box');x.append(el('span','role','You added'),el('span','',tidy(A(i).gap)||'What is missing?'));x.id=i===now?'hole':'';t.append(x);h.append(t);u.append(h)}
+      li.append(u);
+    }
+    return li;
+  };
+  const u=el('div','tree'+(now?' focus':'')),r=el('ul');r.style.margin=0;const li=item(S.main);li.style.paddingLeft=0;li.classList.add('root');r.append(li);u.append(r);
+  const keep=[stage.scrollLeft,stage.scrollTop],out=ids.filter(i=>!up(i)&&i!==S.main);
+  stage.replaceChildren();
+  if(location.protocol.startsWith('http')){const a=el('a','home','All speeches');a.href='/';stage.append(a)}
+  stage.append(u);
+  if(out.length){const d=el('details','out');d.open=!!picked&&!inTree(picked);d.append(el('summary','',`Left out of the tree (${out.length})`));out.forEach(i=>{const b=btn('box',P[i].text,()=>go('#/point/'+i));if(i===picked)b.style.boxShadow='0 0 0 3px var(--ink)';d.append(b)});stage.append(d)}
+  fit(u);stage.scrollTo(...keep);
+}
+function fit(u){                   // shrink a wide tree a little before making people scroll
+  u.style.zoom=1;if(innerWidth<=860)return;
+  u.style.zoom=Math.max(.84,Math.min(1,(stage.clientWidth-56)/u.scrollWidth));
+}
+function reveal(what='.now>.stem,.near>.stem,.picked>.stem'){      // bring what is being judged into view
+  const a=[...stage.querySelectorAll(what)];if(!a.length)return;
+  const r=a.map(x=>x.getBoundingClientRect()),b=stage.getBoundingClientRect(),l=Math.min(...r.map(x=>x.left)),t=Math.min(...r.map(x=>x.top)),m=Math.max(...r.map(x=>x.bottom)),q=Math.max(...r.map(x=>x.right));
+  if(l<b.left||q>b.right)stage.scrollLeft+=l-b.left-28;
+  if(t<b.top||m>b.bottom)stage.scrollTop+=(t+m)/2-(b.top+b.bottom)/2;
+}
+function answers(label,names,now,f,mini){
+  const g=el('div','answers'+(mini?' mini':''));g.setAttribute('role','group');g.setAttribute('aria-label',label);
+  for(const[v,c,t]of names){const b=btn('',t,()=>f(v));b.dataset.c=c;b.dataset.v=v;b.setAttribute('aria-pressed',now===v);g.append(b)}
+  return g;
+}
+const HELP=['Could the reasons be true and the claim still be false?','Does the claim say more than the reasons do? Look for words like “always”, “all” and “should”.','Would you judge this step the same way if the other side had said it?'];
+
+/* ---------- the panel */
+function start(){
+  tree();
+  const all=steps(),first=all.filter(x=>!x.deep),begun=all.some(answered),next=all.find(x=>!answered(x));
+  panel.append(el('h1','','What the speaker argues'),el('p','','The main claim is on the left. Each point on its right is a reason for it, or an objection to it.'));
+  const p=el('p','soft small','An AI reworded the points and arranged them. It has not judged them. Press any point to see the speaker’s words or move it.');p.style.margin='12px 0 22px';panel.append(p);
+  const r=el('div','row');if(all.length)r.append(btn('btn go',begun?(next?'Carry on':'See what is left standing'):`Walk through it (${plural(first.length,'step')})`,()=>go(next?'#/step/'+next.key:'#/end')));panel.append(r);
+}
+function step(key){
+  const all=steps(),n=all.findIndex(x=>x.key===key),s=all[n];if(!s)return start();
+  const c=s.id,a=A(c),claim=s.type==='claim',list=claim?R(c):O(c),group=all.filter(x=>x.deep===s.deep),many=list.length>1;
+  const redraw=(sel,t)=>{draw();const b=document.querySelector(sel);if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}if(t)say(t)};
+  tree({now:claim||list.length?c:up(c),near:claim||list.length?list:[c]});
+  panel.append(el('p','where',s.deep?`Going deeper, ${group.indexOf(s)+1} of ${group.length}`:`Step ${group.indexOf(s)+1} of ${group.length}`));
+  let names,now,field;
+  if(claim){
+    panel.append(el('h1','',many?'Suppose the outlined reasons are true. Does the claim follow?':'Suppose the outlined reason is true. Does the claim follow?'),el('p','claim',P[c].text));
+    names=[['yes','yes','It follows'],['if','mid','Only if…'],['no','no',"It doesn't follow"]];now=bare(c)?'bare':a.follows;field='follows';
+  }else if(list.length){
+    panel.append(el('h1','','The speaker raises this objection. Does the reply deal with it?'),el('p','claim',P[c].text));
+    names=[['yes','yes','It does'],['part','mid','Only partly'],['no','no',"It doesn't"]];now=a.dealt;field='dealt';
+  }else{
+    panel.append(el('h1','','The speaker leaves this objection unanswered. How much does it count?'),el('p','claim',P[c].text));
+    names=[['yes','yes','Not at all'],['part','mid','A little'],['no','no','A lot']];now=a.dealt;field='dealt';
+  }
+  if(now==='bare')panel.append(el('p','','You crossed out every reason, so nothing here supports this claim.'));
+  else panel.append(answers('Your answer',names,now,v=>{put(c,{[field]:v});redraw(v==='if'?'#gap':`.answers:not(.mini) [data-v=${v}]`,names.find(x=>x[0]===v)[2]);reveal()}));
+  if(now==='if'){
+    const g=el('div','gap'),l=el('label','','Only if what?'),t=el('textarea');l.htmlFor=t.id='gap';t.rows=2;t.value=a.gap||'';t.placeholder="What would have to be true that the speaker hasn't said?";
+    t.oninput=()=>{put(c,{gap:t.value});const h=document.getElementById('hole');if(h)h.lastChild.textContent=tidy(t.value)||'What is missing?'};g.append(l,t);panel.append(g);
+  }
+  if(claim&&now!=='bare'){const d=el('details','help noprint'),u=el('ul');d.append(el('summary','small soft','Help me think'));HELP.forEach(x=>u.append(el('li','small',x)));d.append(u);panel.append(d)}
+  if(now){
+    const t=el('section','then'),u=el('ul'),leaf=list.filter(i=>!R(i).length);
+    t.append(el('h2','',leaf.length?(claim?'Now stop supposing. Do you accept them?':'Do you accept the reply itself?'):'Do any of them not help?'));
+    list.forEach(i=>{
+      const off=claim&&dud(c,i);if(R(i).length&&!(claim&&many))return;
+      const li=el('li');li.dataset.i=i;li.append(el('span','',P[i].text));
+      if(!off&&!R(i).length)li.append(answers('Do you accept: '+P[i].text,[['yes','yes','Yes'],['unsure','mid','Not sure'],['no','no','No']],A(i).accept,v=>{put(i,{accept:v});redraw(`[data-i="${i}"] [data-v=${v}]`,v)},true));
+      else if(!off)li.append(el('p','small soft','It has its own step.'));
+      if(claim&&many){const b=btn('link small soft',off?'Put it back':"It doesn't help either way",()=>{put(c,{useless:off?A(c).useless.filter(y=>y!==i):[...(A(c).useless||[]),i]});redraw(`[data-i="${i}"] .link`,off?'Put back':'Crossed out')});b.style.marginTop='6px';const w=el('div');w.append(b);li.append(w)}
+      u.append(li);
+    });
+    if(u.childNodes.length){t.append(u);panel.append(t)}
+  }
+  const turn=el('div','row turn noprint'),next=all[n+1],stop=!next||next.deep&&!s.deep;
+  turn.append(btn('btn','Back',()=>go(n?'#/step/'+all[n-1].key:'#/')),btn('btn'+(now?' go':''),stop?"See what's left":now?'Next step':'Skip',()=>go(stop?'#/end':'#/step/'+next.key)));panel.append(turn);
+}
+function point(i){
+  tree({picked:i});
+  const d=P[i],inside=inTree(i),mine=below(i),other=d.also.filter(j=>j!==up(i)&&!mine.includes(j)&&inTree(j));
+  panel.append(el('h1','',d.text));if(!exact(i)||!d.said.length)panel.append(said(i));else panel.append(el('p','small soft','These are the speaker’s own words.'));
+  if(d.before){const b=el('p','small soft','Just before this: “'+d.before+'”');b.style.marginTop='12px';panel.append(b)}
+  if(!inside){const t=el('p','small',up(i)?'It goes with a point that is not in the tree.':{scope:'This says what the claim covers. It is not a reason for it.',unplaced:'The AI could not settle where this belongs.',aside:'The AI left this out because it gives no reason for or against anything.'}[d.kind]||'You took this out.');t.style.marginTop='12px';panel.append(t)}
+  if(other.length){const p=el('p','small',"The AI wasn't sure. It also put this under ");p.style.marginTop='12px';other.forEach((j,k)=>p.append(k?' and ':'',btn('link',quoted(j),()=>move(i,j,S.at[i].against))));p.append('.');panel.append(p)}
+  if(i!==S.main){
+    const f=(t,opts,v,on)=>{const l=el('label','f',t),s=el('select');opts.forEach(([a,b])=>{const o=el('option','',b);o.value=a;s.append(o)});s.value=v;s.onchange=()=>on(s.value);l.append(s);panel.append(l)},cut=t=>t.length>60?t.slice(0,60).replace(/\s+\S*$/,'')+'…':t;
+    f('Move it',[['','Leave it out'],['main','Make it the main claim'],...[...new Set([...below(S.main),...(up(i)?[up(i)]:[])])].filter(j=>!mine.includes(j)).map(j=>[j,'Under: '+cut(P[j].text)])],up(i)||'',v=>move(i,v,S.at[i].against));
+    if(up(i))f('What it does there',[['','Gives a reason'],['1',isObj(up(i))?'Replies to it':'Objects to it']],S.at[i].against?'1':'',v=>move(i,up(i),v));
+  }
+  const r=el('div','row turn'),st=inside&&stepOf(i);r.append(btn('btn','Close',()=>go('#/')));if(st)r.append(btn('btn go','Judge this step',()=>go('#/step/'+st.key)));panel.append(r);
+}
+function move(i,to,against){
+  const ask=c=>{if(c&&S.ans[c]){delete S.ans[c].follows;delete S.ans[c].dealt}};      // its reasons changed, so its step opens again
+  ask(up(i));ask(to==='main'?S.main:to);if(to==='main')ask(i);
+  if(to==='main'){const was=S.main;S.at[i]={under:null,against:false};S.main=i;S.at[was]={under:i,against:false}}
+  else S.at[i]={under:to||null,against:to?!!against:false};
+  save();say('Moved');go('#/point/'+i);
+}
+/* Fixed wording, the same for every speaker. Only the reader's own answers decide which questions appear. */
+function questions(){
+  const out=[],add=(i,t,q=i)=>out.push({t,said:exact(q)&&t.includes(P[q].text)?'':P[q].said.join(' ')}),seen=new Set();
+  const leaf=i=>{
+    if(seen.has(i)||R(i).length)return;seen.add(i);
+    if(A(i).accept==='no')add(i,`You ${isReply(i)?'replied':'argued'} that ${quoted(i)}. What is that based on?`);
+    if(A(i).accept==='unsure')add(i,`You ${isReply(i)?'replied':'argued'} that ${quoted(i)}. Can you show that?`);
+  };
+  for(const s of steps()){
+    const c=s.id,a=A(c),it=c===S.main?'your main point':quoted(c);
+    if(s.type==='claim'){
+      const duds=R(c).filter(i=>dud(c,i)),use=R(c).filter(i=>!dud(c,i)),many=use.length>1,src=use.length===1?use[0]:c;
+      if(duds.length&&duds.length===R(c).length);          // nothing left to follow from
+      else if(a.follows==='if'&&tidy(a.gap))add(c,`Your ${many?'reasons only show':'reason only shows'} ${it} if ${tidy(a.gap)}. Why should we accept that?`,src);
+      else if(a.follows==='if')add(c,`Is there something you haven't told us that links your ${many?'reasons':'reason'} to ${it}?`,src);
+      else if(a.follows==='no')add(c,`Even if your ${many?'reasons are':'reason is'} right, why ${many?'are they':'is it'} enough to show ${it}?`,src);
+      duds.forEach(i=>add(i,`You argued that ${quoted(i)}. How does that support ${it}?`));
+      R(c).filter(i=>!duds.includes(i)).forEach(leaf);
+    }else{
+      const o=objection(c),r=O(c);
+      if(r.length&&a.dealt==='no')add(c,`You raised the objection that ${quoted(c)}. How does your reply answer it?`);
+      else if(r.length&&a.dealt==='part')add(c,`You raised the objection that ${quoted(c)}. Does your reply answer all of it?`);
+      else if(!r.length&&(o==='left'||o==='part'))add(c,`You raised the objection that ${quoted(c)}. What is your answer to it?`);
+      r.forEach(leaf);
+    }
+  }
+  return out;
+}
+function verdict(){
+  const s=state(S.main),r=R(S.main),left=r.filter(i=>!dud(S.main,i)&&state(i)!=='falls').length,a=A(S.main),o=steps().filter(x=>x.type==='objection'&&objection(x.id)==='left').length;
+  const v={stands:'For you, the main claim stands.',weaker:`For you, the main claim still stands, on ${left} of its ${r.length} reasons.`,if:`For you, the main claim stands only if ${tidy(a.gap)||'something else is true'}.`,
+    falls:bare(S.main)?'For you, none of the reasons help the main claim.':a.follows==='no'?`For you, the main claim is not shown by its ${r.length>1?'reasons':'reason'}.`:'For you, none of the reasons for the main claim are left standing.',unsure:'For you, the main claim rests on points that are still in doubt.',open:"You haven't settled the main claim yet."}[s];
+  return[v,o?(o===1?'One objection the speaker raises is left unanswered.':`${o} objections the speaker raises are left unanswered.`):''];
+}
+function end(){
+  tree();
+  const all=steps(),done=all.some(answered),todo=all.filter(s=>!s.deep&&!answered(s)),deep=all.filter(s=>s.deep&&!answered(s)),qs=questions();
+  if(!done)return start();
+  const[v,o]=verdict();panel.append(el('p','where',"What's left standing"),el('h1','',v));if(o)panel.append(el('p','',o));
+  const m=el('div','row noprint');m.style.marginTop='16px';
+  if(todo.length)m.append(btn('btn go',`Finish ${plural(todo.length,'step')} you skipped`,()=>go('#/step/'+todo[0].key)));
+  if(deep.length)m.append(btn('btn',`Go deeper: ${plural(deep.length,'more step')}`,()=>go('#/step/'+deep[0].key)));if(m.childNodes.length)panel.append(m);
+  if(qs.length){const s=el('section','sec'),u=el('ul','qs');s.append(el('h2','','Questions you could ask'));for(const{t,said:w}of qs){const li=el('li');li.append(el('p','q',t));if(w)li.append(el('span','said','They said: “'+w+'”'));u.append(li)}s.append(u);panel.append(s)}
+  const r=el('div','row turn noprint'),copy=btn('btn go','Copy as text',async()=>{const x=text();try{await navigator.clipboard.writeText(x)}catch(e){const a=el('textarea');a.value=x;document.body.append(a);a.select();document.execCommand('copy');a.remove()}copy.textContent='Copied';say('Copied')});
+  let sureNow=false;const wipe=btn('btn','Start over',()=>{if(!sureNow){sureNow=true;wipe.textContent='Press again to erase your answers';return}S=fresh();save();go('#/')});
+  r.append(copy,btn('btn','Print',()=>print()),wipe);panel.append(r);
+  if(DATA.speaker!=='The speaker'){const b=btn('link small','Show who said this',()=>{const p=el('p','small','This was '+DATA.speaker+'. Would you have judged any step differently if you had known?');b.replaceWith(p)});b.style.marginTop='18px';panel.append(b)}
+}
+function text(){
+  const[v,o]=verdict(),qs=questions(),L=['The main claim: '+P[S.main].text,'',v];if(o)L.push(o);
+  if(qs.length){L.push('','Questions to ask');for(const{t,said:w}of qs){L.push('','- '+t);if(w)L.push('  They said: "'+w+'"')}}
+  L.push('','The argument');
+  (function line(i,d){const w=word(i);L.push('  '.repeat(d)+'- '+(isObj(i)?'Objection: ':isReply(i)?'Reply: ':'')+P[i].text+(w?' ['+w+']':''));kids(i).forEach(c=>line(c,d+1))})(S.main,0);
+  return L.join('\n');
+}
+
+function draw(arrive){
+  const[,v='',x='']=(location.hash||'#/').split('/').map(decodeURIComponent),y=panel.scrollTop;
+  panel.replaceChildren();
+  if(v==='step')step(x);else if(v==='point'&&P[x])point(x);else if(v==='end')end();else start();
+  if(arrive!==undefined){panel.scrollTop=0;reveal(v==='end'?'.main>.stem':undefined);const h=panel.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}else{panel.scrollTop=y}
+}
+addEventListener('hashchange',()=>draw(true));
+addEventListener('resize',()=>{const u=stage.querySelector('.tree');if(u)fit(u)});
+draw();
+reveal(/^#\/(step|point)/.test(location.hash)?undefined:'.main>.stem');      // a long speech is taller than the window, so open on the main claim
+</script>
+</body>
+</html>

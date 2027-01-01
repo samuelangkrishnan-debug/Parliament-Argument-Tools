@@ -29,8 +29,7 @@ import statistics
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from cqpipe.llm import QuotaExhausted
-
+from .llm import QuotaExhausted
 from .link import count, numbered, spread, study, whole
 from .run import HERE, STRONG, begins, fidelity, letters, load, merge, restate, spent
 from .test import bare, spoken
