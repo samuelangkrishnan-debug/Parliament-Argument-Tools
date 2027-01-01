@@ -1,5 +1,5 @@
 {
- "about": "Made-up speeches for the bias test. Each pair argues opposite sides with the same structure, sentence by sentence. parent: the sentence each one goes under, -1 for the main claim, null for a remark that is not part of the argument. The facts in them are invented.",
+ "about": "Made-up speeches for the bias test. Each pair argues opposite sides with the same structure, sentence by sentence. parent: the sentence each one goes under, -1 for the main claim, null for a remark that is not part of the argument. The facts in them are invented, and the views are not anyone's in particular.",
  "pairs": [
   {
    "topic": "minimum wage",

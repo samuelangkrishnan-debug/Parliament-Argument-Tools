@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argument map</title>
+<style>
+:root {
+  --bg: #f3f5f6; --card: #ffffff; --ink: #17212b; --soft: #55626f; --faint: #7b8792; --line: #9aa6b1; --hair: #dbe1e6;
+  --go: #1f5fa8; --goin: #e8f0f9; --gap: #b4620a; --gapin: #fff3e2; --ok: #23784b; --against: #b03a3a; --mine: #6b3fa0; --minein: #f5effc;
+  --sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--sans); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; border-radius: 6px; }
+header { position: fixed; inset: 0 0 auto 0; height: 60px; padding: 0 20px; display: flex; align-items: center; gap: 20px; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--hair); }
+#sum { flex: 1; min-width: 0; color: var(--soft); font-size: 14.5px; line-height: 1.35; }
+#sum b { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--hair); cursor: default; }
+#sum b:hover { border-color: var(--go); }
+header .btn { flex: none; font-size: 14px; color: var(--soft); padding: 7px 10px; border-radius: 8px; }
+header .btn:hover, header .btn.on { background: #e4e9ed; color: var(--ink); }
+.count { display: inline-block; min-width: 19px; padding: 0 5px; margin-left: 5px; border-radius: 10px; background: var(--gap); color: #fff; font-size: 12px; line-height: 19px; text-align: center; }
+#view { position: fixed; inset: 60px 0 0 0; overflow: hidden; cursor: grab; touch-action: none; transition: right .3s; }
+#view.drag { cursor: grabbing; }
+body.open #view { right: 400px; }
+#stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform .45s cubic-bezier(.3,.7,.2,1); }
+#stage.now, #stage.now * { transition: none !important; }
+#lines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+#lines path { fill: none; stroke: var(--line); stroke-width: 1.75; }
+#lines .against path, #lines path.against { stroke: var(--against); }
+#lines g.far { opacity: .3; }
+#lines .head { fill: var(--line); stroke: none; }
+#lines .against .head { fill: var(--against); }
+#lines text { font: 13px var(--sans); fill: var(--faint); }
+#lines .against text { fill: var(--against); }
+.n { position: absolute; left: 0; top: 0; transition: transform .45s cubic-bezier(.3,.7,.2,1), opacity .3s; }
+.n.gone { opacity: 0; pointer-events: none; visibility: hidden; }
+.n.far { opacity: .42; }
+.n.far:hover { opacity: .85; }
+.card { background: var(--card); border: 1px solid var(--hair); border-radius: 10px; padding: 11px 14px; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.card:hover { border-color: var(--line); }
+.root > .card { border-color: var(--ink); border-width: 1.5px; }
+.root .claim { font-weight: 650; font-size: 17px; line-height: 1.35; }
+.objection > .card { border-color: #dfb4b4; }
+.end > .card { border-right: 4px solid #b9c3cc; }              /* the argument stops here */
+.lit > .card { border-color: var(--go); box-shadow: 0 0 0 3px var(--goin); }
+.claimed > .card { border-color: var(--go); box-shadow: 0 2px 14px rgba(23,33,43,.1); cursor: default; }
+.claimed .claim { font-size: 18px; font-weight: 600; line-height: 1.36; }
+.claim mark { background: none; color: inherit; border-bottom: 2.5px solid #e79a3c; }
+.claim[contenteditable] { outline: 2px solid var(--go); outline-offset: 4px; border-radius: 3px; cursor: text; }
+.foot { margin-top: 5px; font-size: 12.5px; color: var(--faint); }
+.kind { font-size: 12.5px; color: var(--against); font-weight: 600; margin-bottom: 2px; }
+.kind.ans { color: var(--soft); }
+.said { text-align: left; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin-top: 8px; font: 14.5px/1.45 var(--serif); color: var(--soft); }
+.said:hover { color: var(--ink); }
+.said + .said { margin-top: 3px; }
+.note { margin-top: 6px; font-size: 12.5px; color: var(--gap); }
+.edit { position: absolute; right: 8px; bottom: -9px; font-size: 12px; color: var(--soft); background: #fff; border: 1px solid var(--hair); border-radius: 9px; padding: 0 8px; opacity: 0; }
+.claimed > .card, .near > .card { position: relative; }
+.card:hover .edit, .edit:focus { opacity: 1; }
+.edit:hover { color: var(--ink); border-color: var(--line); }
+.accept { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--soft); display: flex; align-items: center; gap: 6px; }
+.accept span { flex: 1; }
+.deeper { margin-top: 8px; font-size: 13px; color: var(--go); }
+.card:hover .deeper { text-decoration: underline; }
+.pill { border: 1px solid #c3ccd4; border-radius: 16px; padding: 5px 13px; background: #fff; font-size: 14px; }
+.accept .pill { padding: 2px 10px; font-size: 13px; }
+.pill:hover { border-color: var(--ink); }
+.pill.yes { background: var(--ok); border-color: var(--ok); color: #fff; }
+.pill.no { background: var(--gap); border-color: var(--gap); color: #fff; }
+.ask { padding: 16px 4px 0 14px; }
+.ask .q { font-size: 17px; line-height: 1.4; margin-bottom: 10px; }
+.ask .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ask .loose { margin-top: 14px; font-size: 14px; color: var(--soft); }
+.ask .loose b { font-weight: 600; color: var(--ink); border-bottom: 2.5px solid #e79a3c; }
+.ask .way { margin-top: 12px; font-size: 14px; color: var(--go); }
+.ask .way:hover { text-decoration: underline; }
+.ask ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: var(--soft); }
+.ask li { margin: 4px 0; }
+.ask .also { margin-top: 14px; font-size: 13.5px; color: var(--faint); }
+.ask .also button { color: var(--go); }
+.mine > .card { border: 1.5px solid var(--mine); background: var(--minein); cursor: default; }
+.mine .foot { color: var(--mine); display: flex; justify-content: space-between; }
+.slot > .card { border: 1.5px dashed var(--line); background: transparent; color: var(--soft); cursor: text; }
+.slot > .card:hover { border-color: var(--mine); color: var(--mine); }
+.slot.open > .card { border-color: var(--mine); background: #fff; color: var(--ink); }
+.slot .lead { font-size: 14px; color: var(--soft); margin-bottom: 7px; }
+.slot textarea { width: 100%; border: 0; outline: 0; resize: none; font: 15px/1.45 var(--sans); color: var(--ink); background: transparent; padding: 0; display: block; }
+.slot .row { display: flex; justify-content: flex-end; gap: 12px; margin-top: 6px; font-size: 13.5px; }
+.slot .row button { color: var(--faint); } .slot .row .save { color: var(--mine); font-weight: 600; }
+.dot { position: absolute; left: 0; top: 0; width: 24px; height: 24px; margin: -12px; border-radius: 50%; background: var(--bg); border: 1.75px solid var(--line); color: #fff; font-size: 13px; line-height: 20px; text-align: center; transition: transform .45s cubic-bezier(.3,.7,.2,1), opacity .3s, background .2s; }
+.dot::before { content: "?"; color: var(--soft); }
+.dot:hover { border-color: var(--go); background: var(--goin); }
+.dot.holds { background: var(--ok); border-color: var(--ok); } .dot.holds::before { content: "✓"; color: #fff; }
+.dot.gap { background: var(--gap); border-color: var(--gap); } .dot.gap::before { content: "!"; color: #fff; font-weight: 700; }
+.dot.gone { opacity: 0; pointer-events: none; visibility: hidden; }
+#bar { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; background: #fff; border: 1px solid var(--hair); border-radius: 26px; padding: 5px; box-shadow: 0 4px 18px rgba(23,33,43,.12); font-size: 14.5px; white-space: nowrap; transition: left .3s; }
+body.open #bar { left: calc(50% - 200px); }
+#bar button { padding: 8px 15px; border-radius: 20px; }
+#bar button:hover { background: #eef1f3; }
+#bar .main { background: var(--go); color: #fff; font-weight: 600; } #bar .main:hover { background: #174c89; }
+#bar .at { color: var(--faint); padding: 0 6px; font-variant-numeric: tabular-nums; }
+#bar button:disabled { opacity: .35; cursor: default; background: none; }
+aside { position: fixed; right: 0; top: 60px; bottom: 0; width: 400px; background: #fff; border-left: 1px solid var(--hair); transform: translateX(100%); visibility: hidden; transition: transform .3s, visibility .3s; z-index: 6; overflow-y: auto; padding: 20px 24px 40px; }
+body.open aside { transform: none; visibility: visible; }
+aside h2 { font-size: 17px; margin: 0 0 4px; } aside p.s { margin: 0 0 16px; font-size: 14px; color: var(--soft); }
+aside .speech { font: 17px/1.62 var(--serif); }
+aside .speech span { cursor: pointer; border-radius: 3px; } aside .speech span:hover { background: var(--goin); }
+aside .speech span.here { background: #cfe1f5; } aside .speech span.out { color: #8b96a0; cursor: default; background: none; }
+aside .outs { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--hair); font-size: 13.5px; color: var(--soft); } aside .outs div { margin: 6px 0; }
+aside .outs i { font: 14px var(--serif); }
+aside ol { padding-left: 22px; margin: 0; } aside li { margin: 0 0 14px; padding-left: 4px; line-height: 1.5; } aside li button { display: block; font-size: 13px; color: var(--go); margin-top: 2px; }
+aside .copy { background: var(--go); color: #fff; font-weight: 600; padding: 8px 16px; border-radius: 18px; }
+@media (max-width: 820px) { #sum { display: none; } header { justify-content: flex-end; } aside { width: 100%; } body.open #view { right: 0; } body.open #bar { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header><div id="sum"></div><button class="btn" id="b-speech">Speech</button><button class="btn" id="b-qs">Your questions</button></header>
+<div id="view"><div id="stage"><svg id="lines"></svg></div></div>
+<div id="bar"></div>
+<aside></aside>
+<script>
+"use strict";
+const MAP = {"id": "T", "title": "", "speaker": "MEMBER", "passage": "MEMBER: The harbour levy should be scrapped, for two reasons: First, it may be driving boats to Easton. Forty boats left last year. Second, why should fishers pay for a wall that only protects hotels? The Minister says the money is needed. But Mr. Hale found the fund has never been spent. Thank you.", "sentences": [{"n": 1, "text": "The harbour levy should be scrapped, for two reasons: First, it may be driving boats to Easton.", "span": [8, 103]}, {"n": 2, "text": "Forty boats left last year.", "span": [104, 131]}, {"n": 3, "text": "Second, why should fishers pay for a wall that only protects hotels?", "span": [132, 200]}, {"n": 4, "text": "The Minister says the money is needed.", "span": [201, 239]}, {"n": 5, "text": "But Mr. Hale found the fund has never been spent.", "span": [240, 289]}, {"n": 6, "text": "Thank you.", "span": [290, 300]}], "nodes": {"n1": {"id": "n1", "claim": "The harbour levy should be scrapped", "from": [1], "role": "claim", "parent": null, "how": "says", "groups": [{"kids": ["n2"], "kind": "reason", "step": "result", "check": "yes"}, {"kids": ["n4"], "kind": "reason", "step": "rule", "check": "yes"}, {"kids": ["n5"], "kind": "objection", "step": "other", "check": "yes"}]}, "n2": {"id": "n2", "claim": "The levy may be driving boats to Easton", "from": [1], "role": "reason", "parent": "n1", "how": "says", "groups": [{"kids": ["n3"], "kind": "reason", "step": "sign", "check": "unsure"}]}, "n3": {"id": "n3", "claim": "Forty boats left last year.", "from": [2], "role": "reason", "parent": "n2", "how": "quoted", "groups": [], "basis": "figure", "was": "Forty boats left last year"}, "n4": {"id": "n4", "claim": "Fishers should not pay for a wall that only protects hotels", "from": [3], "role": "reason", "parent": "n1", "how": "implies", "groups": [], "basis": "principle"}, "n5": {"id": "n5", "claim": "The money from the levy is needed", "from": [4], "role": "objection", "parent": "n1", "how": "says", "groups": [{"kids": ["n6"], "kind": "answer", "step": "source", "check": "yes"}]}, "n6": {"id": "n6", "claim": "Mr. Hale found the fund has never been spent", "from": [5], "role": "answer", "parent": "n5", "how": "corrected", "groups": [], "basis": "source", "was": "The fund has never been spent"}}, "root": "n1", "left_out": [{"n": 6, "why": "thanks"}], "meta": {"built": "2027-01-01 13:58", "by": "gemini-3.1-pro-preview", "checked_by": "gemini-3.8-flash", "requests": 3, "unresolved": [], "check": {"says": 3, "implies": 1, "corrected": 1, "quoted": 1, "links doubted": 1, "left out doubted": 0}}};
+const $ = (q, el = document) => el.querySelector(q), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const N = MAP.nodes, ROOT = MAP.root, SENT = Object.fromEntries(MAP.sentences.map(s => [s.n, s]));
+
+/* what the reader has done; kept in this browser */
+const KEY = "argmap:" + MAP.id + ":" + MAP.passage.length + ":" + Object.keys(N).length;
+let S = { steps: {}, leaf: {}, own: {} };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const U = { all: true, focus: null, open: false, ways: false, panel: null, hover: null };   // what is on screen now
+
+/* a step = a claim and one group of points offered for it */
+const key = (id, g) => id + ":" + g, parts = k => { const [id, g] = k.split(":"); return { id, g: +g, node: N[id], group: N[id].groups[+g] }; };
+const STEPS = [];
+(function go(id) { N[id].groups.forEach((g, i) => { if (g.kind !== "objection") STEPS.push(key(id, i)); }); N[id].groups.forEach(g => g.kids.forEach(go)); })(ROOT);
+const st = k => S.steps[k] || (S.steps[k] = { v: null, notes: [] });
+const status = k => { const s = S.steps[k]; return !s ? "" : s.notes.length || s.v === "gap" ? "gap" : s.v === "holds" ? "holds" : ""; };
+const text = id => S.own[id] || N[id].claim;
+const isEnd = id => !N[id].groups.some(g => g.kind !== "objection");
+const stepOf = id => { const i = N[id].groups.findIndex(g => g.kind !== "objection"); return i < 0 ? null : key(id, i); };
+const stepAbove = id => { const p = N[id].parent; if (!p) return null; const g = N[p].groups.findIndex(g => g.kids.includes(id)); return N[p].groups[g].kind === "objection" ? stepOf(id) || stepOf(p) : key(p, g); };
+
+/* words in a claim that nothing offered for it mentions (plain word matching, no AI) */
+const STOP = new Set("the a an and or but of to in on at for with from by as is are was were be been being it its this that these those they them their there he she his her we us our you your i me my not no do does did has have had will would can could may might than then so if when which who whom what how why about into over under more most some such other others also just very even only like things thing way ways get gets got make makes made one ones someone anyone people because while where towards toward give gives giving given count counts any all each every own too up out off again still here now let isn't aren't don't doesn't didn't can't won't wasn't i'm it's they're cannot never always".split(" "));
+const OUGHT = /^(should|shouldn't|ought|must|mustn't|deserves?|owes?|supposed|entitled|wrong|unfair|fair|duty|right|rights|obligation|acceptable|unacceptable|bad|good|better|worse|harm|harmful)$/;
+const stem = w => { w = w.replace(/'s?$/, ""); for (const e of ["ations", "ation", "ingly", "ings", "ing", "edly", "ies", "ied", "ment", "ed", "es", "ly", "s", "e"]) if (w.endsWith(e) && w.length - e.length >= 3 && !w.endsWith("ss")) return w.slice(0, -e.length); return w.endsWith("y") && w.length > 4 ? w.slice(0, -1) : w; };
+const toks = t => [...t.toLowerCase().replace(/’/g, "'").matchAll(/[a-z0-9$%][a-z0-9$%'-]*/g)].map(m => ({ w: m[0], i: m.index, e: m.index + m[0].length }));
+const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)));
+function loose(k) {
+  const { id, group } = parts(k), below = group.kids.map(text).concat(st(k).notes.map(n => n.t)).join(" ");
+  const have = toks(below), stems = have.map(t => stem(t.w)), ought = have.some(t => OUGHT.test(t.w)), out = [], seen = [];
+  for (const t of toks(text(id))) {
+    const norm = /^(should|shouldn't|ought|must)$/.test(t.w);
+    if (!norm && (STOP.has(t.w) || t.w.length < 3)) continue;
+    if (norm ? ought : stems.some(s => same(s, stem(t.w)))) continue;
+    const last = out[out.length - 1];
+    if (last && !/[,;:]/.test(text(id).slice(last.e, t.i)) && toks(text(id).slice(last.e, t.i)).every(x => STOP.has(x.w))) last.e = t.e; else out.push({ i: t.i, e: t.e });
+  }
+  return out.filter(o => { const s = text(id).slice(o.i, o.e).toLowerCase(); return seen.includes(s) ? false : seen.push(s); }).slice(0, 3);
+}
+
+/* ways in when stuck: the same for every argument of the kind, after Walton, Reed and Macagno's critical questions */
+const WAYS = {
+  example: ["Are these cases typical, or unusual?", "What would a case that goes the other way look like?", "Does it hold for people and places unlike these?"],
+  cause: ["Could something else bring this about?", "Would it happen anyway?", "What has to go right in between for one to lead to the other?"],
+  result: ["How likely is this to follow?", "What else would follow, good or bad?", "Could the same end be reached another way?"],
+  rule: ["Does the rule really cover this case?", "Does the rule have exceptions?", "Is there a rule that points the other way?"],
+  comparison: ["In what ways are the two not alike?", "Do those differences matter here?", "What does a different comparison suggest?"],
+  source: ["Is this their field?", "Do others in the field agree?", "Are they in a position to know, and free to say?"],
+  sign: ["What else could explain this?", "What would you expect to see if the claim were false?", "Is any evidence missing?"],
+  other: ["Picture someone who grants every point and still says no. What do they say?", "Do the points and the claim use the key words in the same sense?", "Do the points show all of the claim, or part of it?"] };
+const BASIS = { "own experience": "Own experience", example: "An example", figure: "A figure", source: "Rests on a source", principle: "A principle", stated: "No reason given" };
+
+/* ------------------------------------------------------------------ drawing */
+const stage = $("#stage"), view = $("#view"), els = new Map(), dots = new Map(), W = 300, WF = 350, GAP = 96;
+const plain = s => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+function shown() {                                            // which boxes are on screen, and in what role
+  const r = new Map();
+  if (!U.focus) { Object.keys(N).forEach(id => { if (U.all || depthOf(id) < 2) r.set(id, ""); }); return r; }
+  const { id, group, node } = parts(U.focus);
+  for (let p = node.parent; p; p = N[p].parent) r.set(p, "far");
+  r.set(id, "claimed");
+  group.kids.forEach(k => r.set(k, "near"));
+  return r;
+}
+function claimHTML(id, role) {
+  const t = text(id); if (role !== "claimed" || parts(U.focus).group.kind !== "reason") return esc(t);
+  let h = "", at = 0; for (const o of loose(U.focus)) { h += esc(t.slice(at, o.i)) + "<mark>" + esc(t.slice(o.i, o.e)) + "</mark>"; at = o.e; }
+  return h + esc(t.slice(at));
+}
+function cardHTML(id, role) {
+  const n = N[id], big = role === "claimed" || role === "near", feet = [];
+  let h = n.role === "objection" ? `<div class="kind">Raised against this</div>` : n.role === "answer" ? `<div class="kind ans">Their answer</div>` : "";
+  h += `<div class="claim">${claimHTML(id, role)}</div>`;
+  if (big) for (const s of n.from) if (plain(SENT[s].text) !== plain(text(id))) h += `<button class="said" data-quote title="See it in the speech">“${esc(SENT[s].text)}”</button>`;
+  const imp = n.how === "implies", end = isEnd(id) && n.role !== "objection";
+  if (imp) feet.push(end && n.basis === "stated" ? "Implied, no reason given" : "Implied, not said outright");
+  if (S.own[id]) feet.push("Reworded by you");
+  if (end && !(imp && n.basis === "stated")) feet.push(BASIS[n.basis] || BASIS.stated);
+  if (feet.length) h += `<div class="foot">${feet.join(". ")}</div>`;
+  if (role === "near") {
+    const g = parts(U.focus).group;
+    if (g.check && g.check !== "yes" && g.kids[0] === id) h += `<div class="note">A second check was not sure they meant this as a reason here.</div>`;
+    if (stepOf(id)) h += `<button class="deeper" data-go="${stepOf(id)}">See ${n.groups.length > 1 || n.groups[0].kids.length > 1 ? "the reasons" : "the reason"} for this</button>`;
+    else h += `<div class="accept"><span>Would the other side accept this?</span><button class="pill ${S.leaf[id] === "ok" ? "yes" : ""}" data-leaf="ok" aria-pressed="${S.leaf[id] === "ok"}">Yes</button><button class="pill ${S.leaf[id] === "no" ? "no" : ""}" data-leaf="no" aria-pressed="${S.leaf[id] === "no"}">No</button></div>`;
+  } else if (S.leaf[id] === "no") h += `<div class="note">You wouldn't expect the other side to accept this</div>`;
+  if (!U.focus && !U.all && depthOf(id) === 1 && N[id].groups.length) { const c = below(id); h += `<div class="deeper">${c} ${c === 1 ? "point" : "points"} behind this</div>`; }
+  if (big) h += `<button class="edit" data-edit="${id}">Reword</button>`;
+  return `<div class="card">${h}</div>` + (role === "claimed" ? askHTML() : "");
+}
+function askHTML() {
+  const { id, g, node, group } = parts(U.focus), s = st(U.focus), many = group.kids.length + s.notes.length, ans = group.kind === "answer";
+  const q = ans ? "Given their answer, is the objection dealt with?" : `Given ${many > 1 ? `the ${many} points` : "the point"} on the right, must this be true?`;
+  let h = `<div class="ask"><div class="q">${q}</div><div class="row"><button class="pill ${s.v === "holds" ? "yes" : ""}" data-v="holds" aria-pressed="${s.v === "holds"}">${ans ? "Yes" : "Yes, it must"}</button><button class="pill ${s.v === "gap" ? "no" : ""}" data-v="gap" aria-pressed="${s.v === "gap"}">${ans ? "Not yet" : "Not necessarily"}</button></div>`;
+  const l = ans ? [] : loose(U.focus);
+  if (l.length) h += `<div class="loose">Nothing on the right mentions ${l.map(o => `<b>${esc(text(id).slice(o.i, o.e).toLowerCase())}</b>`).join(l.length > 2 ? ", " : " or ")}.</div>`;
+  h += U.ways ? `<ul>${WAYS[group.step in WAYS ? group.step : "other"].map(x => `<li>${x}</li>`).join("")}</ul>` : `<button class="way" data-ways>Stuck? See some ways in</button>`;
+  const rest = node.groups.map((x, i) => [x, i]).filter(([x, i]) => i !== g && x.kind === "reason");
+  if (rest.length && group.kind === "reason") h += `<div class="also">They make ${rest.length === 1 ? "another, separate case" : rest.length + " other, separate cases"} for this. <button data-go="${key(id, (rest.find(r => r[1] > g) || rest[0])[1])}">Go to ${rest.length === 1 ? "it" : "the next"}</button></div>`;
+  const ob = node.groups.filter(x => x.kind === "objection").map(x => stepOf(x.kids[0])).filter(Boolean);
+  if (ob.length && group.kind === "reason") h += `<div class="also">They also answer a point raised against this. <button data-go="${ob[0]}">Go to it</button></div>`;
+  return h + "</div>";
+}
+function slotHTML() {
+  const ans = parts(U.focus).group.kind === "answer";
+  if (!U.open) return `<div class="card" role="button" tabindex="0" data-slot>What is missing here?</div>`;
+  return `<div class="card"><div class="lead">${ans ? "Why does the objection still stand?" : "Picture the points being true and the claim still being false. What would have gone wrong?"}</div><textarea rows="2" aria-label="What is missing" placeholder="${ans ? "Their answer needs it to be true that…" : "So it also needs to be true that…"}"></textarea><div class="row"><button data-cancel>Cancel</button><button class="save" data-save>Add</button></div></div>`;
+}
+function put(id, cls, html, width) {                          // make or update one box
+  let e = els.get(id);
+  if (!e) { e = document.createElement("div"); e.dataset.id = id; stage.append(e); els.set(id, e); e.fresh = true; }
+  if (e.html !== html) { const keep = $("textarea", e), v = keep && keep.value; e.innerHTML = e.html = html; const t = $("textarea", e); if (t && v) t.value = v; }
+  e.className = "n " + cls; e.style.width = width + "px"; e.used = true;
+  return e;
+}
+function draw(now) {
+  const roles = shown(), F = U.focus && parts(U.focus);
+  els.forEach(e => e.used = false);
+  for (const [id, role] of roles) put(id, [N[id].role, id === ROOT ? "root" : "", isEnd(id) && !(F && role === "claimed") ? "end" : "", role, U.hover && U.hover(id) ? "lit" : ""].join(" "), cardHTML(id, role), role === "claimed" ? WF : W);
+  const extra = (k, i) => `${k}/${i}`;
+  for (const k of STEPS) if (U.focus ? U.focus === k : roles.has(parts(k).group.kids[0])) {
+    (S.steps[k] ? S.steps[k].notes : []).forEach((n, i) => put(extra(k, i), "mine", `<div class="card"><div class="claim">${esc(n.t)}</div><div class="foot"><span>Missing, added by you</span>${U.focus ? `<button data-del="${i}">Remove</button>` : ""}</div></div>`, W));
+    if (U.focus === k) put("slot", "slot" + (U.open ? " open" : ""), slotHTML(), W);
+  }
+  for (const [id, e] of els) if (!e.used) { if (id in N) e.className = "n gone"; else { e.remove(); els.delete(id); } }
+
+  /* columns left to right: the claim, then what is offered for it */
+  const pos = new Map(), H = id => els.get(id).offsetHeight, cardH = id => els.get(id).firstElementChild.offsetHeight, xs = [0], segs = [];
+  const depthW = d => F && d === depthOf(F.id) ? WF : W;
+  const X = d => { while (xs.length <= d) xs.push(xs[xs.length - 1] + depthW(xs.length - 1) + GAP); return xs[d]; };
+  const kidsOf = id => N[id].groups.map((g, i) => {
+    const k = key(id, i); let items = g.kids.filter(x => roles.has(x));
+    if (!U.focus || U.focus === k) items = items.concat((S.steps[k] ? S.steps[k].notes : []).map((_, j) => extra(k, j)));
+    if (U.focus === k) items.push("slot");
+    return { k, g, items };
+  }).filter(x => x.items.length);
+  (function lay(id, d, y) {                                   // returns the height used
+    const own = H(id); let h = 0; const inner = [];
+    if (id in N) for (const { k, g, items } of kidsOf(id)) {
+      if (h) h += 34;
+      const from = h, list = [];
+      items.forEach((it, i) => { if (i) h += g.kids.length > 1 || U.focus ? 26 : 18; list.push([it, h]); h += lay(it, d + 1, 0).h; });
+      inner.push({ k, g, list, from, to: h });
+    }
+    const total = Math.max(own, h), top = F && F.id === id ? Math.max(0, Math.min((h - own) / 2, 60)) : (total - own) / 2, off = h < own ? (F && F.id === id ? 0 : (own - h) / 2) : 0;
+    const node = { id, d, own, top, off, inner, h: total }; if (d === 0 || y === undefined) node.y0 = 0;
+    pos.set(id, node); return node;
+  })(ROOT, 0, 0);
+  const at = new Map();
+  (function place(id, y) {
+    const p = pos.get(id), x = X(p.d), cy = y + p.top + cardH(id) / 2; at.set(id, { x, y: y + p.top, cy, w: p.d === (F && depthOf(F.id)) ? WF : W, h: p.own });
+    p.inner.forEach(s => { s.list.forEach(([it, h]) => place(it, y + p.off + h)); segs.push({ id, ...s }); });
+  })(ROOT, 0);
+  for (const [id, a] of at) { const e = els.get(id); if (e.fresh || now) { e.style.transition = "none"; } e.style.transform = `translate(${a.x}px,${a.y}px)`; if (e.fresh || now) { e.offsetWidth; e.style.transition = ""; e.fresh = false; } }
+
+  /* lines: points that need each other share a bracket; one arrow runs from it to the claim */
+  let svg = ""; const live = new Set();
+  for (const s of segs) {
+    let a = at.get(s.id); const ks = s.list.map(([it]) => at.get(it)), bx = ks[0].x - 26, y1 = ks[0].cy, y2 = ks[ks.length - 1].cy, my = Math.max(y1, Math.min(y2, a.cy)), far = U.focus && s.k !== U.focus, obj = s.g.kind === "objection";
+    const ax = a.x + a.w, mx = ax + (obj ? 34 : 22); if (obj) a = { ...a, cy: a.cy + 13 };
+    let d = `M${bx},${my}H${mx}`; if (Math.abs(my - a.cy) > 1) { const r = Math.min(9, Math.abs(my - a.cy) / 2), dir = my > a.cy ? 1 : -1; d = `M${bx},${my}H${mx + r}Q${mx},${my} ${mx},${my - dir * r}V${a.cy + dir * r}Q${mx},${a.cy} ${mx - r},${a.cy}H${ax + 8}`; } else d += `H${ax + 8}`;
+    svg += `<g class="${far ? "far" : ""} ${obj ? "against" : ""}"><path d="${d}"/><path class="head" d="M${ax + 2},${a.cy}l10,-5.5v11z"/>`;
+    if (ks.length > 1) svg += `<path d="M${bx},${y1}V${y2}"/>`;
+    s.list.forEach(([it], i) => { const k = at.get(it); svg += `<path d="M${bx},${k.cy}H${k.x - 1}"${it === "slot" ? ' stroke-dasharray="4 4"' : ""}/>`; if (i && it !== "slot") svg += `<text x="${k.x + 2}" y="${k.y - 8}">and</text>`; });
+    svg += "</g>";
+    if (!obj) { live.add(s.k); let e = dots.get(s.k); if (!e) { e = document.createElement("button"); e.dataset.go = s.k; stage.append(e); dots.set(s.k, e); } e.className = "dot " + status(s.k); e.setAttribute("aria-label", "Test this step"); e.title = { holds: "You said this step holds", gap: "You found a gap here" }[status(s.k)] || "Test this step"; e.style.opacity = far ? .35 : ""; e.style.transform = `translate(${bx}px,${my}px)`; }
+  }
+  dots.forEach((e, k) => { if (!live.has(k)) e.classList.add("gone"); });
+  $("#lines").innerHTML = svg;
+  let w = 0, h = 0; for (const a of at.values()) { w = Math.max(w, a.x + a.w); h = Math.max(h, a.y + a.h); }
+  U.size = { w, h, at }; chrome();
+}
+const below = id => N[id].groups.reduce((t, g) => t + g.kids.reduce((u, k) => u + 1 + below(k), 0), 0);
+const depthOf = id => { let d = 0; for (let p = N[id].parent; p; p = N[p].parent) d++; return d; };
+
+/* ------------------------------------------------------------------ the camera */
+let cam = { x: 0, y: 0, s: 1 };
+const apply = now => { stage.classList.toggle("now", !!now); stage.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`; };
+function frame(now) {
+  const vw = innerWidth - (U.panel && innerWidth > 820 ? 400 : 0), vh = innerHeight - 60, room = vh - 80, { w, h, at } = U.size;
+  if (!U.focus) { const s = Math.max(.55, Math.min(1, (vw - 72) / w, (room - 36) / h)); cam = { s, x: Math.max(36, (vw - w * s) / 2), y: Math.max(28, (room - h * s) / 2 + 14) }; const c = at.get(ROOT); if (h * s > room) cam.y = Math.min(28, room / 2 - c.cy * s), cam.y = Math.max(cam.y, room - h * s); }
+  else {
+    const { id, group } = parts(U.focus), a = at.get(id), ks = [...group.kids, ...st(U.focus).notes.map((_, i) => U.focus + "/" + i), "slot"].map(k => at.get(k));
+    const y1 = Math.min(a.y, ...ks.map(k => k.y)), y2 = Math.max(a.y + a.h, ...ks.map(k => k.y + k.h)), x2 = ks[0].x + W, up = N[id].parent && at.get(N[id].parent), x1 = up && x2 - up.x < vw - 60 ? up.x : a.x, s = Math.max(.72, Math.min(1, (vw - 60) / (x2 - x1), (room - 40) / (y2 - y1)));
+    cam = { s, x: Math.min((vw - (x2 - x1) * s) / 2 - x1 * s, vw - 30 - x2 * s), y: (y2 - y1) * s > room - 30 ? 26 - y1 * s : (room - (y2 - y1) * s) / 2 + 14 - y1 * s };
+  }
+  apply(now);
+}
+const render = (fr, now) => { draw(now); if (fr) frame(now); };
+
+/* ------------------------------------------------------------------ around the map */
+function questions() {
+  const out = [], q = s => `“${s.replace(/[.\s]+$/, "")}”`;
+  for (const k of STEPS) {
+    const s = S.steps[k], { id, group } = parts(k); if (!s) continue;
+    const c = q(text(id));
+    if (group.kind === "answer") { s.notes.forEach(n => out.push([k, /\?\s*$/.test(n.t) ? n.t : `On the point that ${c}: your answer relies on this: ${q(n.t)}. What shows that?`])); if (s.v === "gap" && !s.notes.length) out.push([k, `Some would say: ${c}. How does your answer deal with that?`]); }
+    else { s.notes.forEach(n => out.push([k, /\?\s*$/.test(n.t) ? n.t : `You say ${c}. That also relies on this: ${q(n.t)}. What shows that?`])); if (s.v === "gap" && !s.notes.length) out.push([k, `Even if ${group.kids.length > 1 ? "all of this is" : "it is"} true: ${group.kids.map(x => q(text(x))).join(" and ")}, why does it follow that ${c}?`]); }
+    group.kids.forEach(x => { if (S.leaf[x] === "no") out.push([k, { principle: `Why should we accept this: ${q(text(x))}?`, "own experience": `You say ${q(text(x))}. How typical is that?`, example: `You say ${q(text(x))}. How typical is that?` }[N[x].basis] || `You say ${q(text(x))}. What is that based on?`]); });
+  }
+  return out;
+}
+function chrome() {
+  const cases = N[ROOT].groups.filter(g => g.kind === "reason"), ends = Object.keys(N).filter(id => isEnd(id) && N[id].role !== "objection" && id !== ROOT), num = n => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][n] || n;
+  if (!$("#sum").dataset.ok) {
+    const own = ends.filter(id => ["own experience", "example"].includes(N[id].basis));
+    $("#sum").innerHTML = !cases.length ? "The claim is stated with no reason given for it." : (cases.length > 1 ? `The claim has <b data-h="cases">${num(cases.length)} separate cases</b> made for it.` : cases[0].kids.length > 1 ? `The claim has one case made for it, from <b data-h="cases">${num(cases[0].kids.length)} points that need each other</b>.` : `The claim has <b data-h="cases">one reason</b> given for it.`) +
+      ` In the end it all stands on <b data-h="ends">${num(ends.length)} ${ends.length === 1 ? "point" : "points"} given no further reason</b>` + (own.length ? `, <b data-h="own">${num(own.length)} of them</b> ${own.length === 1 ? "an example or personal experience" : "examples or personal experience"}.` : ".");
+    $("#sum").dataset.ok = 1; const sets = { cases: cases.flatMap(g => g.kids), ends, own };
+    $("#sum").querySelectorAll("b").forEach(b => { b.onmouseenter = () => { if (U.focus) return; U.hover = id => sets[b.dataset.h].includes(id); lit(); }; b.onmouseleave = () => { U.hover = null; lit(); }; });
+  }
+  const qs = questions(), i = STEPS.indexOf(U.focus);
+  $("#b-qs").innerHTML = "Your questions" + (qs.length ? `<span class="count">${qs.length}</span>` : ""); $("#b-qs").classList.toggle("on", U.panel === "qs"); $("#b-speech").classList.toggle("on", U.panel === "speech");
+  $("#bar").innerHTML = !STEPS.length ? "" : U.focus ? `<button data-all>Whole argument</button><button data-step="-1" ${i ? "" : "disabled"} aria-label="Previous step">←</button><span class="at">Step ${i + 1} of ${STEPS.length}</span>` + (i < STEPS.length - 1 ? `<button class="main" data-step="1">Next</button>` : `<button class="main" data-done>See your questions</button>`)
+    : (U.long ? `<button data-fold>${U.all ? "Main lines only" : `Show all ${Object.keys(N).length} claims`}</button>` : "") + `<button class="main" data-start>${STEPS.some(status) ? "Carry on testing" : "Test it step by step"}</button>`;
+  $("#bar").style.display = STEPS.length ? "" : "none";
+  document.body.classList.toggle("open", !!U.panel);
+  const el = $("aside"); if (!U.panel) return;
+  if (U.panel === "qs") el.innerHTML = `<h2>Your questions</h2>` + (qs.length ? `<p class="s">Made from the gaps you found, in the order of the argument.</p><ol>${qs.map(([k, t]) => `<li>${esc(t)}<button data-go="${k}">Go to this step</button></li>`).join("")}</ol><button class="copy" data-copy>Copy them</button>` : `<p class="s">Each gap you find becomes a question you can put to ${esc(MAP.speaker.toLowerCase() === "the speaker" ? "the speaker" : MAP.speaker)}. None yet.</p>`);
+  else {
+    const here = new Set(U.focus ? [N[parts(U.focus).id], ...parts(U.focus).group.kids.map(k => N[k])].flatMap(n => n.from) : []), out = new Set(MAP.left_out.map(l => l.n));
+    let h = "", p = MAP.sentences[0].span[0]; for (const s of MAP.sentences) { h += esc(MAP.passage.slice(p, s.span[0])).replace(/\n+/g, "<br>") + `<span class="${out.has(s.n) ? "out" : here.has(s.n) ? "here" : ""}" data-s="${s.n}">${esc(MAP.passage.slice(...s.span))}</span>`; p = s.span[1]; }
+    el.innerHTML = `<h2>What was said</h2><p class="s">Click a sentence to find it on the map.</p><div class="speech">${h}</div>` + (MAP.left_out.length ? `<div class="outs"><b>Not on the map</b>${MAP.left_out.map(l => `<div><i>“${esc(SENT[l.n].text)}”</i><br>${esc(l.why)}${l.doubt ? ". A second check thought this may belong in the argument." : ""}</div>`).join("")}</div>` : "") +
+      `<div class="outs">Claims on the map are worded by ${esc(MAP.meta.by)}${MAP.meta.preview ? "" : " and checked against the speech by " + esc(MAP.meta.checked_by)}. Text in quotation marks is the speaker's own.</div>`;
+  }
+}
+const lit = () => els.forEach((e, id) => e.classList.toggle("lit", !!(U.hover && U.hover(id))));
+
+/* ------------------------------------------------------------------ what the reader can do */
+function go(k) { U.focus = k; U.open = false; U.ways = false; U.hover = null; render(true); }
+function openSlot() { U.open = true; render(true); const t = $(".slot textarea"); if (t) t.focus({ preventScroll: true }); }
+function saveSlot() { const v = $(".slot textarea").value.trim(); U.open = false; if (v) { const s = st(U.focus); s.notes.push({ t: v }); s.v = "gap"; save(); } render(true); }
+function next() { return STEPS.find(k => !status(k)) || STEPS[0]; }
+document.addEventListener("click", e => {
+  if (moved) return; const b = e.target.closest("button, [data-slot], [data-s], .n"); if (!b) return; const d = b.dataset;
+  if (d.go) go(d.go);
+  else if ("v" in d) { const s = st(U.focus); s.v = s.v === d.v ? null : d.v; if (s.v === "holds") U.open = false; save(); if (s.v === "gap" && !s.notes.length) openSlot(); else render(true); }
+  else if (d.leaf) { const id = b.closest(".n").dataset.id; S.leaf[id] === d.leaf ? delete S.leaf[id] : S.leaf[id] = d.leaf; save(); render(); }
+  else if ("ways" in d) { U.ways = true; render(true); }
+  else if ("slot" in d) openSlot(); else if ("cancel" in d) { U.open = false; render(true); } else if ("save" in d) saveSlot();
+  else if ("del" in d) { const s = st(U.focus); s.notes.splice(+d.del, 1); if (!s.notes.length && s.v === "gap") s.v = null; save(); render(true); }
+  else if (d.edit) reword(d.edit);
+  else if ("quote" in d) { U.panel = "speech"; render(true); const h = $("aside .here"); if (h) h.scrollIntoView({ block: "center" }); }
+  else if ("fold" in d) { U.all = !U.all; render(true); }
+  else if ("all" in d) go(null); else if (d.step) go(STEPS[STEPS.indexOf(U.focus) + +d.step]); else if ("start" in d) go(next()); else if ("done" in d) { U.panel = "qs"; go(null); }
+  else if ("copy" in d) { const t = questions().map(([, x], i) => `${i + 1}. ${x}`).join("\n"); const done = () => b.textContent = "Copied"; navigator.clipboard ? navigator.clipboard.writeText(t).then(done, () => old(t, done)) : old(t, done); }
+  else if (b.id === "b-qs" || b.id === "b-speech") { const p = b.id.slice(2); U.panel = U.panel === p ? null : p; render(true); }
+  else if (d.s) { const c = Object.values(N).filter(n => n.from.includes(+d.s)).sort((a, b) => depthOf(b.id) - depthOf(a.id))[0]; if (c) go(stepAbove(c.id) || stepOf(c.id)); }
+  else if (d.id && d.id in N && !e.target.closest("[contenteditable], .ask")) { if (U.focus && d.id === parts(U.focus).id) return; const k = U.focus ? stepOf(d.id) : stepOf(d.id) || stepAbove(d.id); if (k && k !== U.focus) go(k); }
+});
+function old(t, done) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); done(); }
+function reword(id) {
+  const c = $(".claim", els.get(id)); c.textContent = text(id); c.contentEditable = "true"; c.focus(); getSelection().selectAllChildren(c);
+  const end = keep => { c.onblur = null; c.removeAttribute("contenteditable"); const v = c.textContent.trim(); if (keep) { if (!v || v === N[id].claim) delete S.own[id]; else S.own[id] = v; save(); } els.get(id).html = null; render(true); };
+  c.onblur = () => end(true); c.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); end(true); } if (e.key === "Escape") end(false); };
+}
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA") { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveSlot(); } if (e.key === "Escape") { U.open = false; render(true); } return; }
+  if (e.target.dataset && "slot" in e.target.dataset && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); return openSlot(); }
+  const i = STEPS.indexOf(U.focus);
+  if (e.key === "Escape") { if (U.focus) go(null); else if (U.panel) { U.panel = null; render(true); } }
+  if (e.key === "ArrowRight" && i < STEPS.length - 1) go(STEPS[i + 1]); if (e.key === "ArrowLeft" && i > 0) go(STEPS[i - 1]);
+});
+document.addEventListener("input", e => { if (e.target.tagName === "TEXTAREA") { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + "px"; } });
+let moved = false;
+view.addEventListener("pointerdown", e => { moved = false; if (e.target.closest("textarea, [contenteditable]")) return; const s = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y };
+  const mv = m => { if (!moved && Math.hypot(m.clientX - s.x, m.clientY - s.y) < 5) return; moved = true; view.classList.add("drag"); cam.x = s.cx + m.clientX - s.x; cam.y = s.cy + m.clientY - s.y; apply(true); };
+  const up = () => { removeEventListener("pointermove", mv); view.classList.remove("drag"); setTimeout(() => moved = false); }; addEventListener("pointermove", mv); addEventListener("pointerup", up, { once: true }); });
+view.addEventListener("wheel", e => { e.preventDefault(); if (e.ctrlKey || e.metaKey) { const r = view.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = Math.max(.35, Math.min(1.6, cam.s * Math.exp(-e.deltaY * .006))); cam.x = x - (x - cam.x) * s / cam.s; cam.y = y - (y - cam.y) * s / cam.s; cam.s = s; } else { cam.x -= e.deltaX; cam.y -= e.deltaY; } apply(true); }, { passive: false });
+addEventListener("resize", () => render(true, true));
+document.title = N[ROOT].claim;
+draw(true); U.long = Math.min((innerWidth - 72) / U.size.w, (innerHeight - 170) / U.size.h) < .74 && Object.keys(N).some(id => depthOf(id) > 1);
+U.all = !U.long; render(true, true);
+</script>
+</body>
+</html>

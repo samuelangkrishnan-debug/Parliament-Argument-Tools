@@ -24,7 +24,7 @@
 <script>
 "use strict";
 const TYPES=/*TYPES*/[],KEY="think:1",$=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const EG={text:"Families in this country are struggling. Food prices are up twelve per cent this year, and wages have barely moved. The government could help them tomorrow by cutting the fuel levy. Everyone uses fuel, whether they drive or not, because it is in the price of everything we buy. The Minister says the levy pays for road repairs. But we all know how much money this government wastes. I was elected to stand up for working people, and I will.",claim:"We should cut the fuel levy"};
+const EG={text:"Families in this country are struggling. Food prices are up twelve per cent this year, and wages have barely moved. The government could help them tomorrow by cutting the fuel levy. Everyone uses fuel, whether they drive or not, because it is in the price of everything we buy. The Minister says the levy pays for road repairs. But part of the roads budget was not spent last year. I was elected to stand up for working people, and I will.",claim:"We should cut the fuel levy"};
 /* one box = {id,t,kids,done: "holds" (its reasons are enough) | "stop" (nothing more to give), m:{status,from}} */
 let S=null,U={mode:"ask",sel:null,ways:null,busy:false,err:""};try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -59,7 +59,7 @@ const edit=n=>`<label for="ed" style="margin-top:0">Wording</label><input id="ed
 const tidy=t=>{t=t.trim().replace(/^because\s+/i,"").replace(/[.\s]+$/,"");return t.charAt(0).toUpperCase()+t.slice(1)};
 const clear=()=>{U.ways=null;U.yes=false;U.how="";U.err=""},onward=()=>{clear();const n=next();U.mode="ask";U.sel=n?n.id:null;save();draw(true)};
 async function check(){U.busy=true;U.err="";draw();
- try{const r=await fetch("/api/match",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:S.text,claim:S.root.t,premises:all().slice(1).map(n=>({id:n.id,text:n.t}))})}).catch(()=>{throw Error("This needs the program running: python3 -m reason.app")}),d=await r.json();if(!r.ok)throw Error(d.error||"That did not work. Try again.");
+ try{const r=await fetch("/api/match",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:S.text,claim:S.root.t,premises:all().slice(1).map(n=>({id:n.id,text:n.t}))})}).catch(()=>{throw Error("This needs the program running: python3 -m premise_builder.app")}),d=await r.json();if(!r.ok)throw Error(d.error||"That did not work. Try again.");
   if(d.sentences)S.sents=d.sentences;all().forEach(n=>{if(d.matches[n.id])n.m=d.matches[n.id]});S.left=d.leftover.filter(x=>!(S.dropped||[]).includes(x.n));S.checked=true;U.mode="all";U.sel=null;save()}catch(e){U.err=e.message}
  U.busy=false;draw()}
 document.addEventListener("click",e=>{const sp=e.target.closest("#speech span"),b=e.target.closest("button"),n=S&&U.sel&&find(U.sel);

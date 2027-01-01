@@ -12,8 +12,8 @@ from premise_builder.engine import BY_ID, TYPES, Engine
 
 SPEECH = ("Families in this country are struggling. Food prices are up twelve per cent this year, and wages have barely moved. "
           "The government could help them tomorrow by cutting the fuel levy. Everyone uses fuel, whether they drive or not, because it is "
-          "in the price of everything we buy. The Minister says the levy pays for road repairs. But we all know how much money this "
-          "government wastes. I was elected to stand up for working people, and I will.")
+          "in the price of everything we buy. The Minister says the levy pays for road repairs. But part of the roads budget "
+          "was not spent last year. I was elected to stand up for working people, and I will.")
 P = lambda text, status, frm, q: {"text": text, "status": status, "from": frm, "question": q}
 BRIEF = {"arguments": [
     {"claim": "We should cut the fuel levy to help families who are struggling", "from": [1, 3], "type": "result", "premises": [

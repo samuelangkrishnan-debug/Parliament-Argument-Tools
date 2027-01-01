@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brief</title><style>:root{--bg:#fff;--ink:#1c1a24;--soft:#5d5968;--hair:#dedbe5;--line:#b3adc0;--wash:#f5f3f8;--key:#55307d;--keyd:#40225f;--ok:#1f7048;--mid:#a05a06;--no:#b0303a;
+--sans:ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans)}
+button,textarea,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #b79ad8;outline-offset:2px;border-radius:6px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;font-weight:680;margin:0 0 8px;text-wrap:balance}p{margin:0 0 12px}
+textarea,input{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:10px 13px;background:#fff;display:block;resize:vertical}
+textarea:focus,input:focus{outline:0;border-color:var(--key);box-shadow:0 0 0 3px #e6daf3}label{display:block;font-weight:600;margin:14px 0 5px}
+.main{background:var(--key);color:#fff;font-weight:640;border-radius:10px;padding:10px 18px}.main:hover{background:var(--keyd)}.main:disabled{opacity:.45;cursor:default}
+.sec{border:1.5px solid var(--line);border-radius:10px;padding:8.5px 16px;background:#fff}.sec:hover{border-color:var(--key);color:var(--key)}
+.link{color:var(--key)}.link:hover{text-decoration:underline}.soft{color:var(--soft)}
+header{height:56px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--hair)}header a{color:inherit;text-decoration:none;font-weight:680}
+header nav{display:flex;gap:20px}
+.said{font:15.5px/1.45 var(--serif);color:var(--soft)}
+.tag{font-size:13.5px;font-weight:640}.tag::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:2px solid currentColor}
+.backed{color:var(--ok)}.stated{color:var(--mid)}.none,.against{color:var(--no)}.backed::before{background:currentColor}.stated::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.err{color:var(--no)}
+
+main{max-width:760px;margin:auto;padding:30px 22px 90px}.arg{margin:0 0 40px}.arg h2{font-size:22px;line-height:1.28;letter-spacing:-.01em;margin:0 0 3px;text-wrap:pretty}.arg>p{margin-bottom:14px}
+.pr{border-top:1px solid var(--hair);padding:14px 0;display:grid;grid-template-columns:132px 1fr;gap:4px 16px}.pr .tag{padding-top:3px}.pr .t{font-size:17px;font-weight:600;line-height:1.38}.pr .said{margin-top:4px}.pr .ask{margin-top:8px;font-size:17px;background:var(--wash);border-radius:9px;padding:9px 13px}
+.pr .row{display:flex;gap:18px;margin-top:7px;font-size:15px}.pr .pr{grid-template-columns:118px 1fr}.sub{margin-top:12px;padding-left:16px;border-left:2px solid var(--line)}.sub>p{margin:0;font-size:15px}
+.rest{border-top:2px solid var(--ink);padding-top:16px}.sum{font-size:19px;line-height:1.45;margin:0 0 30px;text-wrap:pretty}
+@media(max-width:560px){.pr,.pr .pr{grid-template-columns:1fr}.sub{padding-left:12px}}@media print{header,.row{display:none}}</style></head><body>
+<header><a href="/">Brief</a><nav id="nav"></nav></header><main id="m"></main>
+<script>
+"use strict";
+const TYPES=[
+ {"id": "result", "name": "Do it for what it brings", "says": "We should do this because of what will follow.",
+  "premises": ["Doing this would bring about the result", "The result would be good", "What it costs or harms does not outweigh the good", "Nothing else available would be better"],
+  "ask": ["Would doing this actually bring it about?", "Is that result good, and for whom?", "What does it cost or harm, and is that worth it?", "Is there a better way, including leaving things alone?"],
+  "covers": ["PracticalReasoning", "ERPracticalReasoning", "Consequences", "PositiveConsequences", "NegativeConsequences", "FearAppeal", "DangerAppeal", "Alternatives"]},
+ {"id": "rule", "name": "A rule covers it", "says": "This is right, wrong or required because a principle, value, law or definition says so.",
+  "premises": ["The rule is a sound one", "This case falls under the rule", "Nothing about this case calls for an exception"],
+  "ask": ["Is the rule itself right?", "Does this case really fall under it?", "Is there a reason to make an exception, or a stronger rule on the other side?"],
+  "covers": ["Values", "VerbalClassification"]},
+ {"id": "cause", "name": "One thing leads to another", "says": "This will happen, or did happen, because of that.",
+  "premises": ["The cause is real or will happen", "There is a way for the cause to lead to the effect", "Nothing gets in the way", "The effect would not have come about just the same without it"],
+  "ask": ["Is the cause really happening?", "How exactly does one lead to the other?", "What could stop it on the way?", "Would it have happened anyway?"],
+  "covers": ["CauseToEffect"]},
+ {"id": "cases", "name": "Cases show the pattern", "says": "It is true in general because it was true in these cases.",
+  "premises": ["The cases happened as described", "The cases are like the rest", "The cases that go the other way are few"],
+  "ask": ["Did it happen as described?", "Are these cases typical?", "Are there cases that go the other way?"],
+  "covers": ["Example", "ERExample"]},
+ {"id": "likeness", "name": "It is like something else", "says": "It is true here because it is true there.",
+  "premises": ["It is true of the other thing", "The two are alike in the ways that matter here", "No difference between them changes the answer"],
+  "ask": ["Is it really true of the other thing?", "Are they alike in ways that matter for this?", "Is there a difference that changes the answer?"],
+  "covers": ["Analogy"]},
+ {"id": "word", "name": "Someone's word for it", "says": "Believe it, or doubt it, because of who says it.",
+  "premises": ["They said this and meant this", "They are in a position to know", "They have no reason to mislead or be mistaken", "Others who would know do not disagree"],
+  "ask": ["Is that what they said?", "Are they in a position to know?", "Do they have a reason to mislead?", "Do others who would know disagree?"],
+  "covers": ["ExpertOpinion", "ERExpertOpinion", "PositionToKnow", "ArgumentFromAuthority", "PopularOpinion", "PopularPractice", "Bias", "Ad hominem", "GenericAdHominem", "CircumstantialAdHominem", "DirectAdHominem", "ERAdHominem"]},
+ {"id": "sign", "name": "The evidence points to it", "says": "It must be so, because of what we can see.",
+  "premises": ["The evidence is accurate", "The evidence would be unlikely if the claim were false", "No stronger evidence points the other way"],
+  "ask": ["Is the evidence accurate?", "What else could explain it?", "Is there evidence pointing the other way?"],
+  "covers": ["Sign", "SignFromOtherEvents"]}
+]
+,BAKED={"speaker": "The speaker", "sentences": [{"n": 1, "text": "Families in this country are struggling."}, {"n": 2, "text": "Food prices are up twelve per cent this year, and wages have barely moved."}, {"n": 3, "text": "The government could help them tomorrow by cutting the fuel levy."}, {"n": 4, "text": "Everyone uses fuel, whether they drive or not, because it is in the price of everything we buy."}, {"n": 5, "text": "The Minister says the levy pays for road repairs."}, {"n": 6, "text": "But part of the roads budget was not spent last year."}, {"n": 7, "text": "I was elected to stand up for working people, and I will."}], "arguments": [{"claim": "We should cut the fuel levy to help families who are struggling", "from": [1, 3], "type": "result", "premises": [{"text": "Cutting the levy would help struggling families", "status": "backed", "from": [3, 4], "question": "How much of the price of everyday goods comes from fuel?"}, {"text": "Helping struggling families is worth doing", "status": "stated", "from": [1], "question": "Which families is this meant to help most?"}, {"text": "What is lost by cutting the levy does not outweigh the help", "status": "stated", "from": [6], "question": "What would pay for road repairs if the levy were cut?"}, {"text": "Nothing else available would help these families more", "status": "none", "from": [], "question": "What other ways of helping these families did you consider?"}]}, {"claim": "Families in this country are struggling", "from": [1], "type": "sign", "premises": [{"text": "Food prices are up twelve per cent and wages have barely moved", "status": "stated", "from": [2], "question": "Where do the figures on prices and wages come from?"}, {"text": "Those figures would be unlikely if families were not struggling", "status": "none", "from": [], "question": "How do these figures show how families are coping?"}, {"text": "No stronger evidence points the other way", "status": "none", "from": [], "question": "What do other measures of family finances show?"}]}]},$=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LABEL={backed:"Backed up",stated:"Only stated",against:"Says the opposite",none:"Nothing found"},T=Object.fromEntries(TYPES.map(t=>[t.id,t]));
+let R=BAKED,text="",busy=false,err="";
+const api=async(job,b)=>{const r=await fetch("/api/"+job,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).catch(()=>{throw Error("This needs the program running: python3 -m premise_builder.app")}),d=await r.json();if(!r.ok)throw Error(d.error||"That did not work. Try again.");return d};
+const at=p=>p.split(".").reduce((x,i)=>x.premises[+i],{premises:R.arguments}),count=(l,f)=>l.reduce((n,p)=>n+(f(p)?1:0),0);
+function pr(p,path){return `<div class="pr"><span class="tag ${p.status}">${LABEL[p.status]}</span><div><div class="t">${esc(p.text)}</div>${p.from.map(n=>`<div class="said">“${esc(R.sentences[n-1].text)}”</div>`).join("")}<div class="ask">${esc(p.question)}</div><div class="row"><button class="link" data-copy="${esc(p.question)}">Copy question</button>${p.premises?`<button class="link" data-shut="${path}">Close</button>`:path.split(".").length<5?`<button class="link" data-deep="${path}" ${p.busy?"disabled":""}>${p.busy?"Working it out…":"Why would this be true?"}</button>`:""}</div>${p.err?`<p class="err" style="margin:6px 0 0">${esc(p.err)}</p>`:""}${p.premises?`<div class="sub"><p class="soft">It would be true if all of this is:</p>${p.premises.map((q,i)=>pr(q,path+"."+i)).join("")}</div>`:""}</div></div>`}
+function draw(){
+ $("#nav").innerHTML=R?`<button class="link" data-new>New speech</button>`:"";
+ if(!R){$("#m").innerHTML=`<h1>What does this speech depend on?</h1><p class="soft">Paste it in. You get every point its arguments need, what was said about each, and a question to ask.</p><label for="text">The speech</label><textarea id="text" rows="12">${esc(text)}</textarea><label for="who">Who is speaking? You can leave this blank.</label><input id="who">${err?`<p class="err" style="margin-top:12px">${esc(err)}</p>`:""}<p style="margin-top:18px"><button class="main" id="go" ${busy?"disabled":""}>${busy?"Reading the speech…":"Make the brief"}</button></p>`;return}
+ const P=R.arguments.flatMap(a=>a.premises),no=count(P,p=>p.status==="none"),st=count(P,p=>p.status==="stated");
+ $("#m").innerHTML=`<p class="sum">${R.arguments.length===1?"This rests on one main argument":`This rests on ${R.arguments.length} main arguments`}. Together they need ${P.length} things to be true. <b>${no}</b> ${no===1?"was":"were"} not addressed and <b>${st}</b> ${st===1?"was":"were"} stated with nothing to back ${st===1?"it":"them"} up.</p>`+
+ R.arguments.map((a,i)=>`<section class="arg"><h2>${esc(a.claim)}</h2><p class="soft">${esc(T[a.type].says)} It needs all of these:</p>${a.premises.map((p,j)=>pr(p,i+"."+j)).join("")}</section>`).join("")+
+ `<div class="rest soft"><p>An AI chose the main arguments, worded each point and matched it to the speech. It can miss things or lean one way, so check the quotes. The list of what each kind of argument needs is fixed and the same for every speaker.</p>${BAKED?"<p>This example was filled in by hand to show the layout.</p>":""}</div>`}
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(b.id==="go"){text=$("#text").value.trim();const who=$("#who").value.trim();if(!text)return $("#text").focus();busy=true;err="";draw();$("#who").value=who;try{R=await api("brief",{text,speaker:who});R.who=who}catch(x){err=x.message}busy=false;draw();scrollTo(0,0)}
+ else if("new"in d){R=null;text="";draw()}
+ else if(d.copy)navigator.clipboard?.writeText(d.copy).then(()=>b.textContent="Copied");
+ else if(d.shut){at(d.shut).kept=at(d.shut).premises;delete at(d.shut).premises;draw()}
+ else if(d.deep){const p=at(d.deep);if(p.kept){p.premises=p.kept;return draw()}p.busy=true;p.err="";draw();try{const r=await api("deeper",{text,premise:p.text,claim:R.arguments[+d.deep.split(".")[0]].claim,speaker:R.who||""});p.premises=r.premises}catch(x){p.err=x.message}p.busy=false;draw()}});
+draw();
+</script></body></html>
