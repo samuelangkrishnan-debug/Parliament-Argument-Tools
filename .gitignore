@@ -14,3 +14,6 @@ ext/
 
 # a local copy of the Gemini key, if Claude is given one to run tests (never committed)
 .gemini_key
+
+# raw AI replies from building a grading set
+grading/_mapper_logs/
